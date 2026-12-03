@@ -337,6 +337,10 @@ class Parser {
 		$parser = new Parser();
 		$parser->parse( $dateString );
 
+		if ( $parser->getParsedData()->getTime()->getHour() !== null ) {
+			throw new InvalidArgumentException( 'Interval sides cannot have a time' );
+		}
+
 		$date = $parser->getParsedData()->getDate();
 
 		if ( $date->getSeason() !== 0 ) {
