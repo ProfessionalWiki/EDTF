@@ -14,7 +14,7 @@
     (?>S                    # Literal S letter. It is for the significant digit indicator
         (?<yearSignificantDigit>\d+)
 	)?
-    (?<yearCloseFlag>\)?[~%?]{0,1})
+    (?<yearCloseFlag>[~%?]{0,1})
 )
 # Year end
 
@@ -23,9 +23,7 @@
     # Month start
     (?<month>
         (?<monthOpenFlag>[~?%]{0,1})
-        (?<monthOpenParents>\(+)?
         (?<monthNum>(?>1[0-9X]|0[1-9X]|X[0-9X]|[2-9][0-9]))
-        (?>\^(?<seasonQualifier>[\P{L}\P{N}\P{M}:.-]+))?
         (?<monthCloseFlag>[~?%]{0,1})
     )
     # Month end
@@ -34,13 +32,9 @@
         # Day start
         (?<day>
             (?<dayOpenFlag>[~?%]{0,1})
-            (?<dayOpenParents>\(+)?
-                (?<dayNum>
-                    (?>0[1-9X]|[12X][0-9X]|3[01X])
-                )
-            )
-            (?<dayCloseFlag>[~?%]{0,1})
-            (?<dayEnd>[)~%?]*)
+            (?<dayNum>(?>0[1-9X]|[12X][0-9X]|3[01X]))
+        )
+        (?<dayCloseFlag>[~?%]{0,1})
         # Day end
 
         # Time Start #
