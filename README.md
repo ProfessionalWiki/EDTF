@@ -68,14 +68,14 @@ $edtfDate->getQualification(); // \EDTF\Qualification
 All level 0, 1 and 2 EDTF formats can be parsed and represented, except for:
 
 * Open ranges with a date (Level 2: Qualification): `..2004-06-01/2004-06-20` (This is supported: `../2004-06-20`)
+* More than one group qualifier in a date (Level 2: Qualification): `2004?-06~` (only the first is kept)
 
 Humanization has more limits:
 
 * Significant digits (EDTF level 2): `1950S2` (some year between 1900 and 1999, estimated to be 1950)
-* Group Qualification (EDTF level 2): `2004-06~-11` (year and month approximate)
-* Qualification of Individual Component (EDTF level 2): `?2004-06-~11` (year uncertain; month known; day approximate)
 * Unspecified first digit of a month or day (EDTF level 2): `1985-X1` (January or November 1985)
 * Unspecified digit before a specified one in a year (EDTF level 2): `19X5` (some year from 1905 to 1995 ending in 5)
+* Qualification of an unspecified month or day (EDTF level 2): `2004-06-?XX` (reads as if the whole date were uncertain)
 
 ## Installation
 

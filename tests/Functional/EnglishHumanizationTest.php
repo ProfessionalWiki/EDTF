@@ -89,7 +89,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Only month uncertain' => [ '2023-?01-14', 'January 14th, 2023 (month is uncertain)' ];
 		yield 'Only year uncertain' => [ '?2023-01-14', 'January 14th, 2023 (year is uncertain)' ];
 		yield 'Only month approximate' => [ '2023-~01-14', 'January 14th, 2023 (month is approximate)' ];
-		yield 'Only month uncertain and approximate' => [ '2023-?01-14', 'January 14th, 2023 (month is uncertain)' ];
+		yield 'Only month uncertain and approximate' => [ '2023-%01-14', 'January 14th, 2023 (month is uncertain and approximate)' ];
 
 		yield 'Year approximate' => [ '2019~', 'Circa 2019 (date is approximate)' ];
 		yield 'Year uncertain' => [ '2019?', 'Maybe 2019 (date is uncertain)' ];
@@ -98,6 +98,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1st, 1985 (month is uncertain and approximate, and day is uncertain)' ];
 		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1st, 1985 (date is uncertain and approximate)' ];
 		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1st, 1985 (date is uncertain and approximate)' ];
+		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11th, 2004 (year is approximate, and month is approximate)' ];
+		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11th, 2004 (year is uncertain, and day is approximate)' ];
 		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1st, 1985 (year is approximate, month is uncertain and approximate, and day is uncertain)' ];
 
 		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', '23:20:30 UTC April 12th, 1985' ];
