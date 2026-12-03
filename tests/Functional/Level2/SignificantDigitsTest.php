@@ -66,13 +66,6 @@ class SignificantDigitsTest extends TestCase {
 		$this->assertSame( 999, $i->getEndDate()->getYear() );
 	}
 
-	public function testUnspecifiedSignificantDigitSpansEveryValueItAllows() {
-		$i = $this->createInterval( '19XXS3' );
-
-		$this->assertSame( 1900, $i->getStartDate()->getYear() );
-		$this->assertSame( 1999, $i->getEndDate()->getYear() );
-	}
-
 	public function testExponentialYearCountsTheDigitsOfItsValue() {
 		$i = $this->createInterval( 'Y17101E4S3' );
 
@@ -98,16 +91,6 @@ class SignificantDigitsTest extends TestCase {
 
 		$this->assertSame( 1900, $i->getStartDate()->getYear() );
 		$this->assertSame( 1999, $i->getEndDate()->getYear() );
-	}
-
-	public function testYearWithUnspecifiedDigitsAndOnlySignificantDigitsKeepsItsUnspecifiedDigits() {
-		$this->assertTrue( $this->createExtDate( '19XXS4' )->getUnspecifiedDigit()->century() );
-	}
-
-	public function testZeroSignificantDigitsWrittenWithLeadingZeroIsThatYear() {
-		$date = $this->createExtDate( '1950S00' );
-
-		$this->assertSame( 1950, $date->getYear() );
 	}
 
 	public function testWithExponentialYear() {

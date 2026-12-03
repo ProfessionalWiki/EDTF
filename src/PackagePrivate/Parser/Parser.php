@@ -114,14 +114,10 @@ class Parser {
 		$date = $this->parsedData->getDate();
 
 		return new UnspecifiedDigit(
-			$this->yearWithoutSignificantDigits( $date->getRawYear() ),
+			$date->getRawYear(),
 			$date->getRawMonth(),
 			$date->getRawDay()
 		);
-	}
-
-	private function yearWithoutSignificantDigits( ?string $rawYear ): ?string {
-		return $rawYear === null ? null : preg_replace( '/S\d+/', '', $rawYear );
 	}
 
 	private function buildDateTime(): ExtDateTime {

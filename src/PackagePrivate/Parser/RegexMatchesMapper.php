@@ -38,7 +38,7 @@ class RegexMatchesMapper {
 			$this->prepareYearNum( $rawDateMatches['yearNum'] ?? '' ),
 			!empty( $rawDateMatches['monthNum'] ) ? $this->prepareNumValue( $rawDateMatches['monthNum'] ) : null,
 			!empty( $rawDateMatches['dayNum'] ) ? $this->prepareNumValue( $rawDateMatches['dayNum'] ) : null,
-			(int)( $rawDateMatches['yearSignificantDigit'] ?? 0 ) ?: null
+			$this->prepareSignificantDigits( $rawDateMatches['yearSignificantDigit'] ?? '' )
 		);
 	}
 
@@ -53,6 +53,10 @@ class RegexMatchesMapper {
 	private function prepareNumValue( string $str ): ?int {
 		$value = (int)str_replace( 'X', '0', $str );
 		return $value !== 0 ? $value : null;
+	}
+
+	private function prepareSignificantDigits( string $str ): ?int {
+		return $str === '' ? null : (int)$str;
 	}
 
 	private function mapTime( array $matches ): Time {

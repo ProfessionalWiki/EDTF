@@ -21,6 +21,8 @@ class ParserValidator {
 
 	private const PLAIN_DATE_BEFORE_TIME = '/^-?\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T/';
 
+	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?[+-]?\d+(E\d+)?S\d+$/';
+
 	private Parser $parser;
 
 	private array $messages = [];
@@ -34,6 +36,7 @@ class ParserValidator {
 		$this->validateYear();
 		$this->validateSeason();
 		$this->validateDateTime();
+		$this->validateSignificantDigits();
 
 		return 0 === count( $this->messages );
 	}
@@ -90,6 +93,24 @@ class ParserValidator {
 			&& preg_match( self::PLAIN_DATE_BEFORE_TIME, $input ) !== 1
 		) {
 			$this->messages[] = "In $input, a time can only follow a plain year-month-day date such as 1985-04-12";
+		}
+	}
+
+	private function validateSignificantDigits(): void {
+		$significantDigits = $this->parser->getParsedData()->getDate()->getYearSignificantDigit();
+
+		if ( $significantDigits === null ) {
+			return;
+		}
+
+		$input = $this->parser->getInput();
+
+		if ( preg_match( self::PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS, $input ) !== 1 ) {
+			$this->messages[] = "In $input, only a plain year such as 1950 can have significant digits";
+		}
+
+		if ( $significantDigits === 0 ) {
+			$this->messages[] = "In $input, the number of significant digits needs to be at least 1";
 		}
 	}
 
