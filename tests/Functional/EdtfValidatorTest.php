@@ -52,6 +52,8 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'qualifiers after the year and before the month' => [ '2004?-~06' ];
 		yield 'qualifiers after the month and before the day' => [ '2004-06~-~11' ];
+		yield 'Y before -10000' => [ 'Y-10000' ];
+		yield 'Y before an exponential year of four digits' => [ 'Y1E3' ];
 	}
 
 	/**
@@ -79,6 +81,12 @@ class EdtfValidatorTest extends TestCase {
 		yield 'interval with a line break before its slash' => [ "2000\n/2001" ];
 		yield 'set followed by a line break' => [ "{2000}\n" ];
 
+		yield 'year of three digits before Christ' => [ '-985' ];
+		yield 'exponential year without Y' => [ '17E7' ];
+		yield 'Y before a year of four digits and a leading zero' => [ 'Y09999' ];
+		yield 'Y before a year whose first digit is unspecified' => [ 'YX0000' ];
+		yield 'day of a year of five digits' => [ '19850-04-12' ];
+
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
 		yield 'too many days for non-leap year' => [ '1900-02-29' ];
@@ -87,8 +95,6 @@ class EdtfValidatorTest extends TestCase {
 		yield 'February 30th or 31st' => [ '2000-02-3X' ];
 		yield 'last day of a month whose unspecified digit allows only a month of 30 days' => [ '2000-X4-31' ];
 		yield 'leap day of a year whose unspecified digit allows no leap year' => [ '19X1-02-29' ];
-		yield 'leap day of a century year beyond 2147483647 that is not a leap year' => [ '4850543300-02-29' ];
-		yield 'leap day of a century year before -2147483648 that is not a leap year' => [ 'Y-9999999900-02-29' ];
 		yield 'day 00' => [ '2000-01-00' ];
 		yield 'date-time on day 00' => [ '1985-04-00T10:00:00Z' ];
 		yield 'month 00' => [ '1985-00' ];
@@ -165,9 +171,8 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'year after the latest supported' => [ 'Y10000000000' ];
 		yield 'year before the earliest supported' => [ 'Y-10000000000' ];
-		yield 'leap day of a year beyond the int range' => [ '-99999999999999999999-02-29' ];
-		yield 'year whose unspecified digits allow unsupported years' => [ 'XXXXXXXXXXX' ];
-		yield 'year whose insignificant digits allow unsupported years' => [ '000000000001985S1' ];
+		yield 'year whose unspecified digits allow unsupported years' => [ 'YX0000010000' ];
+		yield 'year whose insignificant digits allow unsupported years' => [ 'Y000000010000S1' ];
 		yield 'exponential year too large for a float' => [ 'Y1E400' ];
 		yield 'year with U, which is not an EDTF digit' => [ '19U5' ];
 		yield 'month with U as its last digit' => [ '1985-1U' ];

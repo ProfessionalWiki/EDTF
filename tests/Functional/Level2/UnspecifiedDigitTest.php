@@ -119,7 +119,7 @@ class UnspecifiedDigitTest extends TestCase {
 	}
 
 	public function testBoundsOfAYearWhoseManyUnspecifiedDigitsAllowNoLeapYearTakeLessThanASecond() {
-		$d = $this->createExtDate( 'XXXXXXXXX1' );
+		$d = $this->createExtDate( 'Y1XXXXXXXX1' );
 		$start = microtime( true );
 
 		$d->getMin();
@@ -176,11 +176,11 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( Carbon::create( -1904, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testNegativeLeapDayOfFiveDigitUnknownYearSpansItsLeapYears() {
-		$d = $this->createExtDate( '-XXXXX-02-29' );
+	public function testNegativeFiveDigitYearWithUnspecifiedDigitsSpansItsYears() {
+		$d = $this->createExtDate( 'Y-1XXXX' );
 
-		$this->assertSame( Carbon::create( -99996, 2, 29 )->getTimestamp(), $d->getMin() );
-		$this->assertSame( Carbon::create( 0, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+		$this->assertSame( Carbon::create( -19999, 1, 1 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( -10000, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
 	public function testDayBeforeLeapDayOfCenturyStartsInItsEarliestYear() {
