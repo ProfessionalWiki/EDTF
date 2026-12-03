@@ -104,7 +104,7 @@ class ParserValidatorTest extends TestCase {
 
 		$this->validator->isValid();
 		$this->assertEquals(
-			"Invalid season number 19 in input is out of range. Accepted season number is between 21-41",
+			"In input, 19 is neither a month from 01 to 12 nor a season from 21 to 41",
 			$this->validator->getMessages()
 		);
 	}

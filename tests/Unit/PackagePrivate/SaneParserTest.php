@@ -39,10 +39,19 @@ class SaneParserTest extends TestCase {
 		yield [ '1950S2-06', 'In 1950S2-06, only a plain year such as 1950 can have significant digits' ];
 		yield [ '1950S0', 'In 1950S0, the number of significant digits needs to be at least 1' ];
 		yield [ '2001-21?', 'In 2001-21?, a season cannot be uncertain or approximate' ];
-		yield [
-			'2001-13?',
-			'Invalid season number 13 in 2001-13? is out of range. Accepted season number is between 21-41'
-		];
+		yield [ '2001-13?', 'In 2001-13?, 13 is neither a month from 01 to 12 nor a season from 21 to 41' ];
+		yield [ '2000-13-01', 'In 2000-13-01, a day can only follow a month from 01 to 12' ];
+		yield [ '2000-21-01?', 'In 2000-21-01?, a day can only follow a month from 01 to 12' ];
+		yield [ '{2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
+		yield [ '[2000/2001]', 'Sets can only contain dates (without time) and seasons' ];
+		yield [ ' {2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
+		yield [ '{2000}/{2001}', 'Invalid edtf format {2000}' ];
+		yield [ '{}', 'Sets cannot be empty' ];
+		yield [ '{2000,}', 'Set members cannot be empty' ];
+		yield [ '?', 'In ?, the date needs a year such as 1985 or XXXX' ];
+		yield [ '2000/?', 'In ?, the date needs a year such as 1985 or XXXX' ];
+		yield [ '1985/ ..', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
+		yield [ ' /1985', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
 	}
 
 }

@@ -35,7 +35,7 @@ class Date {
 
 		$this->yearSignificantDigit = $yearSignificantDigit;
 
-		if ( $this->monthNum > 12 ) {
+		if ( $this->monthNum > 12 && $this->day === null ) {
 			$this->season = $this->monthNum;
 			$this->monthNum = null;
 		}
