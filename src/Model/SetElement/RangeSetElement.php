@@ -32,7 +32,7 @@ class RangeSetElement implements SetElement {
 
 		// TODO: refactor to earlierThan/laterThan methods on ExtDate
 		if ( $start->getMax() >= $end->getMin() ) {
-			throw new InvalidArgumentException( 'The precision of dates in a set range needs to be the same' );
+			throw new InvalidArgumentException( 'The start date of a set range needs to end before its end date begins' );
 		}
 
 		$this->start = $start;
