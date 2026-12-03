@@ -45,6 +45,7 @@
 	"edtf-full-date": "$2 $3, $1",
 
 	"edtf-season-and-year": "$1 $2",
+	"edtf-season-of-unknown-year": "$1 of unknown year",
 	"edtf-day-and-year": "$1 of unknown month, $2",
 	"edtf-bc-year": "$1 BC",
 	"edtf-bc-year-short": "Year $1 BC",

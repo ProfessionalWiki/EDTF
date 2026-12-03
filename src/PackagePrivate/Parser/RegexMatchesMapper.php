@@ -35,11 +35,19 @@ class RegexMatchesMapper {
 			$rawDateMatches['year'] ?? null,
 			$rawDateMatches['month'] ?? null,
 			$rawDateMatches['day'] ?? null,
-			!empty( $rawDateMatches['yearNum'] ) ? $this->prepareNumValue( $rawDateMatches['yearNum'] ) : null,
+			$this->prepareYearNum( $rawDateMatches['yearNum'] ?? '' ),
 			!empty( $rawDateMatches['monthNum'] ) ? $this->prepareNumValue( $rawDateMatches['monthNum'] ) : null,
 			!empty( $rawDateMatches['dayNum'] ) ? $this->prepareNumValue( $rawDateMatches['dayNum'] ) : null,
 			!empty( $rawDateMatches['yearSignificantDigit'] ) ? (int)$rawDateMatches['yearSignificantDigit'] : null
 		);
+	}
+
+	private function prepareYearNum( string $str ): ?int {
+		if ( preg_match( '/\d/', $str ) === 0 ) {
+			return null;
+		}
+
+		return (int)str_replace( 'X', '0', $str );
 	}
 
 	private function prepareNumValue( string $str ): ?int {

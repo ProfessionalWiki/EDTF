@@ -79,6 +79,29 @@ class SeasonTest extends TestCase {
 		$this->assertSeasonValues( '2010-41', '2010-07-01', '2010-12-31' );
 	}
 
+	public function testSeasonOfFullyUnspecifiedYearSpansEveryFourDigitYear(): void {
+		$this->assertSeasonValues( 'XXXX-21', '0000-03-01', '9999-05-31' );
+	}
+
+	public function testWinterOfUnspecifiedCenturyEndsInTheNextCentury(): void {
+		$this->assertSeasonValues( '19XX-24', '1900-12-01', '2000-02-29' );
+	}
+
+	public function testSeasonOfFullyUnspecifiedNegativeYearSpansEveryNegativeFourDigitYear(): void {
+		$this->assertSeasonValues( '-XXXX-21', '-9999-03-01', '0000-05-31' );
+	}
+
+	public function testSeasonOfYearWithUnspecifiedLeadingDigitSpansEveryYearThatDigitAllows(): void {
+		$this->assertSeasonValues( 'X024-21', '0024-03-01', '9024-05-31' );
+	}
+
+	public function testSeasonOfYearInExponentialFormStartsInThatYear(): void {
+		/** @var Season $season */
+		$season = ( new SaneParser() )->parse( '1E5-21' )->getEdtfValue();
+
+		$this->assertSame( 100000, $season->getStartYear() );
+	}
+
 	private function assertSeasonValues( string $input, string $expectedStart, string $expectedEnd ): void {
 		$season = ( new SaneParser() )->parse( $input )->getEdtfValue();
 		$expectedStart = Carbon::parse( $expectedStart );

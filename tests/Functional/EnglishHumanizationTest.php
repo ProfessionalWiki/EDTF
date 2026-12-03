@@ -30,6 +30,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
 		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
 		yield 'Seasons: 41' => [ '1975-41', 'Second semester 1975' ];
+		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of unknown year' ];
+		yield 'Season of unspecified decade' => [ '197X-22', 'Summer 1970s' ];
+		yield 'Season of unspecified century' => [ '19XX-22', 'Summer 1900s' ];
 
 		yield 'Month only' => [ 'XXXX-12-XX', 'December' ];
 		yield 'Day only' => [ 'XXXX-XX-12', '12th' ];
