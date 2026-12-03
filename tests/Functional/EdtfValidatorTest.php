@@ -57,6 +57,11 @@ class EdtfValidatorTest extends TestCase {
 		yield 'month too high' => [ '2021-13-01' ];
 		yield 'too many days for non-leap year' => [ '1900-02-29' ];
 
+		yield 'date-time with unspecified year digits' => [ '19XX-05-11T10:00:00' ];
+		yield 'date-time at midnight with an unspecified month digit' => [ '1985-0X-11T00:00:00' ];
+		yield 'date-time with an unspecified day' => [ '1985-04-XXT10:00:00' ];
+		yield 'interval from a date-time with unspecified digits' => [ '19XX-05-11T10:00:00/2000' ];
+
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 
