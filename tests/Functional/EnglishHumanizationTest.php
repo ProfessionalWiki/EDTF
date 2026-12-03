@@ -24,8 +24,10 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year only' => [ '1975', '1975' ];
 
 		yield 'Leading zeroes' => [ '0042', 'Year 42' ];
-		yield 'Year 0' => [ '0', 'Year 0' ];
-		yield 'Negative years' => [ '-1234', '1234 BC' ];
+		yield 'Year 0 as 1 BCE' => [ '0', 'Year 1 BCE' ];
+		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
+		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
+		yield 'Year 999 BCE with a word for year' => [ '-0998', 'Year 999 BCE' ];
 
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
 		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
@@ -34,6 +36,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of unknown year' ];
 		yield 'Season of unspecified decade' => [ '197X-22', 'Summer 1970s' ];
 		yield 'Season of unspecified century' => [ '19XX-22', 'Summer 1900s' ];
+		yield 'Season of a year BCE without a word for year' => [ '-0800-21', 'Spring 801 BCE' ];
+		yield 'Season of unspecified century before Christ' => [ '-09XX-21', 'Spring 1000 BCE – 901 BCE' ];
 
 		yield 'Month only' => [ 'XXXX-12-XX', 'December' ];
 		yield 'Day only' => [ 'XXXX-XX-12', '12th' ];
@@ -59,14 +63,14 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Unspecified year decade' => [ '197X', 'Some year in the 1970s (decade)' ];
 		yield 'Unspecified year century ' => [ '19XX', 'Some year in the 1900s (century)' ];
 		yield 'Unspecified year millennium' => [ '1XXX', 'Some year in the 1000s (millennium)' ];
-		yield 'Unspecified year century before Christ' => [ '-19XX', '1900s BC' ];
+		yield 'Unspecified year century before Christ' => [ '-19XX', '2000 BCE – 1901 BCE' ];
 		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
-		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 0s' ];
+		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – Year 999' ];
 		yield 'Four unspecified last digits of a year after 9999' => [ 'Y1XXXX', '10000s' ];
 		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
-		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', 'Year 900s BC' ];
+		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – Year 901 BCE' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
 
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];

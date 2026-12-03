@@ -86,8 +86,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield [ 'Summer 1234', new Season( 1234, 22 ) ];
 		yield [ 'Autumn 10000', new Season( 10000, 23 ) ];
 		yield [ 'Winter 42', new Season( 42, 24 ) ];
-		yield [ 'Winter 0', new Season( 0, 24 ) ];
-		yield [ 'Winter -1', new Season( -1, 24 ) ];
+		yield [ 'Winter 1 BCE', new Season( 0, 24 ) ];
 		yield [ 'First quarter 2001', new Season( 2001, 33 ) ];
 		yield [ 'Second quadrimester 2001', new Season( 2001, 38 ) ];
 		yield [ 'Second semester 2001', new Season( 2001, 41 ) ];
@@ -119,8 +118,6 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield [ 'February 2021', new ExtDate( 2021, 2 ) ];
 
 		yield [ '2021', new ExtDate( 2021 ) ];
-		yield [ 'Year 0', new ExtDate( 0 ) ];
-		yield [ 'Year 1 BC', new ExtDate( -1 ) ];
 
 		yield [ 'August', new ExtDate( null, 8 ) ];
 		yield [ 'January', new ExtDate( null, 1 ) ];
@@ -195,12 +192,6 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->humanizer->humanize( $dateTime );
 		$this->assertBuilderWasCalledWith( 'edtf-local-time' );
 		$this->assertBuilderWasCalledWith( 'edtf-august' );
-	}
-
-	public function testBC(): void {
-		$yearBC = new ExtDate( -800 );
-		$this->humanizer->humanize( $yearBC );
-		$this->assertBuilderCalledOnceWith( 'edtf-bc-year-short', [ '800' ] );
 	}
 
 	public function testYearCirca(): void {
