@@ -103,6 +103,15 @@ class EdtfValidatorTest extends TestCase {
 		yield 'zero significant digits written with two digits' => [ '1950S00' ];
 		yield 'significant digits without a year' => [ 'S2' ];
 
+		yield 'uncertain season' => [ '2001-21?' ];
+		yield 'approximate season' => [ '2001-21~' ];
+		yield 'uncertain and approximate season' => [ '2001-21%' ];
+		yield 'season of an uncertain year' => [ '?2001-21' ];
+		yield 'season of an approximate year' => [ '2001~-21' ];
+		yield 'approximate season of a year that is not' => [ '2001-~21' ];
+		yield 'uncertain quarter' => [ '2001-33?' ];
+		yield 'interval from an uncertain season' => [ '2001-21?/2002' ];
+
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 		yield 'set range from a day of an unknown year before Christ' => [ '{-XXXX-12-30..1980-01-02}' ];

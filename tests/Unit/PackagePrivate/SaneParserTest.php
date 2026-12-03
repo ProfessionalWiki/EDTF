@@ -33,6 +33,11 @@ class SaneParserTest extends TestCase {
 		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
 		yield [ '1950S2-06', 'In 1950S2-06, only a plain year such as 1950 can have significant digits' ];
 		yield [ '1950S0', 'In 1950S0, the number of significant digits needs to be at least 1' ];
+		yield [ '2001-21?', 'In 2001-21?, a season cannot be uncertain or approximate' ];
+		yield [
+			'2001-13?',
+			'Invalid season number 13 in 2001-13? is out of range. Accepted season number is between 21-41'
+		];
 	}
 
 }

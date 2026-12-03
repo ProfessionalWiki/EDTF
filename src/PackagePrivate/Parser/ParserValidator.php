@@ -77,8 +77,16 @@ class ParserValidator {
 	private function validateSeason(): void {
 		$season = $this->parser->getParsedData()->getDate()->getSeason();
 
-		if ( $season > 0 && $this->isOutsideValidRange( $season ) ) {
-			$this->messages[] = "Invalid season number $season in {$this->parser->getInput()} is out of range. Accepted season number is between 21-41";
+		if ( $season === 0 ) {
+			return;
+		}
+
+		$input = $this->parser->getInput();
+
+		if ( $this->isOutsideValidRange( $season ) ) {
+			$this->messages[] = "Invalid season number $season in $input is out of range. Accepted season number is between 21-41";
+		} elseif ( strpbrk( $input, '?~%' ) !== false ) {
+			$this->messages[] = "In $input, a season cannot be uncertain or approximate";
 		}
 	}
 
