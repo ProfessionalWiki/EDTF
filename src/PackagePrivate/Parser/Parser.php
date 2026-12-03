@@ -221,9 +221,9 @@ class Parser {
 
 		preg_match(
 			"/(?x)
-					 ^(?<openFlag>[\[|\{])
+					 ^(?<openingBracket>[\[\{])
 					 (?<value>.*)
-					 (?<closeFlag>[\]|\}])$
+					 (?<lastCharacter>.)$
 					/",
 			$input,
 			$matches
@@ -238,12 +238,21 @@ class Parser {
 			);
 		}
 
+		$isAllMembers = $matches['openingBracket'] === '{';
+		$closingBracket = $isAllMembers ? '}' : ']';
+
+		if ( $matches['lastCharacter'] !== $closingBracket ) {
+			throw new InvalidArgumentException(
+				"In $input, a set that starts with {$matches['openingBracket']} needs to end with $closingBracket"
+			);
+		}
+
 		return new Set(
 			array_map(
 				fn ( string $value ) =>  $this->setValueToElement( $value ),
 				explode( ',', $matches['value'] )
 			),
-			$matches['openFlag'] === '{'
+			$isAllMembers
 		);
 	}
 

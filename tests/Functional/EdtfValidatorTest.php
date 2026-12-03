@@ -127,6 +127,9 @@ class EdtfValidatorTest extends TestCase {
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 		yield 'set range from a day of an unknown year before Christ' => [ '{-XXXX-12-30..1980-01-02}' ];
 		yield 'set range to a fully unspecified year' => [ '{-2000..XXXX}' ];
+		yield 'set opened by a curly bracket and closed by a square one' => [ '{2000]' ];
+		yield 'set opened by a square bracket and closed by a curly one' => [ '[2000}' ];
+		yield 'set closed by a vertical bar' => [ '{2000|' ];
 
 		yield 'later start than end in interval' => [ '2002/2001' ];
 		yield 'interval starting in a year its unspecified digits allow after its end' => [ '19X5/1950' ];
