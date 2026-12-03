@@ -66,6 +66,22 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertFalse( ( new UnspecifiedDigit( '1985', 'X1' ) )->monthHasOnlyLastDigitUnspecified() );
 	}
 
+	/**
+	 * @dataProvider qualifiedMonthProvider
+	 */
+	public function testMonthDigitsLeaveOutTheQualifiersAroundThem( string $rawMonth ) {
+		$this->assertSame( 'X1', ( new UnspecifiedDigit( '1985', $rawMonth ) )->monthDigits() );
+	}
+
+	public function qualifiedMonthProvider(): iterable {
+		yield 'qualifier before' => [ '?X1' ];
+		yield 'qualifier after' => [ 'X1~' ];
+	}
+
+	public function testDateWithoutADayHasNoDayDigits() {
+		$this->assertNull( ( new UnspecifiedDigit( '1985', '04' ) )->dayDigits() );
+	}
+
 	public function testFullyUnspecifiedDayDoesNotHaveOnlyItsLastDigitUnspecified() {
 		$this->assertFalse( ( new UnspecifiedDigit( '1985', '04', 'XX' ) )->dayHasOnlyLastDigitUnspecified() );
 	}

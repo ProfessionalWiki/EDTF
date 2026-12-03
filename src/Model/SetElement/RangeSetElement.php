@@ -72,8 +72,8 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function datesByPrecision(): Generator {
-		$start = $this->firstPossibleDate( $this->start );
-		$end = $this->firstPossibleDate( $this->end );
+		$start = $this->start->getEarliestDate();
+		$end = $this->end->getEarliestDate();
 
 		switch ( $this->start->precision() ) {
 			case ExtDate::PRECISION_YEAR:
@@ -85,17 +85,6 @@ class RangeSetElement implements SetElement {
 			default:
 				throw new LogicException();
 		}
-	}
-
-	/**
-	 * The parser gives a month or day such as 0X no value, so a range starts or ends at its first possible one
-	 */
-	private function firstPossibleDate( ExtDate $date ): ExtDate {
-		return new ExtDate(
-			$date->getEarliestYear(),
-			$date->getMonth() ?? 1,
-			$date->precision() === ExtDate::PRECISION_DAY ? $date->getDay() ?? 1 : null
-		);
 	}
 
 	/**

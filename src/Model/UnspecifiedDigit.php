@@ -99,6 +99,27 @@ class UnspecifiedDigit {
 		return preg_match( '/\dX/', (string)$raw ) === 1;
 	}
 
+	/**
+	 * The digits of the month, with X for an unspecified one, without the qualifiers written around them
+	 */
+	public function monthDigits(): ?string {
+		return $this->digitsOf( $this->rawMonth );
+	}
+
+	/**
+	 * The digits of the day, with X for an unspecified one, without the qualifiers written around them
+	 */
+	public function dayDigits(): ?string {
+		return $this->digitsOf( $this->rawDay );
+	}
+
+	/**
+	 * The sign and digits, without the qualifiers and significant digits written around them
+	 */
+	private function digitsOf( ?string $raw ): ?string {
+		return preg_match( '/[+-]?[\dX]+/', (string)$raw, $digits ) === 1 ? $digits[0] : null;
+	}
+
 	public function fullyUnspecifiedYear(): bool {
 		return $this->unspecified( 'year' ) && preg_match( '/\d/', (string)$this->rawYear ) === 0;
 	}
@@ -111,11 +132,8 @@ class UnspecifiedDigit {
 		return $this->unspecified( 'year' ) && preg_match( '/^[+-]?\d+X+$/', (string)$this->yearDigits() ) === 1;
 	}
 
-	/**
-	 * The sign and digits of the year, without the qualifiers and significant digits written around them
-	 */
 	private function yearDigits(): ?string {
-		return preg_match( '/[+-]?[\dX]+/', (string)$this->rawYear, $yearDigits ) === 1 ? $yearDigits[0] : null;
+		return $this->digitsOf( $this->rawYear );
 	}
 
 	/**
