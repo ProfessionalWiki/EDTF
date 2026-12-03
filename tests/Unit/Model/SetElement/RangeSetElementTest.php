@@ -5,7 +5,10 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\Model\SetElement;
 
 use EDTF\Model\ExtDate;
+use EDTF\Model\Set;
 use EDTF\Model\SetElement\RangeSetElement;
+use InvalidArgumentException;
+use OverflowException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -14,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 class RangeSetElementTest extends TestCase {
 
 	public function testPrecisionMustMatch(): void {
-		$this->expectException( \InvalidArgumentException::class );
+		$this->expectException( InvalidArgumentException::class );
 
 		new RangeSetElement(
 			new ExtDate( 2000 ),
@@ -40,7 +43,7 @@ class RangeSetElementTest extends TestCase {
 	}
 
 	public function testEndCannotBeBeforeStart(): void {
-		$this->expectException( \InvalidArgumentException::class );
+		$this->expectException( InvalidArgumentException::class );
 
 		new RangeSetElement(
 			new ExtDate( 2001, 5 ),
@@ -49,11 +52,40 @@ class RangeSetElementTest extends TestCase {
 	}
 
 	public function testEndCannotEqualStart(): void {
-		$this->expectException( \InvalidArgumentException::class );
+		$this->expectException( InvalidArgumentException::class );
 
 		new RangeSetElement(
 			new ExtDate( 2001, 5 ),
 			new ExtDate( 2001, 5 )
 		);
+	}
+
+	public function testStartNeedsAYear(): void {
+		$start = new ExtDate( null, 12, 30 );
+		$end = new ExtDate( 1980, 1, 2 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testEndNeedsAYear(): void {
+		$start = new ExtDate( 1960, 1, 1 );
+		$end = new ExtDate( null, 12, 31 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testRangeOfTheMaximumNumberOfDatesListsThemAll(): void {
+		$range = new RangeSetElement( new ExtDate( 1 ), new ExtDate( Set::MAX_DATES ) );
+
+		$this->assertCount( Set::MAX_DATES, $range->getAllDates() );
+	}
+
+	public function testRangeOfMoreThanTheMaximumNumberOfDatesCannotBeListed(): void {
+		$range = new RangeSetElement( new ExtDate( 1 ), new ExtDate( Set::MAX_DATES + 1 ) );
+
+		$this->expectException( OverflowException::class );
+		$range->getAllDates();
 	}
 }

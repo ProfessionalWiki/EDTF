@@ -33,6 +33,7 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
 		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
+		yield 'set range from a year with unspecified digits' => [ '{19XX..2000}' ];
 	}
 
 	/**
@@ -64,6 +65,8 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
+		yield 'set range from a day of an unknown year before Christ' => [ '{-XXXX-12-30..1980-01-02}' ];
+		yield 'set range to a fully unspecified year' => [ '{-2000..XXXX}' ];
 
 		yield 'later start than end in interval' => [ '2002/2001' ];
 		yield 'interval starting in a year its unspecified digits allow after its end' => [ '19X5/1950' ];
