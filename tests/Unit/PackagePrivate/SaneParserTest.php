@@ -29,6 +29,9 @@ class SaneParserTest extends TestCase {
 		yield [ '', "Can't create EDTF from empty string" ];
 		yield [ "2000\n", 'EDTF cannot contain line breaks or tabs' ];
 		yield [ "\t2000", 'EDTF cannot contain line breaks or tabs' ];
+		yield [ '1985 / 1990', 'EDTF cannot contain spaces' ];
+		yield [ ' {2000}', 'EDTF cannot contain spaces' ];
+		yield [ "2000\u{202F}", 'EDTF cannot contain spaces' ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
 		yield [ '2000/2001/2002', 'Intervals can contain / only once' ];
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
@@ -53,7 +56,6 @@ class SaneParserTest extends TestCase {
 		yield [ '~2001-21?', 'In ~2001-21?, a season cannot be uncertain or approximate' ];
 		yield [ '{2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '[2000/2001]', 'Sets can only contain dates (without time) and seasons' ];
-		yield [ ' {2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{2000/2001,2002/2003}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{[2000..2001]}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{2000}/{2001}', 'Invalid edtf format {2000}' ];
@@ -61,8 +63,6 @@ class SaneParserTest extends TestCase {
 		yield [ '{2000,}', 'Set members cannot be empty' ];
 		yield [ '?', 'In ?, the date needs a year such as 1985 or XXXX' ];
 		yield [ '2000/?', 'In ?, the date needs a year such as 1985 or XXXX' ];
-		yield [ '1985/ ..', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
-		yield [ ' /1985', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
 		yield [ '196x', 'In 196x, letters need to be upper case' ];
 		yield [ '1985-04-12t23:20:30', 'In 1985-04-12t23:20:30, letters need to be upper case' ];
 		yield [ '196x/1970', 'In 196x, letters need to be upper case' ];

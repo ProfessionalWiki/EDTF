@@ -41,8 +41,6 @@ class Parser {
 	}
 
 	public function parse( string $input ): self {
-		$input = $this->removeExtraSpaces( $input );
-
 		if ( $input === '' ) {
 			throw new InvalidArgumentException( "Can't create EDTF from empty string" );
 		}
@@ -86,6 +84,10 @@ class Parser {
 			throw new InvalidArgumentException( 'EDTF cannot contain line breaks or tabs' );
 		}
 
+		if ( preg_match( '/\p{Zs}/u', $input ) === 1 ) {
+			throw new InvalidArgumentException( 'EDTF cannot contain spaces' );
+		}
+
 		if ( self::isOneBracketedList( $input ) ) {
 			return $this->buildSet( $input );
 		} elseif ( false !== strpos( $input, '/' ) ) {
@@ -110,7 +112,7 @@ class Parser {
 	}
 
 	private static function isOneBracketedList( string $input ): bool {
-		return preg_match( '/^ *[\[{][^\]}]*[\]}] *$/', $input ) === 1;
+		return preg_match( '/^[\[{][^\]}]*[\]}]$/', $input ) === 1;
 	}
 
 	private function buildDate(): ExtDate {
@@ -228,8 +230,6 @@ class Parser {
 	}
 
 	private function buildSet( string $input ): Set {
-		$input = $this->removeExtraSpaces( $input );
-
 		preg_match(
 			"/(?x)
 					 ^(?<openingBracket>[\[\{])
@@ -364,10 +364,6 @@ class Parser {
 			return IntervalSide::newUnknownInterval();
 		}
 
-		if ( in_array( $this->removeExtraSpaces( $dateString ), [ '..', '' ], true ) ) {
-			throw new InvalidArgumentException( 'Open (..) and unknown (empty) interval sides cannot contain spaces' );
-		}
-
 		$parser = new Parser();
 		$parser->parse( $dateString );
 
@@ -449,9 +445,5 @@ class Parser {
 
 	public function getInput(): string {
 		return $this->input;
-	}
-
-	private function removeExtraSpaces( string $input ): string {
-		return str_replace( " ", "", $input );
 	}
 }

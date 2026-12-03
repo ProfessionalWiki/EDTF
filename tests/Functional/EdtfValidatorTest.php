@@ -78,6 +78,10 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date followed by a line break' => [ "2000\n" ];
 		yield 'interval with a line break before its slash' => [ "2000\n/2001" ];
 		yield 'set followed by a line break' => [ "{2000}\n" ];
+		yield 'date with a space inside its year' => [ '20 00' ];
+		yield 'date with a space before it' => [ ' 2000' ];
+		yield 'date with a space after it' => [ '2000 ' ];
+		yield 'set with a space after its comma' => [ '[2020, 2021]' ];
 
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
@@ -185,7 +189,7 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date-time with a lowercase z' => [ '1985-04-12T23:20:30z' ];
 
 		foreach ( ValidEdtfStrings::all() as $value ) {
-			yield [ 'invalid ' . $value ];
+			yield [ 'invalid' . $value ];
 			yield [ $value . 'invalid' ];
 		}
 	}
