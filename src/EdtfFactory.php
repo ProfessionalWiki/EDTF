@@ -35,10 +35,7 @@ class EdtfFactory {
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
 	): Humanizer {
-		return new InternationalizedHumanizer(
-			self::newMessageBuilder( $languageCode, $fallbackLanguageCode ),
-			self::getLanguageStrategy( $languageCode )
-		);
+		return self::newInternationalizedHumanizer( $languageCode, $fallbackLanguageCode );
 	}
 
 	public static function newStructuredHumanizerForLanguage(
@@ -46,8 +43,18 @@ class EdtfFactory {
 		string $fallbackLanguageCode = 'en'
 	): StructuredHumanizer {
 		return new PrivateStructuredHumanizer(
-			self::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode ),
+			self::newInternationalizedHumanizer( $languageCode, $fallbackLanguageCode ),
 			self::newMessageBuilder( $languageCode, $fallbackLanguageCode )
+		);
+	}
+
+	private static function newInternationalizedHumanizer(
+		string $languageCode,
+		string $fallbackLanguageCode
+	): InternationalizedHumanizer {
+		return new InternationalizedHumanizer(
+			self::newMessageBuilder( $languageCode, $fallbackLanguageCode ),
+			self::getLanguageStrategy( $languageCode )
 		);
 	}
 

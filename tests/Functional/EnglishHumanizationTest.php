@@ -30,6 +30,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
 		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
 		yield 'Seasons: 41' => [ '1975-41', 'Second semester 1975' ];
+		yield 'Season of unspecified year millennium' => [ '1XXX-21', 'Spring 1000s' ];
 		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of unknown year' ];
 		yield 'Season of unspecified decade' => [ '197X-22', 'Summer 1970s' ];
 		yield 'Season of unspecified century' => [ '19XX-22', 'Summer 1900s' ];
@@ -55,8 +56,17 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Day in the first ten of an unknown month and year' => [ 'XXXX-XX-0X', '1st to 9th' ];
 		yield 'Month in the first ten of an unknown year' => [ 'XXXX-0X', 'January to September' ];
 		yield 'Month with an unspecified first digit' => [ '1985-X5', 'May 1985' ];
-		yield 'Unspecified year decade' => [ '197X', '1970s' ];
-		yield 'Unspecified year century ' => [ '19XX', '1900s' ];
+		yield 'Unspecified year decade' => [ '197X', 'Some year in the 1970s (decade)' ];
+		yield 'Unspecified year century ' => [ '19XX', 'Some year in the 1900s (century)' ];
+		yield 'Unspecified year millennium' => [ '1XXX', 'Some year in the 1000s (millennium)' ];
+		yield 'Unspecified year century before Christ' => [ '-19XX', '1900s BC' ];
+		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
+		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
+		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
+		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 0s' ];
+		yield 'Four unspecified last digits of a year after 9999' => [ 'Y1XXXX', '10000s' ];
+		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
+		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', 'Year 900s BC' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
 
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
@@ -131,6 +141,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Open set with space at the end' => [ '{ 1983.. }', 'The year 1983 and all later years' ];
 
 		yield 'Disjunction' => [ '[2020, 2021]', '2020 or 2021' ];
+		yield 'Disjunction with an unspecified decade' => [ '[197X, 1985]', '1970s or 1985' ];
+		yield 'Range of unspecified decades' => [ '{197X..198X}', 'All years from 1970s to 1980s' ];
+		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020, 2021}', '2020 and 2021' ];
 
 		yield 'Open start all years included' => [ '{..2020}', 'The year 2020 and all earlier years' ];

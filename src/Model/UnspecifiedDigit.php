@@ -76,6 +76,9 @@ class UnspecifiedDigit {
 		return $this->day;
 	}
 
+	/**
+	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
+	 */
 	public function century(): bool {
 		if ( $this->year == 2 && substr( $this->rawYear, -2 ) == "XX" ) {
 			return true;
@@ -101,13 +104,23 @@ class UnspecifiedDigit {
 	}
 
 	public function yearWithUnspecifiedDigitsAsNine(): ?int {
-		if ( $this->specified( 'year' ) || preg_match( '/[+-]?[\dX]+/', (string)$this->rawYear, $yearDigits ) !== 1 ) {
-			return null;
-		}
-
-		return (int)str_replace( 'X', '9', $yearDigits[0] );
+		return $this->specified( 'year' ) ? null : (int)str_replace( 'X', '9', (string)$this->yearDigits() );
 	}
 
+	public function yearHasOnlyLastDigitsUnspecified(): bool {
+		return $this->unspecified( 'year' ) && preg_match( '/^[+-]?\d+X+$/', (string)$this->yearDigits() ) === 1;
+	}
+
+	/**
+	 * The sign and digits of the year, without the qualifiers and significant digits written around them
+	 */
+	private function yearDigits(): ?string {
+		return preg_match( '/[+-]?[\dX]+/', (string)$this->rawYear, $yearDigits ) === 1 ? $yearDigits[0] : null;
+	}
+
+	/**
+	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
+	 */
 	public function decade(): bool {
 		if ( $this->year == 1 && substr( $this->rawYear, -1 ) == "X" ) {
 			return true;

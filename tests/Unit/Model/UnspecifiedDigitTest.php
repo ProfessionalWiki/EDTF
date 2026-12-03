@@ -70,6 +70,18 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertFalse( ( new UnspecifiedDigit( '1985', '04', 'XX' ) )->dayHasOnlyLastDigitUnspecified() );
 	}
 
+	public function testYearWithUnspecifiedLastDigitsHasOnlyLastDigitsUnspecified() {
+		$this->assertTrue( ( new UnspecifiedDigit( '1XXX' ) )->yearHasOnlyLastDigitsUnspecified() );
+	}
+
+	public function testYearWithUnspecifiedDigitBeforeSpecifiedOneDoesNotHaveOnlyLastDigitsUnspecified() {
+		$this->assertFalse( ( new UnspecifiedDigit( '1X9X' ) )->yearHasOnlyLastDigitsUnspecified() );
+	}
+
+	public function testFullyUnspecifiedYearDoesNotHaveOnlyLastDigitsUnspecified() {
+		$this->assertFalse( ( new UnspecifiedDigit( 'XXXX' ) )->yearHasOnlyLastDigitsUnspecified() );
+	}
+
 	public function testUnspecifiedThrowExceptionWithInvalidPart() {
 		$this->expectException( InvalidArgumentException::class );
 

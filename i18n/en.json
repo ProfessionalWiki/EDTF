@@ -56,6 +56,10 @@
 	"edtf-bc-year": "$1 BC",
 	"edtf-bc-year-short": "Year $1 BC",
 	"edtf-year-short": "Year $1",
+	"edtf-year-with-unspecified-last-digits": "$1s",
+	"edtf-year-in-decade": "Some year in the $1s (decade)",
+	"edtf-year-in-century": "Some year in the $1s (century)",
+	"edtf-year-in-millennium": "Some year in the $1s (millennium)",
 	"edtf-unknown-year": "Unknown year",
 
 	"edtf-january": "January",
