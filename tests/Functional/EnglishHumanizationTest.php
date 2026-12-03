@@ -73,6 +73,11 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – Year 901 BCE' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
 
+		yield 'Year with significant digits' => [ '1950S2', 'Some year between 1900 and 1999, estimated to be 1950' ];
+		yield 'Year before the Common Era with significant digits' => [ '-1950S2', 'Some year between 2000 BCE and 1901 BCE, estimated to be 1951 BCE' ];
+		yield 'Year below 1000 with significant digits, without a word for year' => [ '0950S2', 'Some year between 900 and 999, estimated to be 950' ];
+		yield 'Year 0 with significant digits, estimated to be 1 BCE' => [ '0000S1', 'Some year between 1 BCE and 999, estimated to be 1 BCE' ];
+
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
 		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9th, 2021' ];

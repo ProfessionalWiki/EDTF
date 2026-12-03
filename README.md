@@ -73,7 +73,6 @@ All level 0, 1 and 2 EDTF formats can be parsed and represented, except for:
 
 Humanization has more limits:
 
-* Significant digits (EDTF level 2): `1950S2` (some year between 1900 and 1999, estimated to be 1950)
 * Unspecified first digit of a month or day (EDTF level 2): `1985-X1` (January or November 1985)
 * Unspecified digit before a specified one in a year (EDTF level 2): `19X5` (some year from 1905 to 1995 ending in 5)
 * Qualification of an unspecified month or day (EDTF level 2): `2004-06-?XX` (reads as if the whole date were uncertain)
