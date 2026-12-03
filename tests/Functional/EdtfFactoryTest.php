@@ -36,6 +36,44 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @dataProvider englishHumanizationProvider
+	 */
+	public function testHumanizationInEnglishHasEnglishOrdinalsAndCapitals(
+		string $languageCode,
+		string $fallbackLanguageCode
+	): void {
+		$this->assertSame(
+			'April 12th, 1985 to May 1986',
+			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
+				EdtfFactory::newParser()->parse( '1985-04-12/1986-05' )->getEdtfValue()
+			)
+		);
+	}
+
+	public static function englishHumanizationProvider(): iterable {
+		yield 'English in capitals' => [ 'EN', 'en' ];
+		yield 'English with a region, which has no translations' => [ 'en-gb', 'en' ];
+		yield 'language and fallback language without translations' => [ '404', '405' ];
+	}
+
+	/**
+	 * @dataProvider frenchHumanizationProvider
+	 */
+	public function testHumanizationInFrenchHasFrenchOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
+		$this->assertSame(
+			'12 avril 1985',
+			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
+				new ExtDate( 1985, 4, 12 )
+			)
+		);
+	}
+
+	public static function frenchHumanizationProvider(): iterable {
+		yield 'French with an English fallback' => [ 'fr', 'en' ];
+		yield 'language without translations with a French fallback' => [ 'en-gb', 'fr' ];
+	}
+
 	public function testNewValidator(): void {
 		$this->assertTrue( EdtfFactory::newValidator()->isValidEdtf( '2021-02-15' ) );
 		$this->assertFalse( EdtfFactory::newValidator()->isValidEdtf( '~[,,_,,]:3' ) );
