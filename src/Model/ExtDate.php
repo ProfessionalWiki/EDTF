@@ -78,7 +78,9 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * @throws RuntimeException
 	 */
 	private function calculateMin(): int {
-		if ( null === $this->year ) {
+		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+
+		if ( null === $yearWithZeros ) {
 			return 0; // FIXME: this is not correct
 		}
 
@@ -86,7 +88,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		$minDay = $this->day ?? 1;
 
 		try {
-			$c = $this->datetimeFactory->create( min( $this->yearReadings() ), $minMonth, $minDay );
+			$c = $this->datetimeFactory->create( min( $this->yearReadings( $yearWithZeros ) ), $minMonth, $minDay );
 			return $c->startOfDay()->getTimestamp();
 		}
 		catch ( DatetimeFactoryException $e ) {
@@ -98,12 +100,14 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * @throws RuntimeException
 	 */
 	private function calculateMax(): int {
-		if ( null === $this->year ) {
+		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+
+		if ( null === $yearWithZeros ) {
 			return 0; // FIXME: this is not correct
 		}
 
 		try {
-			$maxYear = max( $this->yearReadings() );
+			$maxYear = max( $this->yearReadings( $yearWithZeros ) );
 			$maxMonth = $this->resolveMaxMonth();
 			$maxDay = $this->resolveMaxDay( $maxYear, $maxMonth );
 
@@ -116,25 +120,32 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
+	 * A fully unspecified year is null when the date has a month or day
+	 */
+	private function yearWithUnspecifiedDigitsAsZero(): ?int {
+		return $this->unspecifiedDigit->fullyUnspecifiedYear() ? 0 : $this->year;
+	}
+
+	/**
 	 * @return int[] The year with its unspecified digits read as 0 and as 9, or for 29 February as the leap year
 	 * nearest to 9 that they allow
 	 */
-	private function yearReadings(): array {
-		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $this->year;
+	private function yearReadings( int $yearWithZeros ): array {
+		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros;
 
 		if ( $this->month === 2 && $this->day === 29 ) {
-			$yearWithNines = $this->leapYearFrom( $yearWithNines );
+			$yearWithNines = $this->leapYearFrom( $yearWithNines, $yearWithZeros );
 		}
 
-		return [ $this->year, $yearWithNines ];
+		return [ $yearWithZeros, $yearWithNines ];
 	}
 
 	/**
 	 * Steps from the given reading towards the year with its unspecified digits as 0, which the parser has checked
 	 * to be a leap year, by the place of the lowest unspecified digit
 	 */
-	private function leapYearFrom( int $year ): int {
-		$difference = abs( $year - $this->year );
+	private function leapYearFrom( int $year, int $yearWithZeros ): int {
+		$difference = abs( $year - $yearWithZeros );
 
 		if ( $difference === 0 ) {
 			return $year;
@@ -146,7 +157,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 			$step *= 10;
 		}
 
-		for ( ; $year !== $this->year; $year += $year > $this->year ? -$step : $step ) {
+		for ( ; $year !== $yearWithZeros; $year += $year > $yearWithZeros ? -$step : $step ) {
 			if ( $year % 4 === 0 && ( $year % 100 !== 0 || $year % 400 === 0 ) ) {
 				return $year;
 			}

@@ -83,7 +83,7 @@ class Date {
 	 */
 	private function validateLeapYearCase(): void {
 		if ( $this->monthNum == 2 && $this->dayNum > 28 ) {
-			$c = Carbon::create( $this->yearNum );
+			$c = Carbon::create( $this->yearNum ?? 0 );
 			if ( $c === false || !$c->isLeapYear() ) {
 				throw new InvalidArgumentException(
 					"$this->yearNum is not a leap year. Maximum 28 days is possible in February"

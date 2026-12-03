@@ -4,6 +4,7 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional;
 
+use Carbon\Carbon;
 use EDTF\ExampleData\ValidEdtfStrings;
 use EDTF\PackagePrivate\Validator;
 use Generator;
@@ -13,9 +14,14 @@ use PHPUnit\Framework\TestCase;
  * @covers \EDTF\PackagePrivate\Validator
  * @covers \EDTF\ExampleData\ValidEdtfStrings
  * @covers \EDTF\PackagePrivate\Parser\Parser
+ * @covers \EDTF\PackagePrivate\Parser\Date
  * @covers \EDTF\PackagePrivate\Parser\ParserValidator
  */
 class EdtfValidatorTest extends TestCase {
+
+	protected function tearDown(): void {
+		Carbon::setTestNow();
+	}
 
 	/**
 	 * @dataProvider validValueProvider
@@ -33,6 +39,12 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
 		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
+	}
+
+	public function testLeapDayOfFullyUnspecifiedYearIsValidWhenTheCurrentYearIsNotALeapYear(): void {
+		Carbon::setTestNow( Carbon::create( 2026 ) );
+
+		$this->assertTrue( Validator::newInstance()->isValidEdtf( 'XXXX-02-29' ) );
 	}
 
 	/**

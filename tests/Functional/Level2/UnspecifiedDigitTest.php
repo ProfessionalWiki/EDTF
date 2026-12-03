@@ -86,8 +86,33 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertTrue( $d->unspecified( 'day' ) );
 
 		$this->assertNull( $d->getYear() );
-		$this->assertSame( 0, $d->getMin() );
-		$this->assertSame( 0, $d->getMax() );
+	}
+
+	public function testMonthOfFullyUnspecifiedYearSpansThatMonthInEveryYear() {
+		$d = $this->createExtDate( 'XXXX-12' );
+
+		$this->assertSame( Carbon::create( 0, 12, 1 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 9999, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testMonthOfNegativeFullyUnspecifiedYearSpansThatMonthInEveryYearItAllows() {
+		$d = $this->createExtDate( '-XXXX-12' );
+
+		$this->assertSame( Carbon::create( -9999, 12, 1 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 0, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testLeapDayOfFullyUnspecifiedYearSpansEveryLeapYearItAllows() {
+		$d = $this->createExtDate( 'XXXX-02-29' );
+
+		$this->assertSame( Carbon::create( 0, 2, 29 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 9996, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testLeapDayOfNegativeFullyUnspecifiedYearStartsInTheEarliestLeapYearItAllows() {
+		$d = $this->createExtDate( '-XXXX-02-29' );
+
+		$this->assertSame( Carbon::create( -9996, 2, 29 )->getTimestamp(), $d->getMin() );
 	}
 
 	public function testWithThreeDigitYearAndTwoDigitMonth() {
