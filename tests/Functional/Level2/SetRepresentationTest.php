@@ -57,7 +57,7 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$this->assertSame( 0, $set->getMin() );
+		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
 		$expectedMax = Carbon::create( 1760, 12, 3, 23, 59, 59 )->getTimestamp();
 		$this->assertSame( $expectedMax, $set->getMax() );
@@ -78,7 +78,7 @@ class SetRepresentationTest extends TestCase {
 		$expectedMin = Carbon::create( 1760, 12, 1 )->getTimestamp();
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$this->assertSame( 0, $set->getMax() );
+		$this->assertSame( PHP_INT_MAX, $set->getMax() );
 	}
 
 	public function testOneOfWithLaterMonthAndPrecision(): void {
@@ -98,7 +98,7 @@ class SetRepresentationTest extends TestCase {
 		$expectedMin = Carbon::create( 1760 )->getTimestamp();
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$this->assertSame( 0, $set->getMax() );
+		$this->assertSame( PHP_INT_MAX, $set->getMax() );
 	}
 
 	public function testOneOfWithYearPrecisionOrYearMonthPrecision(): void {
@@ -133,7 +133,7 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$this->assertSame( 0, $set->getMin() );
+		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
 		$expectedMax = Carbon::create( 1984, 12, 31, 23, 59, 59 )->getTimestamp();
 		$this->assertSame( $expectedMax, $set->getMax() );
@@ -177,7 +177,7 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertCount( 1, $lists );
 
-		$this->assertSame( 0, $set->getMin() );
+		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
 		$expectedMax = Carbon::create( 1984, 12, 31, 23, 59, 59 )->getTimestamp();
 		$this->assertSame( $expectedMax, $set->getMax() );

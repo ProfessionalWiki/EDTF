@@ -55,14 +55,14 @@ class OpenSetElement implements SetElement {
 
 		// ..2020
 		// ..-1000
-		return 0; // FIXME: maybe return null
+		return PHP_INT_MIN;
 	}
 
 	public function getMaxAsUnixTimestamp(): int {
 		if ( $this->isOpenEnd ) {
 			// 2020..
 			// -1000..
-			return 0; // FIXME: maybe return null
+			return PHP_INT_MAX;
 		}
 
 		// ..2020

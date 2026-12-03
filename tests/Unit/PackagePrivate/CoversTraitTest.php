@@ -88,13 +88,15 @@ class CoversTraitTest extends TestCase {
 		return new Interval( IntervalSide::newFromDate( new ExtDate( $year ) ), IntervalSide::newOpenInterval() );
 	}
 
-	public function testSetWithOpenStartCoversItsLastYear(): void {
+	public function testSetWithOpenStartCoversDatesUpToItsLastYear(): void {
 		$edtf = Set::newOneMemberSet( [ new OpenSetElement( new ExtDate( 1960 ), false ) ] );
-		$this->assertTrue( $edtf->covers( new ExtDate( 1960 ) ) );
+		$this->assertTrue( $edtf->covers( new ExtDate( 1500 ) ) );
+		$this->assertFalse( $edtf->covers( new ExtDate( 1961 ) ) );
 	}
 
-	public function testSetWithOpenEndCoversItsFirstYear(): void {
+	public function testSetWithOpenEndCoversDatesFromItsFirstYear(): void {
 		$edtf = Set::newOneMemberSet( [ new OpenSetElement( new ExtDate( 2020 ), true ) ] );
-		$this->assertTrue( $edtf->covers( new ExtDate( 2020 ) ) );
+		$this->assertTrue( $edtf->covers( new ExtDate( 2500 ) ) );
+		$this->assertFalse( $edtf->covers( new ExtDate( 2019 ) ) );
 	}
 }
