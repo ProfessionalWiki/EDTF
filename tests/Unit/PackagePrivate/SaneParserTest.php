@@ -31,6 +31,8 @@ class SaneParserTest extends TestCase {
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
 		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
 		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
+		yield [ '1950S2-06', 'In 1950S2-06, only a plain year such as 1950 can have significant digits' ];
+		yield [ '1950S0', 'In 1950S0, the number of significant digits needs to be at least 1' ];
 	}
 
 }
