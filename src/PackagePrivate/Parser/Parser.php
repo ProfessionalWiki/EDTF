@@ -144,7 +144,7 @@ class Parser {
 
 	private function buildSeason(): Season {
 		$date = $this->parsedData->getDate();
-		return new Season( $date->getYearNum(), $date->getSeason() );
+		return new Season( $date->getYearNum() ?? 0, $date->getSeason(), $this->buildUnspecifiedDigit() );
 	}
 
 	private function buildQualification(): Qualification {

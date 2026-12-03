@@ -46,6 +46,18 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( 2, $u->getMonth() );
 	}
 
+	public function testYearWithoutSpecifiedDigitIsFullyUnspecified() {
+		$this->assertTrue( ( new UnspecifiedDigit( 'XXXX' ) )->fullyUnspecifiedYear() );
+	}
+
+	public function testYearWithSpecifiedDigitIsNotFullyUnspecified() {
+		$this->assertFalse( ( new UnspecifiedDigit( '19XX' ) )->fullyUnspecifiedYear() );
+	}
+
+	public function testMissingYearIsNotFullyUnspecified() {
+		$this->assertFalse( ( new UnspecifiedDigit() )->fullyUnspecifiedYear() );
+	}
+
 	public function testUnspecifiedThrowExceptionWithInvalidPart() {
 		$this->expectException( InvalidArgumentException::class );
 

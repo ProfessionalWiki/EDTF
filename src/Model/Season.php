@@ -20,17 +20,25 @@ class Season implements EdtfValue, HasPrecision {
 
 	private int $season;
 
+	private UnspecifiedDigit $unspecifiedDigit;
+
 	private ExtDate $start;
 	private ExtDate $end;
 
-	public function __construct( int $year, int $season ) {
+	/**
+	 * @param int $year The year, with its unspecified digits read as 0
+	 */
+	public function __construct( int $year, int $season, ?UnspecifiedDigit $unspecifiedDigit = null ) {
 		$this->year = $year;
 		$this->season = $season;
+		$this->unspecifiedDigit = $unspecifiedDigit ?? new UnspecifiedDigit();
+
+		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
 		$startMonth = $this->generateStartMonth();
-		$this->start = new ExtDate( $year, $startMonth );
+		$this->start = new ExtDate( min( $year, $yearWithNines ), $startMonth );
 		$endMonth = $this->generateEndMonth();
-		$year = $endMonth < $startMonth ? ($year + 1) : $year;
-		$this->end = new ExtDate( $year, $endMonth );
+		$endYear = max( $year, $yearWithNines ) + ( $endMonth < $startMonth ? 1 : 0 );
+		$this->end = new ExtDate( $endYear, $endMonth );
 	}
 
 	private function generateStartMonth(): int {
@@ -108,13 +116,17 @@ class Season implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * Returns the Original Year present in the Season EDTF string definition.
+	 * Returns the Original Year present in the Season EDTF string definition, with its unspecified digits read as 0.
 	 * Some seasons can expand to the next year.
 	 *
 	 * @return int
 	 */
 	public function getYear(): int {
 		return $this->year;
+	}
+
+	public function getUnspecifiedDigit(): UnspecifiedDigit {
+		return $this->unspecifiedDigit;
 	}
 
 	public function getSeason(): int {

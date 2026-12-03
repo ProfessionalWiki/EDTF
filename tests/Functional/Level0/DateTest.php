@@ -27,6 +27,12 @@ class DateTest extends TestCase {
 		$this->assertSame( 12, $date->getDay() );
 	}
 
+	public function testYearZeroIsKeptWhenMonthIsGiven() {
+		$date = $this->createExtDate( '0000-12' );
+
+		$this->assertSame( 0, $date->getYear() );
+	}
+
 	public function testReducedPrecisionForYearAndMonth() {
 		$date = $this->createExtDate( '1985-04' );
 

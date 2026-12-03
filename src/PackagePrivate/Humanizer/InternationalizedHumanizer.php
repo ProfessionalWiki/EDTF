@@ -85,10 +85,17 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeSeason( Season $season ): string {
+		$seasonName = $this->message( self::SEASON_MAP[$season->getSeason()] );
+		$unspecifiedDigit = $season->getUnspecifiedDigit();
+
+		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
+			return $this->message( 'edtf-season-of-unknown-year', $seasonName );
+		}
+
 		return $this->message(
 			'edtf-season-and-year',
-			$this->message( self::SEASON_MAP[$season->getSeason()] ),
-			(string)$season->getYear()
+			$seasonName,
+			$season->getYear() . $this->yearEnding( $unspecifiedDigit )
 		);
 	}
 
@@ -258,7 +265,7 @@ class InternationalizedHumanizer implements Humanizer {
 			return $this->message( 'edtf-bc-year-short', $yearStr );
 		}
 
-		$endingChar = $this->needsYearEndingChar( $unspecifiedDigit ) ? 's' : '';
+		$endingChar = $this->yearEnding( $unspecifiedDigit );
 
 		if ( $year < 1000 ) {
 			return $this->message( 'edtf-year-short', $yearStr . $endingChar );
@@ -268,11 +275,10 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * Check, do we need to add 's' char to humanized year representation
-	 * This can be applicable to unspecified years i.e. 197X or 19XX
+	 * The 's' to add to a year whose decade or century is unspecified, as in 197X or 19XX
 	 */
-	private function needsYearEndingChar( UnspecifiedDigit $unspecifiedDigit ): bool {
-		return $unspecifiedDigit->century() || $unspecifiedDigit->decade();
+	private function yearEnding( UnspecifiedDigit $unspecifiedDigit ): string {
+		return $unspecifiedDigit->century() || $unspecifiedDigit->decade() ? 's' : '';
 	}
 
 	private function humanizeInterval( Interval $interval ): string {

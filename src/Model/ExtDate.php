@@ -52,7 +52,6 @@ class ExtDate implements EdtfValue, HasPrecision {
 		);
 	}
 
-	// TODO: fix parser - it should not give null for "year 0"
 	private function fixedYear( ?int $year ): ?int {
 		if ( is_int( $year ) ) {
 			return $year;

@@ -84,6 +84,18 @@ class UnspecifiedDigit {
 		return false;
 	}
 
+	public function fullyUnspecifiedYear(): bool {
+		return $this->unspecified( 'year' ) && preg_match( '/\d/', (string)$this->rawYear ) === 0;
+	}
+
+	public function yearWithUnspecifiedDigitsAsNine(): ?int {
+		if ( $this->specified( 'year' ) || preg_match( '/[+-]?[\dX]+/', (string)$this->rawYear, $yearDigits ) !== 1 ) {
+			return null;
+		}
+
+		return (int)str_replace( 'X', '9', $yearDigits[0] );
+	}
+
 	public function decade(): bool {
 		if ( $this->year == 1 && substr( $this->rawYear, -1 ) == "X" ) {
 			return true;
