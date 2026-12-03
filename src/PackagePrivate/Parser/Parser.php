@@ -277,6 +277,10 @@ class Parser {
 			return new SingleDateSetElement( $this->parseSetValue( $value ) );
 		}
 
+		if ( substr_count( $value, '..' ) > 1 ) {
+			throw new InvalidArgumentException( 'Set members can contain .. only once' );
+		}
+
 		// ..1760-12-03
 		if ( preg_match( '/^\.\.(.+)/', $value, $matches ) ) {
 			return new OpenSetElement( $this->parseSetValue( $matches[1] ), false );
@@ -330,19 +334,15 @@ class Parser {
 	}
 
 	private function buildInterval( string $input ): Interval {
-		$pos = strrpos( $input, '/' );
+		$sides = explode( '/', $input );
 
-		if ( false === $pos ) {
-			throw new InvalidArgumentException(
-				sprintf( "Can't create interval from %s", $input )
-			);
+		if ( count( $sides ) !== 2 ) {
+			throw new InvalidArgumentException( 'Intervals can contain / only once' );
 		}
-		$startDateStr = substr( $input, 0, $pos );
-		$endDateStr = substr( $input, $pos + 1 );
 
 		return new Interval(
-			$this->buildDateUsingIntervalMode( $startDateStr ),
-			$this->buildDateUsingIntervalMode( $endDateStr )
+			$this->buildDateUsingIntervalMode( $sides[0] ),
+			$this->buildDateUsingIntervalMode( $sides[1] )
 		);
 	}
 

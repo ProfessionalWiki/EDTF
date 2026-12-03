@@ -30,9 +30,12 @@ class SaneParserTest extends TestCase {
 		yield [ "2000\n", 'EDTF cannot contain line breaks or tabs' ];
 		yield [ "\t2000", 'EDTF cannot contain line breaks or tabs' ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
+		yield [ '2000/2001/2002', 'Intervals can contain / only once' ];
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
 		yield [ '2000/~', 'In ~, the date needs a year such as 1985 or XXXX' ];
 		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
+		yield [ '{2000..2001..2002}', 'Set members can contain .. only once' ];
+		yield [ '{..2000..}', 'Set members can contain .. only once' ];
 		yield [ '[2000}', 'In [2000}, a set that starts with [ needs to end with ]' ];
 		yield [ '{2000', 'In {2000, a set that starts with { needs to end with }' ];
 		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
@@ -45,6 +48,7 @@ class SaneParserTest extends TestCase {
 		yield [ '{2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '[2000/2001]', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ ' {2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
+		yield [ '{2000/2001,2002/2003}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{2000}/{2001}', 'Invalid edtf format {2000}' ];
 		yield [ '{}', 'Sets cannot be empty' ];
 		yield [ '{2000,}', 'Set members cannot be empty' ];
