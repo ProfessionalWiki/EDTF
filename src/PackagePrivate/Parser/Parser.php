@@ -208,11 +208,7 @@ class Parser {
 	];
 
 	// TODO
-	private static function genQualificationValue( ?string $flag = null ): int {
-		if ( !is_string( $flag ) || !array_key_exists( $flag, self::$map ) ) {
-			throw new InvalidArgumentException( 'Qualifier is invalid' );
-		}
-
+	private static function genQualificationValue( string $flag ): int {
 		return (int)self::$map[$flag];
 	}
 

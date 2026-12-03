@@ -123,6 +123,12 @@ class EdtfValidatorTest extends TestCase {
 		yield 'uncertain quarter' => [ '2001-33?' ];
 		yield 'interval from an uncertain season' => [ '2001-21?/2002' ];
 
+		yield 'qualified season of the 2012 draft' => [ '2001-21^southernHemisphere' ];
+		yield 'season of a year closed by a grouping parenthesis of the 2012 draft' => [ '2001)-21' ];
+		yield 'month opened by a grouping parenthesis of the 2012 draft' => [ '2004-(06' ];
+		yield 'day opened by a grouping parenthesis of the 2012 draft' => [ '2004-06-(11' ];
+		yield 'day closed by a grouping parenthesis of the 2012 draft' => [ '2004-06-11)' ];
+
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 		yield 'set range from a day of an unknown year before Christ' => [ '{-XXXX-12-30..1980-01-02}' ];
