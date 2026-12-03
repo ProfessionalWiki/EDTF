@@ -308,22 +308,13 @@ class InternationalizedHumanizer implements Humanizer {
 
 	private function humanizeDateWithoutUncertainty( ExtDate $date ): string {
 		$year = $this->humanizeYearOfDate( $date );
-		$days = $this->humanizeDays( $date );
-
-		if ( $date->getUnspecifiedDigit()->monthHasOnlyLastDigitUnspecified() ) {
-			return $this->humanizeDateInMonthRange( $year, $this->humanizeMonthRange( $date ), $days );
-		}
-
 		$months = $this->namedMonths( $date );
 
-		if ( count( $months ) === 2 ) {
-			return $this->humanizeDateInMonthRange(
-				$year,
-				$this->message( 'edtf-one-of-two-months', $this->monthName( $months[0] ), $this->monthName( $months[1] ) ),
-				$days
-			);
+		if ( count( $months ) > 1 ) {
+			return $this->humanizeDateInOneOfMonths( $date, $year, $months );
 		}
 
+		$days = $this->humanizeDays( $date, null );
 		$month = $months === [] ? null : $this->monthName( $months[0] );
 
 		if ( $this->hasOnlyFirstDigitUnspecified( $date->getUnspecifiedDigit()->dayDigits() ) ) {
@@ -337,13 +328,98 @@ class InternationalizedHumanizer implements Humanizer {
 	 * @return int[] The months the humanization names: none for a missing or fully unspecified month
 	 */
 	private function namedMonths( ExtDate $date ): array {
-		if ( $this->hasOnlyFirstDigitUnspecified( $date->getUnspecifiedDigit()->monthDigits() ) ) {
+		if ( $date->getUnspecifiedDigit()->getMonth() === 1 ) {
 			return $date->getPossibleMonths();
 		}
 
 		$month = $date->getMonth();
 
 		return $month === null ? [] : [ $month ];
+	}
+
+	/**
+	 * @param int[] $months Earliest first
+	 */
+	private function humanizeDateInOneOfMonths( ExtDate $date, ?string $year, array $months ): string {
+		$groups = $this->monthsGroupedByDays( $date, $months );
+
+		if ( count( $groups ) === 1 ) {
+			return $this->humanizeDateInMonthRange(
+				$year,
+				$this->humanizeMonths( $months ),
+				$this->humanizeDays( $date, null )
+			);
+		}
+
+		$parameters = [
+			$this->humanizeDaysOfMonth( $date, $groups[0][0] ),
+			$this->humanizeMonths( $groups[0] ),
+			$this->humanizeDaysOfMonth( $date, $groups[1][0] ),
+			$this->humanizeMonths( $groups[1] ),
+		];
+
+		if ( $year === null ) {
+			return $this->message( 'edtf-day-of-two-month-groups', ...$parameters );
+		}
+
+		$parameters[] = $year;
+
+		return $this->message( 'edtf-day-of-two-month-groups-and-year', ...$parameters );
+	}
+
+	/**
+	 * @param int[] $months Earliest first
+	 *
+	 * @return int[][] The months that have the same days, by their earliest month: at most two groups, as months
+	 * differ only after the 28th and no day with one unspecified digit can be the 31st, the 29th or 30th, and a day
+	 * of February
+	 */
+	private function monthsGroupedByDays( ExtDate $date, array $months ): array {
+		if ( $date->getUnspecifiedDigit()->getDay() !== 1 ) {
+			return [ $months ];
+		}
+
+		$groups = [];
+
+		foreach ( $months as $month ) {
+			$groups[implode( ',', $date->getPossibleDaysOfMonth( $month ) )][] = $month;
+		}
+
+		return array_values( $groups );
+	}
+
+	private function humanizeDaysOfMonth( ExtDate $date, int $month ): string {
+		return $this->humanizeDayText( $this->humanizeDays( $date, $month ) ) ?? '';
+	}
+
+	/**
+	 * @param int[] $months Earliest first
+	 */
+	private function humanizeMonths( array $months ): string {
+		$first = $months[0];
+		$last = $months[count( $months ) - 1];
+
+		if ( $first === $last ) {
+			return $this->monthName( $first );
+		}
+
+		if ( $last - $first === count( $months ) - 1 ) {
+			return $this->message( 'edtf-month-range', $this->monthName( $first ), $this->monthName( $last ) );
+		}
+
+		return $this->humanizeOneOf(
+			'edtf-one-of-months',
+			array_map( fn ( int $month ): string => $this->monthName( $month ), $months )
+		);
+	}
+
+	/**
+	 * @param string[] $names
+	 */
+	private function humanizeOneOf( string $messageKey, array $names ): string {
+		$lastName = array_pop( $names );
+
+		return $this->message( $messageKey, implode( ', ', $names ), $lastName );
 	}
 
 	private function hasOnlyFirstDigitUnspecified( ?string $digits ): bool {
@@ -423,37 +499,36 @@ class InternationalizedHumanizer implements Humanizer {
 			: $year;
 	}
 
-	private function humanizeMonthRange( ExtDate $date ): string {
-		$months = $date->getPossibleMonths();
-
-		return $this->message(
-			'edtf-month-range',
-			$this->monthName( $months[0] ),
-			$this->monthName( $months[count( $months ) - 1] )
-		);
-	}
-
 	private function monthName( int $month ): string {
 		return $this->message( self::MONTH_MAP[$month] );
 	}
 
 	/**
+	 * @param int|null $month The month whose days to name, or null for the days of every month the date can be in
+	 *
 	 * @return string[] No day, the day or the days it can be on, or the first and the last day it can be on
 	 */
-	private function humanizeDays( ExtDate $date ): array {
+	private function humanizeDays( ExtDate $date, ?int $month ): array {
 		$unspecifiedDigit = $date->getUnspecifiedDigit();
 
 		if ( $unspecifiedDigit->dayHasOnlyLastDigitUnspecified() ) {
-			return $this->humanizeDayRange( $date->getPossibleDays() );
+			return $this->humanizeDayRange( $this->possibleDays( $date, $month ) );
 		}
 
 		if ( $this->hasOnlyFirstDigitUnspecified( $unspecifiedDigit->dayDigits() ) ) {
-			return [ $this->humanizeOneOfDays( $date->getPossibleDays() ) ];
+			return [ $this->humanizeOneOfDays( $this->possibleDays( $date, $month ) ) ];
 		}
 
 		$day = $date->getDay();
 
 		return $day === null ? [] : [ $this->languageStrategy->applyOrdinalEnding( $day ) ];
+	}
+
+	/**
+	 * @return int[] Earliest first
+	 */
+	private function possibleDays( ExtDate $date, ?int $month ): array {
+		return $month === null ? $date->getPossibleDays() : $date->getPossibleDaysOfMonth( $month );
 	}
 
 	/**
@@ -479,10 +554,10 @@ class InternationalizedHumanizer implements Humanizer {
 	 * @param int[] $days
 	 */
 	private function humanizeOneOfDays( array $days ): string {
-		$days = array_map( fn ( int $day ): string => $this->languageStrategy->applyOrdinalEnding( $day ), $days );
-		$lastDay = array_pop( $days );
-
-		return $this->message( 'edtf-one-of-days', implode( ', ', $days ), $lastDay );
+		return $this->humanizeOneOf(
+			'edtf-one-of-days',
+			array_map( fn ( int $day ): string => $this->languageStrategy->applyOrdinalEnding( $day ), $days )
+		);
 	}
 
 	/**

@@ -139,10 +139,17 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * @return int[] The days of the month this date can be on, earliest first
+	 * @return int[] The days this date can be on in any of its months, earliest first
 	 */
 	public function getPossibleDays(): array {
 		return $this->possibleDates()->days();
+	}
+
+	/**
+	 * @return int[] The days of the given month this date can be on, earliest first
+	 */
+	public function getPossibleDaysOfMonth( int $month ): array {
+		return $this->possibleDates()->daysOf( $month );
 	}
 
 	/**

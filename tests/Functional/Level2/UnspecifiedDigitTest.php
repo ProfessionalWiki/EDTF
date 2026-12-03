@@ -132,8 +132,20 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( [ 1, 3, 5, 7, 8 ], $this->createExtDate( '2000-0X-31' )->getPossibleMonths() );
 	}
 
+	public function testPossibleMonthsAreEarliestFirstWhenOnlyTheLeapDayMakesFebruaryPossible() {
+		$this->assertSame( [ 2, 12 ], $this->createExtDate( '2000-X2-29' )->getPossibleMonths() );
+	}
+
 	public function testPossibleDaysLeaveOutDaysThatNoPossibleMonthHas() {
 		$this->assertSame( [ 1, 11, 21 ], $this->createExtDate( '1985-04-X1' )->getPossibleDays() );
+	}
+
+	public function testPossibleDaysOfAMonthLeaveOutDaysThatMonthLacks() {
+		$this->assertSame( [ 30 ], $this->createExtDate( '1985-1X-3X' )->getPossibleDaysOfMonth( 11 ) );
+	}
+
+	public function testPossibleDaysOfAMonthTheDateCannotBeInAreNone() {
+		$this->assertSame( [], $this->createExtDate( '2000-0X-31' )->getPossibleDaysOfMonth( 2 ) );
 	}
 
 	/**
