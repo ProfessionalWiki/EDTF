@@ -50,6 +50,7 @@
 	"edtf-bc-year": "$1 BC",
 	"edtf-bc-year-short": "Year $1 BC",
 	"edtf-year-short": "Year $1",
+	"edtf-unknown-year": "Unknown year",
 
 	"edtf-january": "January",
 	"edtf-february": "February",
