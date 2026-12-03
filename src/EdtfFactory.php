@@ -36,53 +36,75 @@ class EdtfFactory {
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
 	): Humanizer {
-		return self::newInternationalizedHumanizer( $languageCode, $fallbackLanguageCode );
+		return self::newInternationalizedHumanizer( self::loadTranslations( $languageCode, $fallbackLanguageCode ) );
 	}
 
 	public static function newStructuredHumanizerForLanguage(
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
 	): StructuredHumanizer {
-		return new PrivateStructuredHumanizer(
-			self::newInternationalizedHumanizer( $languageCode, $fallbackLanguageCode ),
-			self::newMessageBuilder( $languageCode, $fallbackLanguageCode )
-		);
-	}
+		$translations = self::loadTranslations( $languageCode, $fallbackLanguageCode );
 
-	private static function newInternationalizedHumanizer(
-		string $languageCode,
-		string $fallbackLanguageCode
-	): InternationalizedHumanizer {
-		return new InternationalizedHumanizer(
-			self::newMessageBuilder( $languageCode, $fallbackLanguageCode ),
-			self::getLanguageStrategy( $languageCode )
+		return new PrivateStructuredHumanizer(
+			self::newInternationalizedHumanizer( $translations ),
+			self::newMessageBuilder( $translations )
 		);
 	}
 
 	/**
 	 * FIXME: catch LoaderException and fall back
 	 * @throws LoaderException
+	 * @return array<string, array<string, string>> Messages by language code, in lookup order, of the languages that
+	 * have translations
 	 */
-	private static function newMessageBuilder(
-		string $languageCode,
-		string $fallbackLanguageCode
-	): MessageBuilder {
+	private static function loadTranslations( string $languageCode, string $fallbackLanguageCode ): array {
 		$loader = new JsonFileLoader( __DIR__ . '/../i18n' );
-		$messages = [];
+		$translations = [];
 
 		foreach ( array_unique( [ $languageCode, $fallbackLanguageCode, self::SOURCE_LANGUAGE_CODE ] ) as $code ) {
-			$messages += $loader->load( $code );
+			$messages = $loader->load( $code );
+
+			if ( $messages !== [] ) {
+				$translations[$code] = $messages;
+			}
+		}
+
+		return $translations;
+	}
+
+	/**
+	 * @param array<string, array<string, string>> $translations
+	 */
+	private static function newInternationalizedHumanizer( array $translations ): InternationalizedHumanizer {
+		return new InternationalizedHumanizer(
+			self::newMessageBuilder( $translations ),
+			self::getLanguageStrategy( array_key_first( $translations ) ?? self::SOURCE_LANGUAGE_CODE )
+		);
+	}
+
+	/**
+	 * @param array<string, array<string, string>> $translations
+	 */
+	private static function newMessageBuilder( array $translations ): MessageBuilder {
+		$messages = [];
+
+		foreach ( $translations as $languageMessages ) {
+			$messages += $languageMessages;
 		}
 
 		return new ArrayMessageBuilder( $messages );
 	}
 
 	private static function getLanguageStrategy( string $languageCode ): LanguageStrategy {
-		switch ( $languageCode ) {
+		switch ( self::baseLanguageCode( $languageCode ) ) {
 			case 'en':
 				return new EnglishStrategy();
 			default:
 				return new DefaultStrategy();
 		}
+	}
+
+	private static function baseLanguageCode( string $languageCode ): string {
+		return strtolower( explode( '-', $languageCode )[0] );
 	}
 }
