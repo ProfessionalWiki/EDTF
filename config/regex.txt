@@ -8,7 +8,7 @@
         [+-]?               # optional sign
         (?:
             \d+E\d+         # exponential form, no 'X' allowed
-            |[0-9UX]*       # decimal form, 'X' allowed
+            |[0-9X]*        # decimal form, 'X' allowed
         )
     )
     (?>S                    # Literal S letter. It is for the significant digit indicator

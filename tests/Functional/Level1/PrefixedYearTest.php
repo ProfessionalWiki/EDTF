@@ -8,6 +8,7 @@ use EDTF\Tests\Unit\FactoryTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
+ * @covers \EDTF\Model\ExtDate
  * @covers \EDTF\Model\ExtDateTime
  * @covers \EDTF\PackagePrivate\Parser\Parser
  * @package EDTF\Tests\Unit
@@ -26,5 +27,13 @@ class PrefixedYearTest extends TestCase {
 		$dateTime = $this->createExtDate( 'Y-170000002' );
 
 		$this->assertSame( -170000002, $dateTime->getYear() );
+	}
+
+	public function testLatestSupportedYearEndsOnItsLastSecond(): void {
+		$this->assertSame( 315569457832780799, $this->createExtDate( 'Y9999999999' )->getMax() ); // 9999999999-12-31T23:59:59Z
+	}
+
+	public function testEarliestSupportedYearStartsOnItsFirstSecond(): void {
+		$this->assertSame( -315569582135596800, $this->createExtDate( 'Y-9999999999' )->getMin() ); // -9999999999-01-01T00:00:00Z
 	}
 }

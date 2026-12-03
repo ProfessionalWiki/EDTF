@@ -68,6 +68,13 @@ class EdtfValidatorTest extends TestCase {
 		yield 'later start than end in interval' => [ '2002/2001' ];
 		yield 'interval starting in a year its unspecified digits allow after its end' => [ '19X5/1950' ];
 
+		yield 'year after the latest supported' => [ 'Y10000000000' ];
+		yield 'year before the earliest supported' => [ 'Y-10000000000' ];
+		yield 'year whose unspecified digits allow unsupported years' => [ 'XXXXXXXXXXX' ];
+		yield 'year whose insignificant digits allow unsupported years' => [ '000000000001985S1' ];
+		yield 'exponential year too large for a float' => [ 'Y1E400' ];
+		yield 'year with U, which is not an EDTF digit' => [ '19U5' ];
+
 		foreach ( ValidEdtfStrings::all() as $value ) {
 			yield [ 'invalid ' . $value ];
 			yield [ $value . 'invalid' ];

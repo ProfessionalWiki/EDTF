@@ -14,6 +14,13 @@ class ParserValidator {
 	private const VALID_SEASON_MIN = 21;
 	private const VALID_SEASON_MAX = 41;
 
+	/**
+	 * getMin() and getMax() return int Unix timestamps. PHP before 8.1 computes them wrongly for years beyond about
+	 * ±40 billion, and beyond about ±292 billion they no longer fit in an int.
+	 */
+	private const EARLIEST_YEAR = -9999999999;
+	private const LATEST_YEAR = 9999999999;
+
 	private Parser $parser;
 
 	private array $messages = [];
@@ -24,6 +31,7 @@ class ParserValidator {
 
 	public function isValid(): bool {
 		$this->validateInput();
+		$this->validateYear();
 		$this->validateSeason();
 		$this->validateDateTime();
 
@@ -51,6 +59,15 @@ class ParserValidator {
 
 		if ( !$hasValue ) {
 			$this->messages[] = "Invalid edtf format $input";
+		}
+	}
+
+	private function validateYear(): void {
+		$year = $this->parser->getYearWithNines();
+
+		if ( $year < self::EARLIEST_YEAR || $year > self::LATEST_YEAR ) {
+			$this->messages[] = "Year in {$this->parser->getInput()} is out of range. Accepted years are between "
+				. self::EARLIEST_YEAR . ' and ' . self::LATEST_YEAR;
 		}
 	}
 
