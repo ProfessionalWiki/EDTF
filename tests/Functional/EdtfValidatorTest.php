@@ -49,6 +49,9 @@ class EdtfValidatorTest extends TestCase {
 		yield 'days 20 to 29 of February of a century with leap years' => [ '19XX-02-2X' ];
 		yield 'days 20 to 28 of February of a year that is not a leap year' => [ '1900-02-2X' ];
 		yield 'days 30 to 39 of a month whose only such day is the 30th' => [ '2000-04-3X' ];
+
+		yield 'qualifiers after the year and before the month' => [ '2004?-~06' ];
+		yield 'qualifiers after the month and before the day' => [ '2004-06~-~11' ];
 	}
 
 	/**
@@ -135,6 +138,19 @@ class EdtfValidatorTest extends TestCase {
 		yield 'month opened by a grouping parenthesis of the 2012 draft' => [ '2004-(06' ];
 		yield 'day opened by a grouping parenthesis of the 2012 draft' => [ '2004-06-(11' ];
 		yield 'day closed by a grouping parenthesis of the 2012 draft' => [ '2004-06-11)' ];
+
+		yield 'year with a qualifier on each side' => [ '~2004?' ];
+		yield 'year with the same qualifier on each side' => [ '~2004~' ];
+		yield 'year with a qualifier that the one on its other side includes' => [ '?2004%' ];
+		yield 'month with a qualifier on each side' => [ '2004-~06?' ];
+		yield 'day with a qualifier on each side' => [ '2004-06-~11?' ];
+		yield 'qualifier before the year and after the month' => [ '?2004-06~-11' ];
+		yield 'qualifiers after the year and after the month' => [ '2004?-06~' ];
+		yield 'same qualifier after the year and after the month' => [ '2004?-06?' ];
+		yield 'qualifiers after the month and after the day' => [ '2004-06?-11~' ];
+		yield 'qualifier before the year and after the day' => [ '~2004-06-11?' ];
+		yield 'qualifier before the month and after the day' => [ '2004-~06-11?' ];
+		yield 'interval from a year with a qualifier on each side' => [ '~2004?/2005' ];
 
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];

@@ -44,6 +44,7 @@ class ParserValidator {
 		$this->validateDay();
 		$this->validateDateTime();
 		$this->validateSignificantDigits();
+		$this->validateQualifiers();
 
 		return 0 === count( $this->messages );
 	}
@@ -190,6 +191,44 @@ class ParserValidator {
 		if ( $significantDigits === 0 ) {
 			$this->messages[] = "In $input, the number of significant digits needs to be at least 1";
 		}
+	}
+
+	private function validateQualifiers(): void {
+		// One message is enough, and for a season, date-time or significant digits the % hint would mislead
+		if ( $this->messages !== [] ) {
+			return;
+		}
+
+		$qualification = $this->parser->getParsedData()->getQualification();
+
+		$ownAndLaterFlagsPerComponent = [
+			'year' => [
+				$qualification->getYearOpenFlag() . $qualification->getYearCloseFlag(),
+				$qualification->getMonthCloseFlag() . $qualification->getDayCloseFlag()
+			],
+			'month' => [
+				$qualification->getMonthOpenFlag() . $qualification->getMonthCloseFlag(),
+				(string)$qualification->getDayCloseFlag()
+			],
+			'day' => [ $qualification->getDayOpenFlag() . $qualification->getDayCloseFlag(), '' ],
+		];
+
+		foreach ( $ownAndLaterFlagsPerComponent as $component => [ $ownFlags, $laterFlags ] ) {
+			if ( strlen( $ownFlags . $laterFlags ) > 1 ) {
+				$this->messages[] = $this->multipleQualifiersMessage( $component, $ownFlags, $laterFlags );
+				return;
+			}
+		}
+	}
+
+	private function multipleQualifiersMessage( string $component, string $ownFlags, string $laterFlags ): string {
+		$message = "In {$this->parser->getInput()}, more than one qualifier applies to the $component";
+
+		if ( $laterFlags === '' && in_array( $ownFlags, [ '?~', '~?' ], true ) ) {
+			return $message . '; write ? and ~ together as %';
+		}
+
+		return $message;
 	}
 
 	public function getMessages(): string {

@@ -45,6 +45,12 @@ class SaneParserTest extends TestCase {
 		yield [ '2001-13?', 'In 2001-13?, 13 is neither a month from 01 to 12 nor a season from 21 to 41' ];
 		yield [ '2000-13-01', 'In 2000-13-01, a day can only follow a month from 01 to 12' ];
 		yield [ '2000-21-01?', 'In 2000-21-01?, a day can only follow a month from 01 to 12' ];
+		yield [ '~2004?', 'In ~2004?, more than one qualifier applies to the year; write ? and ~ together as %' ];
+		yield [ '~2004?-06?', 'In ~2004?-06?, more than one qualifier applies to the year' ];
+		yield [ '2004-?06~', 'In 2004-?06~, more than one qualifier applies to the month; write ? and ~ together as %' ];
+		yield [ '2004-06-~11%', 'In 2004-06-~11%, more than one qualifier applies to the day' ];
+		yield [ '2004-06?-11~', 'In 2004-06?-11~, more than one qualifier applies to the year' ];
+		yield [ '~2001-21?', 'In ~2001-21?, a season cannot be uncertain or approximate' ];
 		yield [ '{2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '[2000/2001]', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ ' {2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
