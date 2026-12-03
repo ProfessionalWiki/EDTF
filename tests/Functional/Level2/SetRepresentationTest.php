@@ -348,4 +348,30 @@ class SetRepresentationTest extends TestCase {
 		$this->assertEquals( new ExtDate( 1985, 4, 1 ), $dates[0] );
 		$this->assertEquals( new ExtDate( 1985, 4, 10 ), end( $dates ) );
 	}
+
+	/**
+	 * @dataProvider rangeWithUnspecifiedYearDigitsProvider
+	 */
+	public function testRangeWithUnspecifiedYearDigitsRunsFromTheirEarliestYear(
+		string $edtf,
+		ExtDate $first,
+		ExtDate $last
+	) {
+		$dates = $this->createSet( $edtf )->getDates();
+
+		$this->assertEquals( $first, $dates[0] );
+		$this->assertEquals( $last, end( $dates ) );
+	}
+
+	public function rangeWithUnspecifiedYearDigitsProvider(): iterable {
+		yield 'positive years' => [ '{19XX..20XX}', new ExtDate( 1900 ), new ExtDate( 2000 ) ];
+		yield 'negative years' => [ '{-19XX..-18XX}', new ExtDate( -1999 ), new ExtDate( -1899 ) ];
+		yield 'months' => [ '{-19XX-05..-18XX-03}', new ExtDate( -1999, 5 ), new ExtDate( -1899, 3 ) ];
+		yield 'days' => [ '{-199X-04-15..-198X-01-02}', new ExtDate( -1999, 4, 15 ), new ExtDate( -1989, 1, 2 ) ];
+		yield 'leap days' => [
+			'{-196X-02-29..-194X-02-29}',
+			new ExtDate( -1968, 2, 29 ),
+			new ExtDate( -1948, 2, 29 )
+		];
+	}
 }

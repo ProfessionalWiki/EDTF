@@ -78,9 +78,9 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * @throws RuntimeException
 	 */
 	private function calculateMin(): int {
-		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+		$earliestYear = $this->getEarliestYear();
 
-		if ( null === $yearWithZeros ) {
+		if ( null === $earliestYear ) {
 			return 0; // FIXME: this is not correct
 		}
 
@@ -88,12 +88,21 @@ class ExtDate implements EdtfValue, HasPrecision {
 		$minDay = $this->day ?? 1;
 
 		try {
-			$c = $this->datetimeFactory->create( min( $this->yearReadings( $yearWithZeros ) ), $minMonth, $minDay );
+			$c = $this->datetimeFactory->create( $earliestYear, $minMonth, $minDay );
 			return $c->startOfDay()->getTimestamp();
 		}
 		catch ( DatetimeFactoryException $e ) {
 			throw new RuntimeException( "Can't generate minimum date." );
 		}
+	}
+
+	/**
+	 * The year of the earliest date this date can be, such as -1999 for -19XX
+	 */
+	public function getEarliestYear(): ?int {
+		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+
+		return null === $yearWithZeros ? null : min( $this->yearReadings( $yearWithZeros ) );
 	}
 
 	/**
