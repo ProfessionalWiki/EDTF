@@ -114,6 +114,19 @@ You can also invoke PHPUnit directly to pass it arguments, as follows
 
 ## Release notes
 
+### Version 3.2.0 - 2026-12-02
+
+* Fixed winter seasons ending before they start: `2010-24` now ends in February 2011
+* Fixed seasons of a partly unspecified year covering only their first year: `19XX-24` now covers the winters of 1900
+  to 1999 and is humanized as "Winter 1900s" instead of "Winter 1900"
+* Fixed year 0 in dates and seasons: `0000-12` is now December of year 0 instead of a month without a year, and
+  `0000-21` no longer throws a `TypeError` when parsed or validated
+* Added support for seasons of a fully unspecified year: `XXXX-21` covers the spring of every year from 0 to 9999 and
+  is humanized as "Spring of unknown year"
+* Changed the humanization of a fully unspecified year such as `XXXX` from "Year 0" to "Unknown year"
+* Added `Season::getStartYear`, `Season::getEndYear` and `Season::getUnspecifiedDigit`
+* Improved translations
+
 ### Version 3.1.0 - 2025-09-23
 
 * Added support for installation with a newer version of a used date time library (`nesbot/carbon` 3.x)
