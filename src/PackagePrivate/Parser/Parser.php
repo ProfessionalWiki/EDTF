@@ -27,6 +27,8 @@ use InvalidArgumentException;
  */
 class Parser {
 
+	private const LINE_BREAKS_AND_TABS = "\t\n\v\f\r";
+
 	private static string $regexPattern = '';
 
 	private string $input = "";
@@ -77,6 +79,10 @@ class Parser {
 	 * @throws InvalidArgumentException
 	 */
 	public function createEdtf( string $input ): EdtfValue {
+		if ( strpbrk( $input, self::LINE_BREAKS_AND_TABS ) !== false ) {
+			throw new InvalidArgumentException( 'EDTF cannot contain line breaks or tabs' );
+		}
+
 		if ( false !== strpos( $input, '/' ) ) {
 			return $this->buildInterval( $input );
 		} elseif ( false !== strpos( $input, '{' ) || false !== strpos( $input, '[' ) ) {

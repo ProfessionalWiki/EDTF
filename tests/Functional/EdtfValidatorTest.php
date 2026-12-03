@@ -72,6 +72,9 @@ class EdtfValidatorTest extends TestCase {
 		yield 'qualifier without a year' => [ '~' ];
 		yield 'plus sign without a year' => [ '+' ];
 		yield 'month without a year' => [ '--05' ];
+		yield 'date followed by a line break' => [ "2000\n" ];
+		yield 'interval with a line break before its slash' => [ "2000\n/2001" ];
+		yield 'set followed by a line break' => [ "{2000}\n" ];
 
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
