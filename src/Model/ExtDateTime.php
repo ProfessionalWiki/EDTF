@@ -4,9 +4,6 @@ declare( strict_types = 1 );
 
 namespace EDTF\Model;
 
-use DateInterval;
-use DateTime;
-use DateTimeZone;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
 
@@ -119,30 +116,23 @@ class ExtDateTime implements EdtfValue {
 	}
 
 	public function iso8601(): string {
-		$date = new DateTime();
-		$date->setDate( $this->getYear(), $this->getMonth(), $this->getDay() );
-		$date->setTime( $this->getHour(), $this->getMinute(), $this->getSecond() );
+		return $this->date->iso8601()
+			. sprintf( 'T%02d:%02d:%02d', $this->hour, $this->minute, $this->second )
+			. $this->iso8601TimeZoneOffset();
+	}
 
-		// The hour, minute, and second are stored as given, but adding the timezone
-		// on to the DateTime will shift the time, so we need to pull it back off.
-		if ( !is_null( $this->timezoneOffset ) ) {
-			if ( $this->timezoneOffset > 0 ) {
-				$date->sub( new DateInterval( 'PT' . $this->timezoneOffset . 'M' ) );
-			} else {
-				$date->add( new DateInterval( 'PT' . abs( $this->timezoneOffset ) . 'M' ) );
-			}
-			if ( $this->getTzSign() == 'Z') {
-				$date->setTimezone(new DateTimeZone('Z'));
-			} else {
-				$date->setTimezone(
-					new DateTimeZone(
-						$this->getTzSign() . sprintf( "%02s:%02s", $this->getTzHour(), $this->getTzMinute() )
-					)
-				);
-			}
-			return $date->format( 'c' );
+	private function iso8601TimeZoneOffset(): string {
+		if ( $this->timezoneOffset === null ) {
+			return '';
 		}
 
-		return $date->format( 'Y-m-d\Th:i:s' );
+		$offsetInMinutes = abs( $this->timezoneOffset );
+
+		return sprintf(
+			'%s%02d:%02d',
+			$this->timezoneOffset < 0 ? '-' : '+',
+			intdiv( $offsetInMinutes, 60 ),
+			$offsetInMinutes % 60
+		);
 	}
 }

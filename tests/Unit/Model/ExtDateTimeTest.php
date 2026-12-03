@@ -50,7 +50,6 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 10, $date->getMinute() );
 		$this->assertSame( 10, $date->getSecond() );
 		$this->assertSame( 0, $date->getTimezoneOffset() );
-		$this->assertSame( '2004-01-01T10:10:10+00:00', $date->iso8601() );
 	}
 
 	public function testWithSpesificTimezone(): void {
@@ -65,18 +64,44 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 300, $date->getTimezoneOffset() );
 	}
 
-	public function testIsoDate(): void {
-		$date = $this->createExtDateTime( '2004-01-01T10:10:10' );
-		$this->assertSame( '2004-01-01T10:10:10', $date->iso8601() );
+	/**
+	 * @dataProvider iso8601Provider
+	 */
+	public function testIso8601WritesTheGivenDateTimeAndOffset( string $edtf, string $expectedIso8601 ): void {
+		$this->assertSame( $expectedIso8601, $this->createExtDateTime( $edtf )->iso8601() );
+	}
 
-		$date = $this->createExtDateTime( '2004-01-01T10:10:10+00:00' );
-		$this->assertSame( '2004-01-01T10:10:10+00:00', $date->iso8601() );
+	public function iso8601Provider(): iterable {
+		yield 'afternoon' => [ '1985-04-12T23:20:30', '1985-04-12T23:20:30' ];
+		yield 'midnight' => [ '1985-04-12T00:00:00', '1985-04-12T00:00:00' ];
 
-		$date = $this->createExtDateTime( '2004-01-01T10:10:10+05:00' );
-		$this->assertSame( '2004-01-01T10:10:10+05:00', $date->iso8601() );
+		yield 'UTC' => [ '2004-01-01T10:10:10Z', '2004-01-01T10:10:10+00:00' ];
+		yield 'offset in hours only' => [ '1985-04-12T23:20:30-04', '1985-04-12T23:20:30-04:00' ];
+		yield 'negative offset under an hour' => [ '1985-04-12T23:20:30-00:30', '1985-04-12T23:20:30-00:30' ];
 
-		$date = $this->createExtDateTime( '2004-01-01T10:10:10-05:00' );
-		$this->assertSame( '2004-01-01T10:10:10-05:00', $date->iso8601() );
+		yield 'negative year with offset' => [ '-0045-04-12T13:00:00+05', '-0045-04-12T13:00:00+05:00' ];
+	}
 
+	/**
+	 * @dataProvider defaultTimeZoneIndependenceProvider
+	 */
+	public function testIso8601DoesNotDependOnDefaultTimeZone( string $edtf, string $expectedIso8601 ): void {
+		$this->assertSame( $expectedIso8601, $this->iso8601WithDefaultTimeZone( $edtf, 'Europe/Berlin' ) );
+	}
+
+	public function defaultTimeZoneIndependenceProvider(): iterable {
+		yield 'offset' => [ '1985-04-12T23:20:30+04:30', '1985-04-12T23:20:30+04:30' ];
+		yield 'local time skipped by a daylight saving change' => [ '1985-03-31T02:30:00', '1985-03-31T02:30:00' ];
+	}
+
+	private function iso8601WithDefaultTimeZone( string $edtf, string $timeZone ): string {
+		$originalTimeZone = date_default_timezone_get();
+		date_default_timezone_set( $timeZone );
+
+		try {
+			return $this->createExtDateTime( $edtf )->iso8601();
+		} finally {
+			date_default_timezone_set( $originalTimeZone );
+		}
 	}
 }
