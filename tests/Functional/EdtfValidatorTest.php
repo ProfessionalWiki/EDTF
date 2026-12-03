@@ -40,6 +40,8 @@ class EdtfValidatorTest extends TestCase {
 		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
 		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
 		yield 'set range from a year with unspecified digits' => [ '{19XX..2000}' ];
+		yield 'date-time before Christ' => [ '-1985-04-12T10:00:00' ];
+		yield 'date-time on the last day of a year' => [ '1985-12-31T23:59:59' ];
 	}
 
 	public function testLeapDayOfFullyUnspecifiedYearIsValidWhenTheCurrentYearIsNotALeapYear(): void {
@@ -73,7 +75,19 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date-time with unspecified year digits' => [ '19XX-05-11T10:00:00' ];
 		yield 'date-time at midnight with an unspecified month digit' => [ '1985-0X-11T00:00:00' ];
 		yield 'date-time with an unspecified day' => [ '1985-04-XXT10:00:00' ];
-		yield 'interval from a date-time with unspecified digits' => [ '19XX-05-11T10:00:00/2000' ];
+		yield 'date-time with month 00' => [ '1985-00-11T10:00:00' ];
+		yield 'date-time with day 00' => [ '1985-04-00T10:00:00' ];
+		yield 'date-time with a season' => [ '2001-21-11T10:00:00' ];
+		yield 'date-time without a year' => [ '-05-11T10:00:00' ];
+		yield 'date-time with a five-digit year' => [ '19850-04-12T10:00:00' ];
+		yield 'date-time with a Y-prefixed year' => [ 'Y1985-04-12T10:00:00' ];
+		yield 'date-time with a plus sign before its year' => [ '+1985-04-12T10:00:00' ];
+		yield 'date-time with significant digits' => [ '1950S2-05-11T10:00:00' ];
+		yield 'uncertain date-time' => [ '1985-04-12?T10:00:00' ];
+		yield 'date-time with an uncertain year' => [ '?1985-04-12T10:00:00' ];
+		yield 'date-time with an approximate day' => [ '1985-04-~12T10:00:00' ];
+		yield 'interval from a date-time' => [ '1985-04-12T00:00:00/1986' ];
+		yield 'interval to a date-time' => [ '1985/1986-01-01T10:00:00Z' ];
 
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];

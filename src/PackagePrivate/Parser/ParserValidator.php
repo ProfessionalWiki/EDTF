@@ -4,8 +4,6 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
-use EDTF\Model\UnspecifiedDigit;
-
 /**
  * @internal
  */
@@ -20,6 +18,8 @@ class ParserValidator {
 	 */
 	private const EARLIEST_YEAR = -9999999999;
 	private const LATEST_YEAR = 9999999999;
+
+	private const PLAIN_DATE_BEFORE_TIME = '/^-?\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T/';
 
 	private Parser $parser;
 
@@ -84,13 +84,12 @@ class ParserValidator {
 	}
 
 	private function validateDateTime(): void {
-		$parsedData = $this->parser->getParsedData();
-		$date = $parsedData->getDate();
+		$input = $this->parser->getInput();
 
-		if ( $parsedData->getTime()->getHour() !== null
-			&& ( new UnspecifiedDigit( $date->getRawYear(), $date->getRawMonth(), $date->getRawDay() ) )->unspecified()
+		if ( $this->parser->getParsedData()->getTime()->getHour() !== null
+			&& preg_match( self::PLAIN_DATE_BEFORE_TIME, $input ) !== 1
 		) {
-			$this->messages[] = "Unspecified digits in {$this->parser->getInput()} are not allowed in a date with a time";
+			$this->messages[] = "In $input, a time can only follow a plain year-month-day date such as 1985-04-12";
 		}
 	}
 
