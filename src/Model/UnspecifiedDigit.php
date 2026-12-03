@@ -84,6 +84,18 @@ class UnspecifiedDigit {
 		return false;
 	}
 
+	public function monthHasOnlyLastDigitUnspecified(): bool {
+		return $this->month === 1 && $this->hasUnspecifiedLastDigit( $this->rawMonth );
+	}
+
+	public function dayHasOnlyLastDigitUnspecified(): bool {
+		return $this->day === 1 && $this->hasUnspecifiedLastDigit( $this->rawDay );
+	}
+
+	private function hasUnspecifiedLastDigit( ?string $raw ): bool {
+		return preg_match( '/\dX/', (string)$raw ) === 1;
+	}
+
 	public function fullyUnspecifiedYear(): bool {
 		return $this->unspecified( 'year' ) && preg_match( '/\d/', (string)$this->rawYear ) === 0;
 	}

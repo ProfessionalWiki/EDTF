@@ -56,6 +56,8 @@ class InternationalizedHumanizer implements Humanizer {
 		12 => 'edtf-december',
 	];
 
+	private const LONGEST_MONTH_LENGTHS = [ 1 => 31, 2 => 29, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31 ];
+
 	private MessageBuilder $messageBuilder;
 	private LanguageStrategy $languageStrategy;
 
@@ -217,41 +219,30 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeDateWithoutUncertainty( ExtDate $date ): string {
-		$year = $date->getYear();
+		$year = $this->humanizeYearOfDate( $date );
+
+		if ( $date->getUnspecifiedDigit()->monthHasOnlyLastDigitUnspecified() ) {
+			return $this->humanizeDateInMonthRange( $year, $this->humanizeMonthRange( $date ), $this->humanizeDays( $date ) );
+		}
+
 		$month = $date->getMonth();
-		$day = $date->getDay();
 
-		if ( $year !== null ) {
-			$year = $this->humanizeYear(
-				$year,
-				$date->getUnspecifiedDigit()
-			);
-		}
-
-		if ( $month !== null ) {
-			$month = $this->message( self::MONTH_MAP[$month] );
-		}
-
-		if ( $day !== null ) {
-			$day = $this->languageStrategy->applyOrdinalEnding( $day );
-		}
-
-		return $this->humanizeYearMonthDay( $year, $month, $day );
+		return $this->humanizeYearMonthDay(
+			$year,
+			$month === null ? null : $this->monthName( $month ),
+			$this->humanizeDays( $date )
+		);
 	}
 
-	private function humanizeYearMonthDay( ?string $year, ?string $month, ?string $day ): string {
-		if ( $year !== null && $month !== null && $day !== null ) {
-			return $this->message( 'edtf-full-date', $year, $month, $day );
+	private function humanizeYearOfDate( ExtDate $date ): ?string {
+		$year = $date->getYear();
+		$unspecifiedDigit = $date->getUnspecifiedDigit();
+
+		if ( $year === null || ( $unspecifiedDigit->fullyUnspecifiedYear() && $date->precision() !== ExtDate::PRECISION_YEAR ) ) {
+			return null;
 		}
 
-		if ( $year !== null && $month === null && $day !== null ) {
-			return $this->message( 'edtf-day-and-year', $day, $year );
-		}
-
-		return implode(
-			' ',
-			array_filter( [ $month, $day, $year ], 'is_string' )
-		);
+		return $this->humanizeYear( $year, $unspecifiedDigit );
 	}
 
 	private function humanizeYear( int $year, UnspecifiedDigit $unspecifiedDigit ): string {
@@ -283,6 +274,116 @@ class InternationalizedHumanizer implements Humanizer {
 	 */
 	private function yearEnding( UnspecifiedDigit $unspecifiedDigit ): string {
 		return $unspecifiedDigit->century() || $unspecifiedDigit->decade() ? 's' : '';
+	}
+
+	private function humanizeMonthRange( ExtDate $date ): string {
+		$firstOfTen = $date->getMonth() ?? 0;
+
+		return $this->message(
+			'edtf-month-range',
+			$this->monthName( max( 1, $firstOfTen ) ),
+			$this->monthName( min( 12, $firstOfTen + 9 ) )
+		);
+	}
+
+	private function monthName( int $month ): string {
+		return $this->message( self::MONTH_MAP[$month] );
+	}
+
+	/**
+	 * @return string[] No day, the day, or the first and the last day the date can be on
+	 */
+	private function humanizeDays( ExtDate $date ): array {
+		$day = $date->getDay();
+
+		if ( !$date->getUnspecifiedDigit()->dayHasOnlyLastDigitUnspecified() ) {
+			return $day === null ? [] : [ $this->languageStrategy->applyOrdinalEnding( $day ) ];
+		}
+
+		$firstOfTen = $day ?? 0;
+		$firstDay = max( 1, $firstOfTen );
+		$lastDay = min( $firstOfTen + 9, $this->longestPossibleMonthLength( $date ) );
+
+		if ( $firstDay === $lastDay ) {
+			return [ $this->languageStrategy->applyOrdinalEnding( $firstDay ) ];
+		}
+
+		return [
+			$this->languageStrategy->applyOrdinalEnding( $firstDay ),
+			$this->languageStrategy->applyOrdinalEnding( $lastDay )
+		];
+	}
+
+	private function longestPossibleMonthLength( ExtDate $date ): int {
+		$month = $date->getMonth();
+
+		if ( $month === null ) {
+			return 31;
+		}
+
+		if ( $month === 2 && !$this->canBeLeapYear( $date ) ) {
+			return 28;
+		}
+
+		return self::LONGEST_MONTH_LENGTHS[$month];
+	}
+
+	private function canBeLeapYear( ExtDate $date ): bool {
+		$year = $date->getYear();
+
+		return $year === null
+			|| $date->getUnspecifiedDigit()->unspecified( 'year' )
+			|| ( $year % 4 === 0 && ( $year % 100 !== 0 || $year % 400 === 0 ) );
+	}
+
+	/**
+	 * @param string[] $days
+	 */
+	private function humanizeDayText( array $days ): ?string {
+		if ( count( $days ) === 2 ) {
+			return $this->message( 'edtf-day-range', ...$days );
+		}
+
+		return $days[0] ?? null;
+	}
+
+	/**
+	 * @param string[] $days
+	 */
+	private function humanizeDateInMonthRange( ?string $year, string $months, array $days ): string {
+		$day = $this->humanizeDayText( $days );
+
+		if ( $day === null ) {
+			return $this->humanizeYearMonthDay( $year, $months, [] );
+		}
+
+		if ( $year === null ) {
+			return $this->message( 'edtf-day-of-months', $day, $months );
+		}
+
+		return $this->message( 'edtf-day-of-months-and-year', $day, $months, $year );
+	}
+
+	/**
+	 * @param string[] $days
+	 */
+	private function humanizeYearMonthDay( ?string $year, ?string $month, array $days ): string {
+		if ( $year !== null && $month !== null && $days !== [] ) {
+			return count( $days ) === 2
+				? $this->message( 'edtf-full-date-with-day-range', $year, $month, ...$days )
+				: $this->message( 'edtf-full-date', $year, $month, $days[0] );
+		}
+
+		if ( $year !== null && $month === null && $days !== [] ) {
+			return count( $days ) === 2
+				? $this->message( 'edtf-day-range-and-year', $days[0], $days[1], $year )
+				: $this->message( 'edtf-day-and-year', $days[0], $year );
+		}
+
+		return implode(
+			' ',
+			array_filter( [ $month, $this->humanizeDayText( $days ), $year ], 'is_string' )
+		);
 	}
 
 	private function humanizeInterval( Interval $interval ): string {

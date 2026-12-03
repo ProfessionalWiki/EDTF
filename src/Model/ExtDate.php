@@ -282,8 +282,19 @@ class ExtDate implements EdtfValue, HasPrecision {
 
 	public function isUniformlyQualified(): bool {
 		return $this->qualification->isUniform() // 2004-06-11? and ?2004-?06-?11
-			|| ( $this->qualification->monthAndYearHaveTheSameQualification() && $this->day === null ) // 2004-06? and ?2004-?06
-			|| ( $this->month === null && $this->day === null ); // 1984?
+			|| ( $this->qualification->monthAndYearHaveTheSameQualification() && !$this->hasDay() ) // 2004-06? and ?2004-?06
+			|| ( !$this->hasMonth() && !$this->hasDay() ); // 1984?
+	}
+
+	/**
+	 * A month with only its last digit unspecified, such as 0X, counts as given, although its value is null
+	 */
+	private function hasMonth(): bool {
+		return $this->month !== null || $this->unspecifiedDigit->monthHasOnlyLastDigitUnspecified();
+	}
+
+	private function hasDay(): bool {
+		return $this->day !== null || $this->unspecifiedDigit->dayHasOnlyLastDigitUnspecified();
 	}
 
 	public function getUnspecifiedDigit(): UnspecifiedDigit {
@@ -307,11 +318,11 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	public function precision(): int {
-		if ( $this->day !== null ) {
+		if ( $this->hasDay() ) {
 			return self::PRECISION_DAY;
 		}
 
-		if ( $this->month !== null ) {
+		if ( $this->hasMonth() ) {
 			return self::PRECISION_MONTH;
 		}
 

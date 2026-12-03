@@ -303,4 +303,18 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()[730]
 		);
 	}
+
+	public function testRangeOfMonthsInTheFirstTenRunsFromTheirFirstMonth() {
+		$dates = $this->createSet( '{1985-0X..1986-0X}' )->getDates();
+
+		$this->assertEquals( new ExtDate( 1985, 1 ), $dates[0] );
+		$this->assertEquals( new ExtDate( 1986, 1 ), end( $dates ) );
+	}
+
+	public function testRangeOfDaysInTheFirstTenRunsFromTheirFirstDay() {
+		$dates = $this->createSet( '{1985-04-0X..1985-04-1X}' )->getDates();
+
+		$this->assertEquals( new ExtDate( 1985, 4, 1 ), $dates[0] );
+		$this->assertEquals( new ExtDate( 1985, 4, 10 ), end( $dates ) );
+	}
 }

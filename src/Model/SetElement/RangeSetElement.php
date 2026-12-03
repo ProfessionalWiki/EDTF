@@ -73,15 +73,15 @@ class RangeSetElement implements SetElement {
 	 */
 	private function resolveSetValuesForMonthPrecision(): array {
 		$yearTurnsLeft = $this->end->getYear() - $this->start->getYear();
-		return $this->monthRecursion( $yearTurnsLeft, $this->start, $this->end );
+		return $this->monthRecursion( $yearTurnsLeft, $this->firstPossibleDate( $this->start ), $this->firstPossibleDate( $this->end ) );
 	}
 
 	/**
 	 * @return array<int, ExtDate>
 	 */
 	private function resolveSetValuesForDayPrecision(): array {
-		$progressionStart = $this->start;
-		$progressionEnd = $this->end;
+		$progressionStart = $this->firstPossibleDate( $this->start );
+		$progressionEnd = $this->firstPossibleDate( $this->end );
 
 		$monthTurnsLeft = $progressionEnd->getMonth() - $progressionStart->getMonth();
 		$yearTurnsLeft = $progressionEnd->getYear() - $progressionStart->getYear();
@@ -101,6 +101,17 @@ class RangeSetElement implements SetElement {
 		}
 
 		return array_merge( $values, $this->dayRecursion( $monthTurnsLeft, $progressionStart, $progressionEnd ) );
+	}
+
+	/**
+	 * The parser gives a month or day such as 0X no value, so a range starts or ends at its first possible one
+	 */
+	private function firstPossibleDate( ExtDate $date ): ExtDate {
+		return new ExtDate(
+			$date->getYear(),
+			$date->getMonth() ?? 1,
+			$date->precision() === ExtDate::PRECISION_DAY ? $date->getDay() ?? 1 : null
+		);
 	}
 
 	private function resolveSetValuesForDayPrecisionWithinAYear( ExtDate $progressionStart, ExtDate $progressionEnd ) {
