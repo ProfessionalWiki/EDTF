@@ -4,6 +4,8 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
+use EDTF\Model\UnspecifiedDigit;
+
 /**
  * @internal
  */
@@ -23,6 +25,7 @@ class ParserValidator {
 	public function isValid(): bool {
 		$this->validateInput();
 		$this->validateSeason();
+		$this->validateDateTime();
 
 		return 0 === count( $this->messages );
 	}
@@ -61,6 +64,17 @@ class ParserValidator {
 
 	private function isOutsideValidRange( int $season ): bool {
 		return $season < self::VALID_SEASON_MIN || $season > self::VALID_SEASON_MAX;
+	}
+
+	private function validateDateTime(): void {
+		$parsedData = $this->parser->getParsedData();
+		$date = $parsedData->getDate();
+
+		if ( $parsedData->getTime()->getHour() !== null
+			&& ( new UnspecifiedDigit( $date->getRawYear(), $date->getRawMonth(), $date->getRawDay() ) )->unspecified()
+		) {
+			$this->messages[] = "Unspecified digits in {$this->parser->getInput()} are not allowed in a date with a time";
+		}
 	}
 
 	public function getMessages(): string {

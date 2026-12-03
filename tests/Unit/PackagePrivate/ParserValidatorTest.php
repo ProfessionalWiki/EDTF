@@ -50,8 +50,7 @@ class ParserValidatorTest extends TestCase {
 			$this->createEmptyTimeZone()
 		);
 
-		$this->parser->expects( $this->once() )
-			->method( 'getParsedData' )
+		$this->parser->method( 'getParsedData' )
 			->willReturn( $parsedData );
 
 		$this->validator->isValid();
@@ -104,8 +103,7 @@ class ParserValidatorTest extends TestCase {
 			$this->createEmptyTimeZone()
 		);
 
-		$this->parser->expects( $this->once() )
-			->method( 'getParsedData' )
+		$this->parser->method( 'getParsedData' )
 			->willReturn( $parsedData );
 
 		$this->validator->isValid();
