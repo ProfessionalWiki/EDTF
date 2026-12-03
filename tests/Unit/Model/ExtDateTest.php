@@ -163,7 +163,7 @@ class ExtDateTest extends TestCase {
 	 * @dataProvider isoDateProvider
 	 */
 	public function testIsoDate( ExtDate $edtf, string $expectedIsoString ): void {
-		$this->assertEquals( $expectedIsoString, $edtf->iso8601() );
+		$this->assertSame( $expectedIsoString, $edtf->iso8601() );
 	}
 
 	public function datePrecisionProvider(): array {
@@ -233,6 +233,26 @@ class ExtDateTest extends TestCase {
 					)
 				),
 				'1987-10-01'
+			],
+			[
+				new ExtDate( 985, 4, 12 ),
+				'0985-04-12'
+			],
+			[
+				new ExtDate( 0 ),
+				'0000'
+			],
+			[
+				new ExtDate( -45 ),
+				'-0045'
+			],
+			[
+				new ExtDate( null, 12 ),
+				''
+			],
+			[
+				new ExtDate( null, null, null, null, new UnspecifiedDigit( 'XXXX' ) ),
+				''
 			],
 		];
 	}
