@@ -7,9 +7,12 @@ namespace EDTF\Model;
 use EDTF\EdtfValue;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\CoversTrait;
+use OverflowException;
 
 class Set implements EdtfValue {
 	use CoversTrait;
+
+	public const MAX_DATES = 50000;
 
 	/**
 	 * @var array<int, SetElement>
@@ -74,8 +77,8 @@ class Set implements EdtfValue {
 
 	/**
 	 * Computes all dates contained in the set. Ranges are expanded according to their precision.
-	 * This list can be very big, for instance when the set contains 1000-01-01..2000-12-30.
 	 * @return array<int, ExtDate|Season>
+	 * @throws OverflowException when the set contains more than MAX_DATES dates
 	 */
 	public function getDates(): array {
 		$dates = [];
@@ -83,6 +86,10 @@ class Set implements EdtfValue {
 		foreach ( $this->elements as $element ) {
 			foreach ( $element->getAllDates() as $date ) {
 				$dates[] = $date;
+			}
+
+			if ( count( $dates ) > self::MAX_DATES ) {
+				throw new OverflowException( 'A set can list at most ' . self::MAX_DATES . ' dates' );
 			}
 		}
 

@@ -7,6 +7,7 @@ namespace EDTF\Tests\Functional\Level2;
 use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Tests\Unit\FactoryTrait;
+use OverflowException;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -316,6 +317,22 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertCount( 390, $dates );
 		$this->assertEquals( new ExtDate( 2001, 3, 5 ), end( $dates ) );
+	}
+
+	/**
+	 * @dataProvider rangeOverMillionsOfYearsProvider
+	 */
+	public function testRangeOverMillionsOfYearsCannotBeListed( string $edtf ): void {
+		$set = $this->createSet( $edtf );
+
+		$this->expectException( OverflowException::class );
+		$set->getDates();
+	}
+
+	public function rangeOverMillionsOfYearsProvider(): iterable {
+		yield 'years' => [ '{0001..999999999}' ];
+		yield 'months' => [ '{0001-01..999999999-12}' ];
+		yield 'days' => [ '{0001-01-01..999999999-12-31}' ];
 	}
 
 	public function testRangeOfMonthsInTheFirstTenRunsFromTheirFirstMonth() {

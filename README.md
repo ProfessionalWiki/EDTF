@@ -69,6 +69,7 @@ All level 0, 1 and 2 EDTF formats can be parsed and represented, except for:
 
 * Open ranges with a date (Level 2: Qualification): `..2004-06-01/2004-06-20` (This is supported: `../2004-06-20`)
 * More than one group qualifier in a date (Level 2: Qualification): `2004?-06~` (only the first is kept)
+* A fully unspecified year at either end of a set range (Level 2: Set representation): `{-2000..XXXX}`
 
 Humanization has more limits:
 
