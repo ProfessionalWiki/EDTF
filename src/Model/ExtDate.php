@@ -86,7 +86,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		$minDay = $this->day ?? 1;
 
 		try {
-			$c = $this->datetimeFactory->create( $this->year, $minMonth, $minDay );
+			$c = $this->datetimeFactory->create( min( $this->yearReadings() ), $minMonth, $minDay );
 			return $c->startOfDay()->getTimestamp();
 		}
 		catch ( DatetimeFactoryException $e ) {
@@ -103,7 +103,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		}
 
 		try {
-			$maxYear = $this->resolveMaxYear();
+			$maxYear = max( $this->yearReadings() );
 			$maxMonth = $this->resolveMaxMonth();
 			$maxDay = $this->resolveMaxDay( $maxYear, $maxMonth );
 
@@ -115,18 +115,44 @@ class ExtDate implements EdtfValue, HasPrecision {
 		}
 	}
 
-	private function resolveMaxYear(): int {
-		if ( $this->unspecifiedDigit->unspecified( 'year' ) ) {
-			$uLen = $this->unspecifiedDigit->getYear();
-			$vLen = strlen( (string)$this->year );
+	/**
+	 * @return int[] The year with its unspecified digits read as 0 and as 9, or for 29 February as the leap year
+	 * nearest to 9 that they allow
+	 */
+	private function yearReadings(): array {
+		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $this->year;
 
-			$specifiedPart = substr( (string)$this->year, 0, $vLen - $uLen );
-			$maxYearStr = $specifiedPart . str_repeat( "9", $uLen );
-
-			return (int)$maxYearStr;
+		if ( $this->month === 2 && $this->day === 29 ) {
+			$yearWithNines = $this->leapYearFrom( $yearWithNines );
 		}
 
-		return $this->year;
+		return [ $this->year, $yearWithNines ];
+	}
+
+	/**
+	 * Steps from the given reading towards the year with its unspecified digits as 0, which the parser has checked
+	 * to be a leap year, by the place of the lowest unspecified digit
+	 */
+	private function leapYearFrom( int $year ): int {
+		$difference = abs( $year - $this->year );
+
+		if ( $difference === 0 ) {
+			return $year;
+		}
+
+		$step = 1;
+
+		for ( $places = intdiv( $difference, 9 ); $places % 10 === 0; $places = intdiv( $places, 10 ) ) {
+			$step *= 10;
+		}
+
+		for ( ; $year !== $this->year; $year += $year > $this->year ? -$step : $step ) {
+			if ( $year % 4 === 0 && ( $year % 100 !== 0 || $year % 400 === 0 ) ) {
+				return $year;
+			}
+		}
+
+		return $year;
 	}
 
 	private function resolveMaxMonth(): int {
