@@ -369,18 +369,36 @@ class Parser {
 
 	private function createSignificantDigitInterval(): Interval {
 		$date = $this->parsedData->getDate();
-		$significantDigits = (int)$date->getYearSignificantDigit();
-		$digits = $this->yearDigits();
-		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
-		$mask = $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
+		$mask = $this->significantDigitMask();
 		$years = [ (int)str_replace( 'X', '0', $mask ), (int)str_replace( 'X', '9', $mask ) ];
 
 		return new Interval(
 			IntervalSide::newFromDate( new ExtDate( min( $years ) ) ),
 			IntervalSide::newFromDate( new ExtDate( max( $years ) ) ),
-			$significantDigits,
+			(int)$date->getYearSignificantDigit(),
 			$date->getYearNum()
 		);
+	}
+
+	/**
+	 * The year with its unspecified digits, and those after its significant digits, read as 9. A float, since an int
+	 * cast reads an exponent beyond float, such as 1E400, as 0.
+	 */
+	public function getYearWithNines(): float {
+		$year = $this->yearHasInsignificantDigits() ? $this->significantDigitMask() : $this->yearNum();
+
+		return (float)str_replace( 'X', '9', $year );
+	}
+
+	/**
+	 * The sign and digits of the year, with the digits after the significant ones as X
+	 */
+	private function significantDigitMask(): string {
+		$significantDigits = (int)$this->parsedData->getDate()->getYearSignificantDigit();
+		$digits = $this->yearDigits();
+		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
+
+		return $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
 	}
 
 	public function getMatches(): array {
