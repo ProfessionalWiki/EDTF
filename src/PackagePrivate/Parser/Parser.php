@@ -47,10 +47,13 @@ class Parser {
 			throw new InvalidArgumentException( "Can't create EDTF from empty string" );
 		}
 
-		$input = strtoupper( $input );
 		$this->input = $input;
 
 		preg_match( $this->getRegexPattern(), $input, $matches );
+
+		if ( $matches === [] && preg_match( $this->getRegexPattern(), strtoupper( $input ) ) === 1 ) {
+			throw new InvalidArgumentException( "In $input, letters need to be upper case" );
+		}
 
 		$this->parsedData = $this->mapper->mapMatchesToObject( $matches );
 

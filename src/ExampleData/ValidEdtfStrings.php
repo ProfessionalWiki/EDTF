@@ -157,7 +157,6 @@ class ValidEdtfStrings {
 		yield '1985-XX-XX';
 		yield '2004-XX';
 		yield '201X';
-		yield '20xx';
 		yield '2XXX';
 		yield '1985-04-12/..';
 		yield '1986-04/';
