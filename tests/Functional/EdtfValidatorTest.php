@@ -4,7 +4,6 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional;
 
-use Carbon\Carbon;
 use EDTF\ExampleData\ValidEdtfStrings;
 use EDTF\PackagePrivate\Validator;
 use Generator;
@@ -16,12 +15,9 @@ use PHPUnit\Framework\TestCase;
  * @covers \EDTF\PackagePrivate\Parser\Parser
  * @covers \EDTF\PackagePrivate\Parser\Date
  * @covers \EDTF\PackagePrivate\Parser\ParserValidator
+ * @covers \EDTF\PackagePrivate\LeapYears
  */
 class EdtfValidatorTest extends TestCase {
-
-	protected function tearDown(): void {
-		Carbon::setTestNow();
-	}
 
 	/**
 	 * @dataProvider validValueProvider
@@ -44,12 +40,15 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date-time on the last day of a year' => [ '1985-12-31T23:59:59' ];
 		yield 'interval from a year whose digits are all significant' => [ '1950S4/2000' ];
 		yield 'year with one significant digit' => [ '1950S1' ];
-	}
 
-	public function testLeapDayOfFullyUnspecifiedYearIsValidWhenTheCurrentYearIsNotALeapYear(): void {
-		Carbon::setTestNow( Carbon::create( 2026 ) );
-
-		$this->assertTrue( Validator::newInstance()->isValidEdtf( 'XXXX-02-29' ) );
+		yield 'leap day of a century whose earliest year is not a leap year' => [ '19XX-02-29' ];
+		yield 'leap day of a century year divisible by 400' => [ '2000-02-29' ];
+		yield 'leap day of a fully unspecified year' => [ 'XXXX-02-29' ];
+		yield 'last day of a month whose unspecified digit allows a month of 31 days' => [ '2000-0X-31' ];
+		yield 'last day of December, which a month with an unspecified first digit allows' => [ '2000-X2-31' ];
+		yield 'days 20 to 29 of February of a century with leap years' => [ '19XX-02-2X' ];
+		yield 'days 20 to 28 of February of a year that is not a leap year' => [ '1900-02-2X' ];
+		yield 'days 30 to 39 of a month whose only such day is the 30th' => [ '2000-04-3X' ];
 	}
 
 	/**
@@ -73,6 +72,18 @@ class EdtfValidatorTest extends TestCase {
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
 		yield 'too many days for non-leap year' => [ '1900-02-29' ];
+		yield 'day after the last day of a month of 30 days' => [ '2000-04-31' ];
+		yield 'February 30th of a leap year' => [ '2000-02-30' ];
+		yield 'February 30th or 31st' => [ '2000-02-3X' ];
+		yield 'last day of a month whose unspecified digit allows only a month of 30 days' => [ '2000-X4-31' ];
+		yield 'leap day of a year whose unspecified digit allows no leap year' => [ '19X1-02-29' ];
+		yield 'leap day of a century year beyond 2147483647 that is not a leap year' => [ '4850543300-02-29' ];
+		yield 'leap day of a century year before -2147483648 that is not a leap year' => [ 'Y-9999999900-02-29' ];
+		yield 'day 00' => [ '2000-01-00' ];
+		yield 'date-time on day 00' => [ '1985-04-00T10:00:00Z' ];
+		yield 'month 00' => [ '1985-00' ];
+		yield 'day of month 00' => [ '2000-00-05' ];
+		yield 'day of a season' => [ '2000-21-29' ];
 
 		yield 'date-time with unspecified year digits' => [ '19XX-05-11T10:00:00' ];
 		yield 'date-time at midnight with an unspecified month digit' => [ '1985-0X-11T00:00:00' ];
@@ -122,6 +133,7 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'year after the latest supported' => [ 'Y10000000000' ];
 		yield 'year before the earliest supported' => [ 'Y-10000000000' ];
+		yield 'leap day of a year beyond the int range' => [ '-99999999999999999999-02-29' ];
 		yield 'year whose unspecified digits allow unsupported years' => [ 'XXXXXXXXXXX' ];
 		yield 'year whose insignificant digits allow unsupported years' => [ '000000000001985S1' ];
 		yield 'exponential year too large for a float' => [ 'Y1E400' ];

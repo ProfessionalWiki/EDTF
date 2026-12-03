@@ -4,6 +4,9 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
+use EDTF\Model\UnspecifiedDigit;
+use EDTF\PackagePrivate\LeapYears;
+
 /**
  * @internal
  */
@@ -20,6 +23,9 @@ class ParserValidator {
 	private const LATEST_YEAR = 9999999999;
 
 	private const PLAIN_DATE_BEFORE_TIME = '/^-?\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T/';
+	private const DAYS_IN_MONTH_OF_COMMON_YEAR = [
+		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
+	];
 
 	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?[+-]?\d+(E\d+)?S\d+$/';
 
@@ -35,6 +41,7 @@ class ParserValidator {
 		$this->validateInput();
 		$this->validateYear();
 		$this->validateSeason();
+		$this->validateDay();
 		$this->validateDateTime();
 		$this->validateSignificantDigits();
 
@@ -92,6 +99,64 @@ class ParserValidator {
 
 	private function isOutsideValidRange( int $season ): bool {
 		return $season < self::VALID_SEASON_MIN || $season > self::VALID_SEASON_MAX;
+	}
+
+	private function validateDay(): void {
+		$matches = $this->parser->getMatches();
+		$dayDigits = (string)( $matches['dayNum'] ?? '' );
+
+		if ( $dayDigits === '' ) {
+			return;
+		}
+
+		$days = self::numbersWithDigits( 31, $dayDigits );
+		$months = self::numbersWithDigits( 12, (string)( $matches['monthNum'] ?? '' ) );
+
+		if ( !self::someMonthHasDay( $months, min( $days ), (string)( $matches['yearNum'] ?? '' ) ) ) {
+			$this->messages[] = "Day in {$this->parser->getInput()} is not in any month and year its digits allow";
+		}
+	}
+
+	/**
+	 * @return int[] The numbers from 1 to $last whose two digits match $digits, in which X stands for any digit
+	 */
+	private static function numbersWithDigits( int $last, string $digits ): array {
+		$numbers = [];
+
+		foreach ( self::digitsMatching( $digits[0] ) as $tens ) {
+			foreach ( self::digitsMatching( $digits[1] ) as $ones ) {
+				$numbers[] = 10 * $tens + $ones;
+			}
+		}
+
+		return array_filter( $numbers, fn ( int $number ): bool => $number >= 1 && $number <= $last );
+	}
+
+	/**
+	 * @return int[]
+	 */
+	private static function digitsMatching( string $digit ): array {
+		return $digit === 'X' ? range( 0, 9 ) : [ (int)$digit ];
+	}
+
+	/**
+	 * @param int[] $months
+	 */
+	private static function someMonthHasDay( array $months, int $day, string $yearDigits ): bool {
+		foreach ( $months as $month ) {
+			if ( $day <= self::DAYS_IN_MONTH_OF_COMMON_YEAR[$month] ) {
+				return true;
+			}
+		}
+
+		return $day === 29 && in_array( 2, $months, true ) && self::allowsLeapYear( $yearDigits );
+	}
+
+	private static function allowsLeapYear( string $yearDigits ): bool {
+		return LeapYears::earliestAndLatest(
+			(int)str_replace( 'X', '0', $yearDigits ),
+			(int)str_replace( 'X', '9', $yearDigits )
+		) !== [];
 	}
 
 	private function validateDateTime(): void {

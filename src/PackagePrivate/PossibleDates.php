@@ -18,12 +18,6 @@ class PossibleDates {
 		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
 	];
 
-	/**
-	 * Whether a year is a leap year repeats every 400 years, so a search that steps through years by a fixed amount
-	 * finds one within 400 steps or never
-	 */
-	private const LEAP_YEAR_CYCLE = 400;
-
 	private int $yearWithZeros;
 	private int $yearWithNines;
 
@@ -127,47 +121,7 @@ class PossibleDates {
 	 * @return int[] The earliest and the latest leap year, or none
 	 */
 	private function leapYears(): array {
-		$fromZeros = self::leapYearFrom( $this->yearWithZeros, $this->yearWithNines );
-
-		if ( !self::isLeapYear( $fromZeros ) ) {
-			return [];
-		}
-
-		$fromNines = self::leapYearFrom( $this->yearWithNines, $this->yearWithZeros );
-
-		return [ min( $fromZeros, $fromNines ), max( $fromZeros, $fromNines ) ];
-	}
-
-	/**
-	 * Steps from one reading of the year towards the other by the place of the lowest unspecified digit, and stops at
-	 * the first leap year, at the other reading, or after LEAP_YEAR_CYCLE steps without a leap year
-	 */
-	private static function leapYearFrom( int $year, int $otherReading ): int {
-		$difference = abs( $year - $otherReading );
-
-		if ( $difference === 0 ) {
-			return $year;
-		}
-
-		$step = 1;
-
-		while ( $difference % ( $step * 10 ) === 0 ) {
-			$step *= 10;
-		}
-
-		for ( $steps = 0; $year !== $otherReading && $steps < self::LEAP_YEAR_CYCLE; $steps++ ) {
-			if ( self::isLeapYear( $year ) ) {
-				return $year;
-			}
-
-			$year += $year > $otherReading ? -$step : $step;
-		}
-
-		return $year;
-	}
-
-	private static function isLeapYear( int $year ): bool {
-		return $year % 4 === 0 && ( $year % 100 !== 0 || $year % 400 === 0 );
+		return LeapYears::earliestAndLatest( $this->yearWithZeros, $this->yearWithNines );
 	}
 
 	/**

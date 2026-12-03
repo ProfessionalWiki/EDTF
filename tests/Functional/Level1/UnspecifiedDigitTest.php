@@ -140,17 +140,6 @@ class UnspecifiedDigitTest extends TestCase {
 				Carbon::create( 1985, 2, 20 )->getTimestamp(),
 				Carbon::create( 1985, 2, 28, 23, 59, 59 )->getTimestamp()
 			],
-			/* TODO: wrong behaviour! check this case
-			ExtDate object lives as 2000-02-30 but it shouldn't (only 29 days in February)
-			[
-				'2000-02-3X',
-				2000,
-				2,
-				30,
-				Carbon::create(2000, 2, 29, 0, 0, 0)->getTimestamp(),
-				Carbon::create(2000, 2, 29, 23, 59, 59)->getTimestamp()
-			],
-			*/
 			[
 				'2010-01-3X',
 				2010,
