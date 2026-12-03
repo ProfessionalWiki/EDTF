@@ -90,7 +90,7 @@ class Parser {
 
 		if ( $time->getHour() !== null ) {
 			return $this->buildDateTime();
-		} elseif ( $date->getYearSignificantDigit() !== null ) {
+		} elseif ( $this->yearHasInsignificantDigits() ) {
 			return $this->createSignificantDigitInterval();
 		} elseif ( $date->getSeason() !== 0 ) {
 			return $this->buildSeason();
@@ -114,10 +114,14 @@ class Parser {
 		$date = $this->parsedData->getDate();
 
 		return new UnspecifiedDigit(
-			$date->getRawYear(),
+			$this->yearWithoutSignificantDigits( $date->getRawYear() ),
 			$date->getRawMonth(),
 			$date->getRawDay()
 		);
+	}
+
+	private function yearWithoutSignificantDigits( ?string $rawYear ): ?string {
+		return $rawYear === null ? null : preg_replace( '/S\d+/', '', $rawYear );
 	}
 
 	private function buildDateTime(): ExtDateTime {
@@ -342,19 +346,39 @@ class Parser {
 		return IntervalSide::newFromDate( $parser->buildDate() );
 	}
 
-	public function createSignificantDigitInterval(): Interval {
+	private function yearHasInsignificantDigits(): bool {
+		$significantDigits = $this->parsedData->getDate()->getYearSignificantDigit();
+
+		return $significantDigits !== null && $significantDigits < strlen( $this->yearDigits() );
+	}
+
+	/**
+	 * The digits of the year, X and leading zeros included
+	 */
+	private function yearDigits(): string {
+		if ( strpos( $this->yearNum(), 'E' ) !== false ) {
+			return ltrim( (string)$this->parsedData->getDate()->getYearNum(), '-' );
+		}
+
+		return ltrim( $this->yearNum(), '+-' );
+	}
+
+	private function yearNum(): string {
+		return (string)( $this->matches['yearNum'] ?? '' );
+	}
+
+	private function createSignificantDigitInterval(): Interval {
 		$date = $this->parsedData->getDate();
-		$strEstimated = (string)$date->getYearNum();
-		$significantDigit = $date->getYearSignificantDigit();
-		assert( is_int( $significantDigit ) );
-		$year = substr( $strEstimated, 0, strlen( $strEstimated ) - $significantDigit );
-		$startYear = $year . ( str_repeat( "0", $significantDigit ) );
-		$endYear = $year . ( str_repeat( "9", $significantDigit ) );
+		$significantDigits = (int)$date->getYearSignificantDigit();
+		$digits = $this->yearDigits();
+		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
+		$mask = $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
+		$years = [ (int)str_replace( 'X', '0', $mask ), (int)str_replace( 'X', '9', $mask ) ];
 
 		return new Interval(
-			IntervalSide::newFromDate( new ExtDate( (int)$startYear ) ),
-			IntervalSide::newFromDate( new ExtDate( (int)$endYear ) ),
-			$significantDigit,
+			IntervalSide::newFromDate( new ExtDate( min( $years ) ) ),
+			IntervalSide::newFromDate( new ExtDate( max( $years ) ) ),
+			$significantDigits,
 			$date->getYearNum()
 		);
 	}
