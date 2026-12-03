@@ -83,7 +83,6 @@ class RangeSetElement implements SetElement {
 		$progressionStart = $this->firstPossibleDate( $this->start );
 		$progressionEnd = $this->firstPossibleDate( $this->end );
 
-		$monthTurnsLeft = $progressionEnd->getMonth() - $progressionStart->getMonth();
 		$yearTurnsLeft = $progressionEnd->getYear() - $progressionStart->getYear();
 
 		$values = [];
@@ -100,7 +99,7 @@ class RangeSetElement implements SetElement {
 			$yearTurnsLeft--;
 		}
 
-		return array_merge( $values, $this->dayRecursion( $monthTurnsLeft, $progressionStart, $progressionEnd ) );
+		return array_merge( $values, $this->resolveSetValuesForDayPrecisionWithinAYear( $progressionStart, $progressionEnd ) );
 	}
 
 	/**
@@ -114,7 +113,7 @@ class RangeSetElement implements SetElement {
 		);
 	}
 
-	private function resolveSetValuesForDayPrecisionWithinAYear( ExtDate $progressionStart, ExtDate $progressionEnd ) {
+	private function resolveSetValuesForDayPrecisionWithinAYear( ExtDate $progressionStart, ExtDate $progressionEnd ): array {
 		$monthTurnsLeft = $progressionEnd->getMonth() - $progressionStart->getMonth();
 		return $this->dayRecursion( $monthTurnsLeft, $progressionStart, $progressionEnd );
 	}
