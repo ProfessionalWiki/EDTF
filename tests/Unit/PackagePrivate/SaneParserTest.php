@@ -28,6 +28,8 @@ class SaneParserTest extends TestCase {
 	public function errorMessageProvider(): iterable {
 		yield [ '', "Can't create EDTF from empty string" ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
+		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
+		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
 	}
 
 }

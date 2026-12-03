@@ -48,7 +48,7 @@ class Interval implements EdtfValue {
 		if ( $this->hasStartDate() && $this->hasEndDate() ) {
 			// TODO: refactor to earlierThan/laterThan methods on ExtDate
 			if ( $this->getStartDate()->getMax() >= $this->getEndDate()->getMin() ) {
-				throw new InvalidArgumentException( 'The precision of dates in a set range needs to be the same' );
+				throw new InvalidArgumentException( 'The start date of an interval needs to end before its end date begins' );
 			}
 		}
 	}
