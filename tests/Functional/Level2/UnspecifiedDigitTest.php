@@ -13,6 +13,7 @@ use PHPUnit\Framework\TestCase;
  * @covers \EDTF\PackagePrivate\Parser\Parser
  * @covers \EDTF\Model\ExtDate
  * @covers \EDTF\PackagePrivate\PossibleDates
+ * @covers \EDTF\PackagePrivate\LeapYears
  * @package EDTF\Tests\Functional
  */
 class UnspecifiedDigitTest extends TestCase {
@@ -147,6 +148,33 @@ class UnspecifiedDigitTest extends TestCase {
 		yield 'fully unspecified month' => [ '1985-XX', 'year' ];
 		yield 'day with an unspecified first digit' => [ '1985-04-X0', 'day' ];
 		yield 'fully unspecified day' => [ '1985-04-XX', 'month' ];
+	}
+
+	public function testLeapDayOfMillenniumWhoseEarliestYearIsNotALeapYearSpansItsLeapYears() {
+		$d = $this->createExtDate( '1XXX-02-29' );
+
+		$this->assertSame( Carbon::create( 1004, 2, 29 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 1996, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testNegativeLeapDayOfCenturyWhoseLatestYearIsNotALeapYearSpansItsLeapYears() {
+		$d = $this->createExtDate( '-19XX-02-29' );
+
+		$this->assertSame( Carbon::create( -1996, 2, 29 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( -1904, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testNegativeLeapDayOfFiveDigitUnknownYearSpansItsLeapYears() {
+		$d = $this->createExtDate( '-XXXXX-02-29' );
+
+		$this->assertSame( Carbon::create( -99996, 2, 29 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 0, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testDayBeforeLeapDayOfCenturyStartsInItsEarliestYear() {
+		$d = $this->createExtDate( '19XX-02-28' );
+
+		$this->assertSame( Carbon::create( 1900, 2, 28 )->getTimestamp(), $d->getMin() );
 	}
 
 	public function testWithUnspecifiedYearAndDay() {

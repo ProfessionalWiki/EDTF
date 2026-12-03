@@ -2,9 +2,6 @@
 
 namespace EDTF\PackagePrivate\Parser;
 
-use Carbon\Carbon;
-use InvalidArgumentException;
-
 class Date {
 
 	private ?int $yearNum;
@@ -37,8 +34,6 @@ class Date {
 		$this->dayNum = $dayNum;
 
 		$this->yearSignificantDigit = $yearSignificantDigit;
-
-		$this->validateLeapYearCase();
 
 		if ( $this->monthNum > 12 ) {
 			$this->season = $this->monthNum;
@@ -78,17 +73,4 @@ class Date {
 		return $this->yearSignificantDigit;
 	}
 
-	/**
-	 * @throws InvalidArgumentException
-	 */
-	private function validateLeapYearCase(): void {
-		if ( $this->monthNum == 2 && $this->dayNum > 28 ) {
-			$c = Carbon::create( $this->yearNum ?? 0 );
-			if ( $c === false || !$c->isLeapYear() ) {
-				throw new InvalidArgumentException(
-					"$this->yearNum is not a leap year. Maximum 28 days is possible in February"
-				);
-			}
-		}
-	}
 }

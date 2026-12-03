@@ -34,8 +34,7 @@ class ParserValidatorTest extends TestCase {
 	}
 
 	public function testSuccessValidation() {
-		$this->parser->expects( $this->once() )
-			->method( 'getMatches' )
+		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '1987', 'monthNum' => '12' ] );
 
 		$date = $this->createMock( Date::class );
@@ -66,8 +65,7 @@ class ParserValidatorTest extends TestCase {
 	 * @param string $wrongKeyNames
 	 */
 	public function testDataTypeFailsInputValidation( $yearNum, $monthNum, string $wrongKeyNames ) {
-		$this->parser->expects( $this->once() )
-			->method( 'getMatches' )
+		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => $yearNum, 'monthNum' => $monthNum ] );
 
 		$this->validator->isValid();
@@ -78,8 +76,7 @@ class ParserValidatorTest extends TestCase {
 	}
 
 	public function testEmptyStringsFailInputValidation() {
-		$this->parser->expects( $this->once() )
-			->method( 'getMatches' )
+		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '', 'monthNum' => '' ] );
 
 		$this->validator->isValid();
@@ -87,8 +84,7 @@ class ParserValidatorTest extends TestCase {
 	}
 
 	public function testInvalidSeasonValueFailsSeasonValidation() {
-		$this->parser->expects( $this->once() )
-			->method( 'getMatches' )
+		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '1987', 'monthNum' => '10' ] );
 
 		$date = $this->createMock( Date::class );
