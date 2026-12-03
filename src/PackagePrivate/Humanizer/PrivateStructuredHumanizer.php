@@ -6,7 +6,6 @@ namespace EDTF\PackagePrivate\Humanizer;
 
 use EDTF\EdtfValue;
 use EDTF\HumanizationResult;
-use EDTF\Humanizer;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement;
 use EDTF\Model\SetElement\OpenSetElement;
@@ -17,10 +16,10 @@ use EDTF\StructuredHumanizer;
 
 class PrivateStructuredHumanizer implements StructuredHumanizer {
 
-	private Humanizer $humanizer;
+	private InternationalizedHumanizer $humanizer;
 	private MessageBuilder $messageBuilder;
 
-	public function __construct( Humanizer $humanizer, MessageBuilder $messageBuilder ) {
+	public function __construct( InternationalizedHumanizer $humanizer, MessageBuilder $messageBuilder ) {
 		$this->humanizer = $humanizer;
 		$this->messageBuilder = $messageBuilder;
 	}
@@ -84,7 +83,7 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 	private function humanizeSetElement( SetElement $setElement, bool $isAllMembers ): string {
 		if ( $setElement instanceof SingleDateSetElement ) {
-			return $this->humanizer->humanize( $setElement->getDate() );
+			return $this->humanizer->humanizeWithinPhrase( $setElement->getDate() );
 		}
 
 		if ( $setElement instanceof RangeSetElement ) {
@@ -103,13 +102,13 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 		return $this->message(
 			'edtf-set-range-' . ( $isAllMembers ? 'all' : 'one' ) . '-' . $precisionSuffix,
-			$this->humanizer->humanize( $rangeSetElement->getStart() ),
-			$this->humanizer->humanize( $rangeSetElement->getEnd() )
+			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart() ),
+			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getEnd() )
 		);
 	}
 
 	private function humanizeOpenSetElement( OpenSetElement $openSetElement, bool $isAllMembers ): string {
-		$humanizedDate = $this->humanizer->humanize( $openSetElement->getDate() );
+		$humanizedDate = $this->humanizer->humanizeWithinPhrase( $openSetElement->getDate() );
 		$precisionSuffix = $openSetElement->getDate()->precisionAsString();
 
 		if ( $openSetElement->isOpenEnd() ) {

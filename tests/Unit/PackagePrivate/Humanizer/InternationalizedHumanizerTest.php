@@ -12,6 +12,7 @@ use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
 use EDTF\Model\Qualification;
 use EDTF\Model\Season;
+use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\Tests\TestDoubles\MessageBuilderSpy;
@@ -54,6 +55,21 @@ class InternationalizedHumanizerTest extends TestCase {
 
 		$this->assertContains(
 			[ 'edtf-day-range-and-year', '10th', '19th', '1985' ],
+			$this->messageBuilderSpy->getBuildMessageCalls()
+		);
+	}
+
+	public function testYearWithUnspecifiedCenturyIsWordedByItsOwnMessage(): void {
+		$this->humanizer->humanize( new ExtDate( 1900, null, null, null, new UnspecifiedDigit( '19XX' ) ) );
+
+		$this->assertBuilderCalledOnceWith( 'edtf-year-in-century', [ '1900' ] );
+	}
+
+	public function testYearWithUnspecifiedLastDigitsInsideADateIsWordedByItsOwnMessage(): void {
+		$this->humanizer->humanize( new ExtDate( 1980, 5, null, null, new UnspecifiedDigit( '198X', '05' ) ) );
+
+		$this->assertContains(
+			[ 'edtf-year-with-unspecified-last-digits', '1980' ],
 			$this->messageBuilderSpy->getBuildMessageCalls()
 		);
 	}
