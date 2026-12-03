@@ -255,6 +255,10 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeYear( int $year, UnspecifiedDigit $unspecifiedDigit ): string {
+		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
+			return $this->message( 'edtf-unknown-year' );
+		}
+
 		$yearStr = (string)abs( $year );
 
 		if ( $year <= -1000 ) {
