@@ -92,7 +92,7 @@ class RangeSetElement implements SetElement {
 	 */
 	private function firstPossibleDate( ExtDate $date ): ExtDate {
 		return new ExtDate(
-			$date->getYear(),
+			$date->getEarliestYear(),
 			$date->getMonth() ?? 1,
 			$date->precision() === ExtDate::PRECISION_DAY ? $date->getDay() ?? 1 : null
 		);

@@ -55,6 +55,10 @@ class ExtDateTest extends TestCase {
 		$this->assertSame( $expectedMax, $extDate->getMax() );
 	}
 
+	public function testDateWithoutAYearHasNoEarliestYear(): void {
+		$this->assertNull( ( new ExtDate( null, 12, 30 ) )->getEarliestYear() );
+	}
+
 	public function testGetMinThrowsException(): void {
 		$year = 1987;
 		$month = 12;

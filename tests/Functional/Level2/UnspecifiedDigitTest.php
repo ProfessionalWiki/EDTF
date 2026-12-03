@@ -77,6 +77,19 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( Carbon::create( -1984, 2, 29 )->getTimestamp(), $d->getMin() );
 	}
 
+	/**
+	 * @dataProvider earliestYearProvider
+	 */
+	public function testEarliestYearIsTheYearOfTheEarliestDateTheDigitsAllow( string $edtf, int $earliestYear ) {
+		$this->assertSame( $earliestYear, $this->createExtDate( $edtf )->getEarliestYear() );
+	}
+
+	public function earliestYearProvider(): iterable {
+		yield 'positive year' => [ '19XX', 1900 ];
+		yield 'negative year' => [ '-19XX', -1999 ];
+		yield 'negative leap day' => [ '-19X4-02-29', -1984 ];
+	}
+
 	public function testWithUnspecifiedYearAndDay() {
 		$d = $this->createExtDate( 'XXXX-12-XX' );
 
