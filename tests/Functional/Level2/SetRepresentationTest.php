@@ -304,6 +304,20 @@ class SetRepresentationTest extends TestCase {
 		);
 	}
 
+	public function testRangeOfDaysIntoAnEarlierMonthOfTheNextYearListsEveryDay(): void {
+		$dates = $this->createSet( '{2000-12-30..2001-02-02}' )->getDates();
+
+		$this->assertCount( 35, $dates );
+		$this->assertEquals( new ExtDate( 2001, 2, 2 ), end( $dates ) );
+	}
+
+	public function testRangeOfDaysIntoALaterMonthOfTheNextYearListsEveryDay(): void {
+		$dates = $this->createSet( '{2000-02-10..2001-03-05}' )->getDates();
+
+		$this->assertCount( 390, $dates );
+		$this->assertEquals( new ExtDate( 2001, 3, 5 ), end( $dates ) );
+	}
+
 	public function testRangeOfMonthsInTheFirstTenRunsFromTheirFirstMonth() {
 		$dates = $this->createSet( '{1985-0X..1986-0X}' )->getDates();
 
