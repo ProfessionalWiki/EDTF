@@ -115,6 +115,26 @@ You can also invoke PHPUnit directly to pass it arguments, as follows
 
 ## Release notes
 
+### Version 3.3.0 - 2026-12-03
+
+* Fixed months and days with an unspecified last digit being humanized as one value: `1985-1X` is now "October to
+  December 1985" instead of "October 1985"
+* Fixed the number after `S` being read as the number of insignificant digits: `1950S3` now spans 1950 to 1959 instead
+  of 1000 to 1999, and `-1950S2` is no longer rejected
+* Fixed the range of a year with an unspecified digit before a specified one, and of a negative year with unspecified
+  digits: `19X5` now spans 1905 to 1995 instead of 1905 to 1909, and `-19XX` -1999 to -1900 instead of ending before
+  it starts
+* Changed interval validity to follow these ranges: `19X5/1950` is now invalid, since its start can be as late as 1995,
+  and `-XXXX/2000` is now valid
+* Changed the humanization of a year with unspecified last digits: on its own, `197X` is now "Some year in the 1970s
+  (decade)" instead of "1970s", and `1XXX` "Some year in the 1000s (millennium)" instead of "1000"; elsewhere, such as
+  before Christ or in a season, it always ends in s: `-19XX` is now "1900s BC" instead of "1900 BC"
+* Added `UnspecifiedDigit::monthHasOnlyLastDigitUnspecified`, `UnspecifiedDigit::dayHasOnlyLastDigitUnspecified` and
+  `UnspecifiedDigit::yearHasOnlyLastDigitsUnspecified`
+* Deprecated `UnspecifiedDigit::century` and `UnspecifiedDigit::decade`: use `yearHasOnlyLastDigitsUnspecified` with
+  `getYear`, the number of unspecified year digits
+* Improved translations
+
 ### Version 3.2.0 - 2026-12-02
 
 * Fixed winter seasons ending before they start: `2010-24` now ends in February 2011
