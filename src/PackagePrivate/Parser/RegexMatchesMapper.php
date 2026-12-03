@@ -38,7 +38,7 @@ class RegexMatchesMapper {
 			$this->prepareYearNum( $rawDateMatches['yearNum'] ?? '' ),
 			!empty( $rawDateMatches['monthNum'] ) ? $this->prepareNumValue( $rawDateMatches['monthNum'] ) : null,
 			!empty( $rawDateMatches['dayNum'] ) ? $this->prepareNumValue( $rawDateMatches['dayNum'] ) : null,
-			!empty( $rawDateMatches['yearSignificantDigit'] ) ? (int)$rawDateMatches['yearSignificantDigit'] : null
+			(int)( $rawDateMatches['yearSignificantDigit'] ?? 0 ) ?: null
 		);
 	}
 
