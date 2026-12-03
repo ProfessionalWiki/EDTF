@@ -27,6 +27,8 @@ class SaneParserTest extends TestCase {
 
 	public function errorMessageProvider(): iterable {
 		yield [ '', "Can't create EDTF from empty string" ];
+		yield [ "2000\n", 'EDTF cannot contain line breaks or tabs' ];
+		yield [ "\t2000", 'EDTF cannot contain line breaks or tabs' ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
 		yield [ '2000/~', 'In ~, the date needs a year such as 1985 or XXXX' ];
