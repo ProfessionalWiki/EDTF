@@ -159,6 +159,15 @@ class EdtfValidatorTest extends TestCase {
 		yield 'day with U as its last digit' => [ '1985-04-1U' ];
 		yield 'day with U as its first digit' => [ '1985-04-U1' ];
 
+		yield 'year with a lowercase x' => [ '196x' ];
+		yield 'month with a lowercase x' => [ '1985-0x' ];
+		yield 'day with a lowercase x' => [ '1985-04-xx' ];
+		yield 'year prefixed with a lowercase y' => [ 'y170000002' ];
+		yield 'exponential year with a lowercase e' => [ 'Y17e7' ];
+		yield 'significant digits with a lowercase s' => [ '1950s2' ];
+		yield 'date-time with a lowercase t' => [ '1985-04-12t23:20:30' ];
+		yield 'date-time with a lowercase z' => [ '1985-04-12T23:20:30z' ];
+
 		foreach ( ValidEdtfStrings::all() as $value ) {
 			yield [ 'invalid ' . $value ];
 			yield [ $value . 'invalid' ];

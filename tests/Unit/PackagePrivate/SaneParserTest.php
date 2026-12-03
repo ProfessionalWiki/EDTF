@@ -52,6 +52,10 @@ class SaneParserTest extends TestCase {
 		yield [ '2000/?', 'In ?, the date needs a year such as 1985 or XXXX' ];
 		yield [ '1985/ ..', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
 		yield [ ' /1985', 'Open (..) and unknown (empty) interval sides cannot contain spaces' ];
+		yield [ '196x', 'In 196x, letters need to be upper case' ];
+		yield [ '1985-04-12t23:20:30', 'In 1985-04-12t23:20:30, letters need to be upper case' ];
+		yield [ '196x/1970', 'In 196x, letters need to be upper case' ];
+		yield [ '2004/open', 'Invalid edtf format open' ];
 	}
 
 }
