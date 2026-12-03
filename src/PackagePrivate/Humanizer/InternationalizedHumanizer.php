@@ -126,8 +126,56 @@ class InternationalizedHumanizer implements Humanizer {
 		return $this->message(
 			'edtf-season-and-year',
 			$seasonName,
-			$this->withUnspecifiedLastDigits( (string)$season->getYear(), $unspecifiedDigit )
+			$this->humanizeYearOfSeason( $season->getYear(), $unspecifiedDigit )
 		);
+	}
+
+	/**
+	 * Some translations of edtf-season-and-year add their own word for year, so a year of fewer than four digits
+	 * gets none
+	 */
+	private function humanizeYearOfSeason( int $year, UnspecifiedDigit $unspecifiedDigit ): string {
+		$span = $this->yearSpanReachingBeforeCommonEra( $year, $unspecifiedDigit );
+
+		if ( $span !== null ) {
+			return $this->message(
+				'edtf-year-range',
+				$this->humanizeSingleYearOfSeason( $span[0] ),
+				$this->humanizeSingleYearOfSeason( $span[1] )
+			);
+		}
+
+		if ( $year <= 0 ) {
+			return $this->humanizeSingleYearOfSeason( $year );
+		}
+
+		return $this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit );
+	}
+
+	/**
+	 * @return int[]|null The earliest and the latest year that a year with unspecified last digits can be, when the
+	 *     earliest is before year 1, where the last digits no longer name the span
+	 */
+	private function yearSpanReachingBeforeCommonEra( int $year, UnspecifiedDigit $unspecifiedDigit ): ?array {
+		$yearWithNines = $unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
+		$earliestYear = min( $year, $yearWithNines );
+
+		if ( $earliestYear > 0 || !$unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() ) {
+			return null;
+		}
+
+		return [ $earliestYear, max( $year, $yearWithNines ) ];
+	}
+
+	private function humanizeSingleYearOfSeason( int $year ): string {
+		return $year <= 0 ? $this->message( 'edtf-bc-year', $this->numberBeforeCommonEra( $year ) ) : (string)$year;
+	}
+
+	/**
+	 * EDTF numbers years as ISO 8601 does, so year 0 is 1 BCE and year -1 is 2 BCE
+	 */
+	private function numberBeforeCommonEra( int $year ): string {
+		return (string)( 1 - $year );
 	}
 
 	private function humanizeDate( ExtDate $date ): string {
@@ -279,21 +327,43 @@ class InternationalizedHumanizer implements Humanizer {
 			return $this->message( 'edtf-unknown-year' );
 		}
 
-		$yearStr = $this->withUnspecifiedLastDigits( (string)abs( $year ), $unspecifiedDigit );
+		$span = $this->yearSpanReachingBeforeCommonEra( $year, $unspecifiedDigit );
 
-		if ( $year <= -1000 ) {
-			return $this->message( 'edtf-bc-year', $yearStr );
+		if ( $span !== null ) {
+			return $this->message(
+				'edtf-year-range',
+				$this->humanizeSingleYear( $span[0] ),
+				$this->humanizeSingleYear( $span[1] )
+			);
 		}
 
-		if ( $year < 0 ) {
-			return $this->message( 'edtf-bc-year-short', $yearStr );
+		if ( $year <= 0 ) {
+			return $this->humanizeSingleYear( $year );
 		}
+
+		$yearStr = $this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit );
 
 		if ( $year < 1000 ) {
 			return $this->message( 'edtf-year-short', $yearStr );
 		}
 
 		return $yearStr;
+	}
+
+	private function humanizeSingleYear( int $year ): string {
+		if ( $year <= -999 ) {
+			return $this->message( 'edtf-bc-year', $this->numberBeforeCommonEra( $year ) );
+		}
+
+		if ( $year <= 0 ) {
+			return $this->message( 'edtf-bc-year-short', $this->numberBeforeCommonEra( $year ) );
+		}
+
+		if ( $year < 1000 ) {
+			return $this->message( 'edtf-year-short', (string)$year );
+		}
+
+		return (string)$year;
 	}
 
 	private function withUnspecifiedLastDigits( string $year, UnspecifiedDigit $unspecifiedDigit ): string {
