@@ -89,6 +89,10 @@ class EdtfValidatorTest extends TestCase {
 		yield 'year whose insignificant digits allow unsupported years' => [ '000000000001985S1' ];
 		yield 'exponential year too large for a float' => [ 'Y1E400' ];
 		yield 'year with U, which is not an EDTF digit' => [ '19U5' ];
+		yield 'month with U as its last digit' => [ '1985-1U' ];
+		yield 'month with U as its first digit' => [ '1985-U1' ];
+		yield 'day with U as its last digit' => [ '1985-04-1U' ];
+		yield 'day with U as its first digit' => [ '1985-04-U1' ];
 
 		foreach ( ValidEdtfStrings::all() as $value ) {
 			yield [ 'invalid ' . $value ];
