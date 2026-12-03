@@ -32,14 +32,9 @@ class PossibleDates {
 	private array $latest = [];
 
 	/**
-	 * @var array<int, int>
+	 * @var array<int, array<int, int>> The days of each month, both keyed by their number
 	 */
-	private array $months = [];
-
-	/**
-	 * @var array<int, int>
-	 */
-	private array $days = [];
+	private array $daysByMonth = [];
 
 	/**
 	 * When the digits allow no real date, as in 2000-04-31, every month and day they allow counts as possible.
@@ -110,11 +105,7 @@ class PossibleDates {
 			$this->latest = $latest;
 		}
 
-		$this->months[$month] = $month;
-
-		foreach ( $days as $day ) {
-			$this->days[$day] = $day;
-		}
+		$this->daysByMonth[$month] = ( $this->daysByMonth[$month] ?? [] ) + array_combine( $days, $days );
 	}
 
 	/**
@@ -142,25 +133,32 @@ class PossibleDates {
 	 * @return int[] Earliest first
 	 */
 	public function months(): array {
-		return self::ascending( $this->months );
+		return self::ascending( array_keys( $this->daysByMonth ) );
 	}
 
 	/**
 	 * @return int[] Earliest first
 	 */
 	public function days(): array {
-		return self::ascending( $this->days );
+		return self::ascending( array_replace( [], ...$this->daysByMonth ) );
 	}
 
 	/**
-	 * @param array<int, int> $numbers
+	 * @return int[] Earliest first
+	 */
+	public function daysOf( int $month ): array {
+		return self::ascending( $this->daysByMonth[$month] ?? [] );
+	}
+
+	/**
+	 * @param int[] $numbers
 	 *
 	 * @return int[]
 	 */
 	private static function ascending( array $numbers ): array {
-		ksort( $numbers );
+		sort( $numbers );
 
-		return array_values( $numbers );
+		return $numbers;
 	}
 
 }

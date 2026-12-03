@@ -68,6 +68,15 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
+	public function testDaysOfTwoGroupsOfMonthsGetEachGroupAsSeparateArguments(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-X1-3X' )->getEdtfValue() );
+
+		$this->assertContains(
+			[ 'edtf-day-of-two-month-groups-and-year', 'edtf-day-range', 'edtf-january', '30th', 'edtf-november', '1985' ],
+			$this->messageBuilderSpy->getBuildMessageCalls()
+		);
+	}
+
 	public function testYearWithUnspecifiedCenturyIsWordedByItsOwnMessage(): void {
 		$this->humanizer->humanize( new ExtDate( 1900, null, null, null, new UnspecifiedDigit( '19XX' ) ) );
 
