@@ -5,7 +5,6 @@ declare( strict_types = 1 );
 namespace EDTF;
 
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
-use EDTF\PackagePrivate\Humanizer\Internationalization\FallbackMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFileLoader;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\LoaderException;
@@ -18,6 +17,8 @@ use EDTF\PackagePrivate\SaneParser;
 use EDTF\PackagePrivate\Validator;
 
 class EdtfFactory {
+
+	private const SOURCE_LANGUAGE_CODE = 'en';
 
 	public static function newParser(): EdtfParser {
 		return new SaneParser();
@@ -67,15 +68,13 @@ class EdtfFactory {
 		string $fallbackLanguageCode
 	): MessageBuilder {
 		$loader = new JsonFileLoader( __DIR__ . '/../i18n' );
+		$messages = [];
 
-		if ( $languageCode === $fallbackLanguageCode ) {
-			return new ArrayMessageBuilder( $loader->load( $languageCode ) );
+		foreach ( array_unique( [ $languageCode, $fallbackLanguageCode, self::SOURCE_LANGUAGE_CODE ] ) as $code ) {
+			$messages += $loader->load( $code );
 		}
 
-		return new FallbackMessageBuilder(
-			new ArrayMessageBuilder( $loader->load( $languageCode ) ),
-			new ArrayMessageBuilder( $loader->load( $fallbackLanguageCode ) )
-		);
+		return new ArrayMessageBuilder( $messages );
 	}
 
 	private static function getLanguageStrategy( string $languageCode ): LanguageStrategy {

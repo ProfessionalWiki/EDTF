@@ -6,6 +6,8 @@ namespace EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader;
 
 class JsonFileLoader implements Loader {
 
+	private const MESSAGE_DOCUMENTATION_CODE = 'qqq';
+
 	private string $i18nPath;
 
 	public function __construct( string $i18nPath ) {
@@ -16,10 +18,11 @@ class JsonFileLoader implements Loader {
 	 * @throws LoaderException
 	 */
 	public function load( string $languageCode ): array {
-		$file = $this->i18nPath . "/$languageCode.json";
+		$code = strtolower( $languageCode );
+		$file = $this->i18nPath . "/$code.json";
 
-		if ( !file_exists( $file ) ) {
-			$file = $this->i18nPath . "/en.json";
+		if ( !$this->isTranslationLanguageCode( $code ) || !file_exists( $file ) ) {
+			return [];
 		}
 
 		$json = file_get_contents( $file );
@@ -31,5 +34,10 @@ class JsonFileLoader implements Loader {
 		$translations = json_decode( $json, true );
 
 		return $translations;
+	}
+
+	private function isTranslationLanguageCode( string $code ): bool {
+		return preg_match( '/^[a-z0-9]+(-[a-z0-9]+)*\z/', $code ) === 1
+			&& $code !== self::MESSAGE_DOCUMENTATION_CODE;
 	}
 }
