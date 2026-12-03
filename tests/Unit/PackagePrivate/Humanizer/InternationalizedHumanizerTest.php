@@ -40,6 +40,24 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->assertHumanizes( $expected, $season );
 	}
 
+	public function testDayRangeOfKnownMonthGetsTheFirstAndLastDayAsSeparateArguments(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-04-0X' )->getEdtfValue() );
+
+		$this->assertContains(
+			[ 'edtf-full-date-with-day-range', '1985', 'edtf-april', '1st', '9th' ],
+			$this->messageBuilderSpy->getBuildMessageCalls()
+		);
+	}
+
+	public function testDayRangeOfUnknownMonthGetsTheFirstAndLastDayAsSeparateArguments(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-XX-1X' )->getEdtfValue() );
+
+		$this->assertContains(
+			[ 'edtf-day-range-and-year', '10th', '19th', '1985' ],
+			$this->messageBuilderSpy->getBuildMessageCalls()
+		);
+	}
+
 	private function assertHumanizes( string $expected, EdtfValue $input ): void {
 		$this->assertSame(
 			$expected,

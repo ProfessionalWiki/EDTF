@@ -38,6 +38,23 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Day only' => [ 'XXXX-XX-12', '12th' ];
 		yield 'Month and day' => [ 'XXXX-12-11', 'December 11th' ];
 		yield 'Year and day' => [ '2020-XX-11', '11th of unknown month, 2020' ];
+		yield 'Month in the second ten' => [ '1985-1X', 'October to December 1985' ];
+		yield 'Month in the first ten' => [ '1985-0X', 'January to September 1985' ];
+		yield 'Day in the second ten' => [ '1985-04-1X', 'April 10th to 19th, 1985' ];
+		yield 'Day in the first ten' => [ '1985-04-0X', 'April 1st to 9th, 1985' ];
+		yield 'Day in the fourth ten of a 30-day month' => [ '1985-04-3X', 'April 30th, 1985' ];
+		yield 'Known day of a month in the second ten' => [ '1985-1X-15', '15th of October to December, 1985' ];
+		yield 'Known day of a month in the second ten of an unknown year' => [ 'XXXX-1X-15', '15th of October to December' ];
+		yield 'Day in the second ten of an unknown month' => [ '1985-XX-1X', '10th to 19th of unknown month, 1985' ];
+		yield 'Day in the fourth ten of a month in the first ten' => [ '1985-0X-3X', '30th to 31st of January to September, 1985' ];
+		yield 'Day in the third ten of February in a decade' => [ '197X-02-2X', 'February 20th to 29th, 1970s' ];
+		yield 'Day in the third ten of February in a century year that is not a leap year' => [ '1900-02-2X', 'February 20th to 28th, 1900' ];
+		yield 'Uncertain month in the second ten' => [ '1985-1X?', 'Maybe October to December 1985 (date is uncertain)' ];
+		yield 'Approximate year of a month in the first ten' => [ '1985~-0X', 'January to September 1985 (year is approximate)' ];
+		yield 'Uncertain day in the first ten' => [ '1985-04-?0X', 'April 1st to 9th, 1985 (day is uncertain)' ];
+		yield 'Day in the first ten of an unknown month and year' => [ 'XXXX-XX-0X', '1st to 9th' ];
+		yield 'Month in the first ten of an unknown year' => [ 'XXXX-0X', 'January to September' ];
+		yield 'Month with an unspecified first digit' => [ '1985-X5', 'May 1985' ];
 		yield 'Unspecified year decade' => [ '197X', '1970s' ];
 		yield 'Unspecified year century ' => [ '19XX', '1900s' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
@@ -129,6 +146,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11th, 1975; and all earlier dates' ];
 		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11th, 1975; and all later dates' ];
 		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26th, 1975; or an earlier date' ];
+		yield 'Open start month in the first ten of a set' => [ '[..1985-0X]', 'January to September 1985 or an earlier month' ];
+		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1st to 9th, 1985; or an earlier date' ];
 		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26th, 1967; or a later date' ];
 
 		yield 'Open start all seasons included' => [ '{..1987-21}', 'Spring 1987 and all earlier seasons' ];

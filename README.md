@@ -74,7 +74,8 @@ Humanization has more limits:
 * Significant digits (EDTF level 2): `1950S2` (some year between 1900 and 1999, estimated to be 1950)
 * Group Qualification (EDTF level 2): `2004-06~-11` (year and month approximate)
 * Qualification of Individual Component (EDTF level 2): `?2004-06-~11` (year uncertain; month known; day approximate)
-* Level 2 Unspecified Digit: `1XXX-1X` (October, November, or December during the 1000s)
+* Unspecified Digit in a year (EDTF level 2): `1XXX` (some year during the 1000s)
+* Unspecified first digit of a month or day (EDTF level 2): `1985-X1` (January or November 1985)
 
 ## Installation
 
