@@ -30,6 +30,9 @@ class EdtfValidatorTest extends TestCase {
 		foreach ( ValidEdtfStrings::all() as $key => $value ) {
 			yield $key => [ $value ];
 		}
+
+		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
+		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
 	}
 
 	/**
@@ -58,6 +61,7 @@ class EdtfValidatorTest extends TestCase {
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 
 		yield 'later start than end in interval' => [ '2002/2001' ];
+		yield 'interval starting in a year its unspecified digits allow after its end' => [ '19X5/1950' ];
 
 		foreach ( ValidEdtfStrings::all() as $value ) {
 			yield [ 'invalid ' . $value ];

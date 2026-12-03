@@ -51,6 +51,32 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
+	public function testUnspecifiedDigitBeforeASpecifiedOneSpansEveryYearItAllows() {
+		$d = $this->createExtDate( '19X5' );
+
+		$this->assertSame( Carbon::create( 1905, 1, 1 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( 1995, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testNegativeYearWithUnspecifiedDigitsSpansEveryYearItAllows() {
+		$d = $this->createExtDate( '-19XX' );
+
+		$this->assertSame( Carbon::create( -1999, 1, 1 )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::create( -1900, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testLeapDayWithUnspecifiedYearDigitEndsInTheLatestLeapYearItAllows() {
+		$d = $this->createExtDate( '19X4-02-29' );
+
+		$this->assertSame( Carbon::create( 1984, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
+	}
+
+	public function testNegativeLeapDayWithUnspecifiedYearDigitStartsInTheEarliestLeapYearItAllows() {
+		$d = $this->createExtDate( '-19X4-02-29' );
+
+		$this->assertSame( Carbon::create( -1984, 2, 29 )->getTimestamp(), $d->getMin() );
+	}
+
 	public function testWithUnspecifiedYearAndDay() {
 		$d = $this->createExtDate( 'XXXX-12-XX' );
 
