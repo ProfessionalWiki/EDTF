@@ -341,6 +341,10 @@ class Parser {
 			throw new InvalidArgumentException( 'Interval sides cannot have a time' );
 		}
 
+		if ( $parser->yearHasInsignificantDigits() ) {
+			throw new InvalidArgumentException( 'Interval sides cannot have significant digits' );
+		}
+
 		$date = $parser->getParsedData()->getDate();
 
 		if ( $date->getSeason() !== 0 ) {
