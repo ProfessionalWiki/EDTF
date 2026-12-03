@@ -30,6 +30,7 @@
 	"edtf-semester-1": "Primo semestre",
 	"edtf-full-date": "$3 $2 $1",
 	"edtf-bc-year": "$1 a.C.",
+	"edtf-unknown-year": "Anno sconosciuto",
 	"edtf-january": "Gennaio",
 	"edtf-february": "Febbraio",
 	"edtf-march": "Marzo",

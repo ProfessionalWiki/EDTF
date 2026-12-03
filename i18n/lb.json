@@ -2,7 +2,8 @@
 	"@metadata": {
 		"authors": [
 			"CNRALux",
-			"Robby"
+			"Robby",
+			"Volvox"
 		]
 	},
 	"edtf-description": "PHP Bibliothéik fir d'Verschaffen, d'Duerstellen an d'Schaffe mat Datumen no de Spezifikatioune vum „Extended Date/Time Format“ (EDTF)",
@@ -40,6 +41,7 @@
 	"edtf-bc-year": "$1 v. Chr.",
 	"edtf-bc-year-short": "Joer $1 v. Chr.",
 	"edtf-year-short": "Joer $1",
+	"edtf-unknown-year": "Onbekannt Joer",
 	"edtf-january": "Januar",
 	"edtf-february": "Februar",
 	"edtf-march": "Mäerz",
