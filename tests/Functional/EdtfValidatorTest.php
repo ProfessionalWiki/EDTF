@@ -42,6 +42,7 @@ class EdtfValidatorTest extends TestCase {
 		yield 'set range from a year with unspecified digits' => [ '{19XX..2000}' ];
 		yield 'date-time before Christ' => [ '-1985-04-12T10:00:00' ];
 		yield 'date-time on the last day of a year' => [ '1985-12-31T23:59:59' ];
+		yield 'interval from a year whose digits are all significant' => [ '1950S4/2000' ];
 	}
 
 	public function testLeapDayOfFullyUnspecifiedYearIsValidWhenTheCurrentYearIsNotALeapYear(): void {
@@ -88,6 +89,8 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date-time with an approximate day' => [ '1985-04-~12T10:00:00' ];
 		yield 'interval from a date-time' => [ '1985-04-12T00:00:00/1986' ];
 		yield 'interval to a date-time' => [ '1985/1986-01-01T10:00:00Z' ];
+		yield 'interval from a year with significant digits' => [ '1950S2/2000' ];
+		yield 'interval to a season of a year with significant digits' => [ '1900/1950S2-21' ];
 
 		yield 'different precision in set' => [ '{1987-10..1988}' ];
 		yield 'later start than end in set range' => [ '{2002..2001}' ];

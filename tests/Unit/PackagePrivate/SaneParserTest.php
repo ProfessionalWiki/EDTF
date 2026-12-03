@@ -30,6 +30,7 @@ class SaneParserTest extends TestCase {
 		yield [ '../..', 'Interval needs to have one normal side' ];
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
 		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
+		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
 	}
 
 }
