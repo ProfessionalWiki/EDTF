@@ -29,6 +29,7 @@ class SaneParserTest extends TestCase {
 		yield [ '', "Can't create EDTF from empty string" ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
 		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
+		yield [ '2000/~', 'In ~, the date needs a year such as 1985 or XXXX' ];
 		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
 		yield [ '[2000}', 'In [2000}, a set that starts with [ needs to end with ]' ];
 		yield [ '{2000', 'In {2000, a set that starts with { needs to end with }' ];
