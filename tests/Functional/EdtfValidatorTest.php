@@ -174,4 +174,26 @@ class EdtfValidatorTest extends TestCase {
 		}
 	}
 
+	/**
+	 * In a separate process, since the peak memory of earlier tests would exceed the ceiling.
+	 *
+	 * @runInSeparateProcess
+	 * @preserveGlobalState disabled
+	 * @dataProvider deeplyNestedSetProvider
+	 */
+	public function testRejectingDeeplyNestedSetTakesLittleMemory( string $deeplyNestedSet ): void {
+		$memoryCeiling = memory_get_usage() + 10000000;
+
+		$isValid = Validator::newInstance()->isValidEdtf( $deeplyNestedSet );
+
+		$this->assertFalse( $isValid );
+		$this->assertLessThan( $memoryCeiling, memory_get_peak_usage() );
+	}
+
+	public function deeplyNestedSetProvider(): Generator {
+		yield 'sets of all members' => [ str_repeat( '{', 3000 ) . '2000' . str_repeat( '}', 3000 ) ];
+		yield 'sets of one member' => [ str_repeat( '[', 3000 ) . '2000' . str_repeat( ']', 3000 ) ];
+		yield 'set ranges' => [ str_repeat( '{', 1000 ) . '2000' . str_repeat( '..2001}', 1000 ) ];
+	}
+
 }

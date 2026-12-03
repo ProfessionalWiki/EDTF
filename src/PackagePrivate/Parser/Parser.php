@@ -276,6 +276,12 @@ class Parser {
 			throw new InvalidArgumentException( 'Set members cannot be empty' );
 		}
 
+		// A member with an opening bracket is never a date or season, and parsing it would recurse once per level of
+		// nesting, which runs out of memory for a deeply nested set.
+		if ( strpbrk( $value, '[{' ) !== false ) {
+			throw new InvalidArgumentException( 'Sets can only contain dates (without time) and seasons' );
+		}
+
 		if ( !str_contains( $value, '..' ) ) {
 			return new SingleDateSetElement( $this->parseSetValue( $value ) );
 		}

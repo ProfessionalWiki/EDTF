@@ -49,6 +49,7 @@ class SaneParserTest extends TestCase {
 		yield [ '[2000/2001]', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ ' {2000/2001}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{2000/2001,2002/2003}', 'Sets can only contain dates (without time) and seasons' ];
+		yield [ '{[2000..2001]}', 'Sets can only contain dates (without time) and seasons' ];
 		yield [ '{2000}/{2001}', 'Invalid edtf format {2000}' ];
 		yield [ '{}', 'Sets cannot be empty' ];
 		yield [ '{2000,}', 'Set members cannot be empty' ];
