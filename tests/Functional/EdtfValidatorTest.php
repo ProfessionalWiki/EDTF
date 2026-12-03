@@ -69,6 +69,10 @@ class EdtfValidatorTest extends TestCase {
 		yield 'stuff before valid date' => [ 'wtf1985' ];
 		yield 'stuff inside valid date' => [ '19wtf85' ];
 
+		yield 'qualifier without a year' => [ '~' ];
+		yield 'plus sign without a year' => [ '+' ];
+		yield 'month without a year' => [ '--05' ];
+
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
 		yield 'too many days for non-leap year' => [ '1900-02-29' ];

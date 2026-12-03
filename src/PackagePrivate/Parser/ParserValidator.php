@@ -69,6 +69,8 @@ class ParserValidator {
 
 		if ( !$hasValue ) {
 			$this->messages[] = "Invalid edtf format $input";
+		} elseif ( ltrim( (string)( $matches['yearNum'] ?? '' ), '+-' ) === '' ) {
+			$this->messages[] = "In $input, the date needs a year such as 1985 or XXXX";
 		}
 	}
 
