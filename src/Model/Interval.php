@@ -53,14 +53,26 @@ class Interval implements EdtfValue {
 		}
 	}
 
+	/**
+	 * @return int unix timestamp, PHP_INT_MIN when the start is open or unknown
+	 */
 	public function getMin(): int {
-		// TODO: handle in IntervalSide
-		return $this->start->getDate()->getMin();
+		if ( !$this->hasStartDate() ) {
+			return PHP_INT_MIN;
+		}
+
+		return $this->getStartDate()->getMin();
 	}
 
+	/**
+	 * @return int unix timestamp, PHP_INT_MAX when the end is open or unknown
+	 */
 	public function getMax(): int {
-		// TODO: handle in IntervalSide
-		return $this->end->getDate()->getMax();
+		if ( !$this->hasEndDate() ) {
+			return PHP_INT_MAX;
+		}
+
+		return $this->getEndDate()->getMax();
 	}
 
 	/**

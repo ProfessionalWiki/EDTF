@@ -4,7 +4,6 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate;
 
-use Carbon\Carbon;
 use EDTF\EdtfValue;
 
 /**
@@ -13,11 +12,14 @@ use EDTF\EdtfValue;
 trait CoversTrait {
 
 	public function covers( EdtfValue $edtf ): bool {
-		$min = Carbon::createFromTimestamp( $this->getMin() );
-		$max = Carbon::createFromTimestamp( $this->getMax() );
+		// An open set element gives its open side as 0, which can put the minimum after the maximum
+		$bounds = [ $this->getMin(), $this->getMax() ];
+		$min = min( $bounds );
+		$max = max( $bounds );
+		$isWithin = fn ( int $timestamp ): bool => $timestamp >= $min && $timestamp <= $max;
 
-		$edtfMin = Carbon::createFromTimestamp( $edtf->getMin() );
-		$edtfMax = Carbon::createFromTimestamp( $edtf->getMax() );
-		return $edtfMin->isBetween( $min, $max, true ) || $edtfMax->isBetween( $min, $max, true );
+		$edtfMin = $edtf->getMin();
+		$edtfMax = $edtf->getMax();
+		return $isWithin( $edtfMin ) || $isWithin( $edtfMax );
 	}
 }

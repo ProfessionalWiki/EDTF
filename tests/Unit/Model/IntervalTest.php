@@ -2,6 +2,7 @@
 
 namespace EDTF\Tests\Unit\Model;
 
+use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
@@ -92,6 +93,50 @@ class IntervalTest extends TestCase {
 
 		$this->assertFalse( $interval->hasEndDate() );
 		$this->assertTrue( $interval->hasStartDate() );
+	}
+
+	public function testMinIsStartOfStartDate(): void {
+		$this->assertSame(
+			Carbon::create( 1985, 4, 1 )->getTimestamp(),
+			$this->intervalFromApril1985ToJune1990()->getMin()
+		);
+	}
+
+	public function testMaxIsEndOfEndDate(): void {
+		$this->assertSame(
+			Carbon::create( 1990, 6, 30, 23, 59, 59 )->getTimestamp(),
+			$this->intervalFromApril1985ToJune1990()->getMax()
+		);
+	}
+
+	private function intervalFromApril1985ToJune1990(): Interval {
+		return new Interval(
+			IntervalSide::newFromDate( new ExtDate( 1985, 4 ) ),
+			IntervalSide::newFromDate( new ExtDate( 1990, 6 ) )
+		);
+	}
+
+	/**
+	 * @dataProvider sideWithoutDateProvider
+	 */
+	public function testMinWithoutStartDateIsEarliestTimestamp( IntervalSide $start ): void {
+		$interval = new Interval( $start, IntervalSide::newFromDate( new ExtDate( 1985 ) ) );
+
+		$this->assertSame( PHP_INT_MIN, $interval->getMin() );
+	}
+
+	/**
+	 * @dataProvider sideWithoutDateProvider
+	 */
+	public function testMaxWithoutEndDateIsLatestTimestamp( IntervalSide $end ): void {
+		$interval = new Interval( IntervalSide::newFromDate( new ExtDate( 1985 ) ), $end );
+
+		$this->assertSame( PHP_INT_MAX, $interval->getMax() );
+	}
+
+	public function sideWithoutDateProvider(): iterable {
+		yield 'open' => [ IntervalSide::newOpenInterval() ];
+		yield 'unknown' => [ IntervalSide::newUnknownInterval() ];
 	}
 
 	public function testEndCannotBeBeforeStart(): void {
