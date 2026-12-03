@@ -59,6 +59,15 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
+	public function testDaysWithUnspecifiedFirstDigitOfUnknownMonthAreWordedByTheirOwnMessage(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-XX-X1' )->getEdtfValue() );
+
+		$this->assertContains(
+			'edtf-one-of-days-and-year',
+			array_column( $this->messageBuilderSpy->getBuildMessageCalls(), 0 )
+		);
+	}
+
 	public function testYearWithUnspecifiedCenturyIsWordedByItsOwnMessage(): void {
 		$this->humanizer->humanize( new ExtDate( 1900, null, null, null, new UnspecifiedDigit( '19XX' ) ) );
 

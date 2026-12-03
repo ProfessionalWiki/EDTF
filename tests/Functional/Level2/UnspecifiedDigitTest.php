@@ -5,12 +5,14 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional\Level2;
 
 use Carbon\Carbon;
+use EDTF\Model\ExtDate;
 use EDTF\Tests\Unit\FactoryTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @covers \EDTF\PackagePrivate\Parser\Parser
  * @covers \EDTF\Model\ExtDate
+ * @covers \EDTF\PackagePrivate\PossibleDates
  * @package EDTF\Tests\Functional
  */
 class UnspecifiedDigitTest extends TestCase {
@@ -78,16 +80,73 @@ class UnspecifiedDigitTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider earliestYearProvider
+	 * @dataProvider earliestDateProvider
 	 */
-	public function testEarliestYearIsTheYearOfTheEarliestDateTheDigitsAllow( string $edtf, int $earliestYear ) {
-		$this->assertSame( $earliestYear, $this->createExtDate( $edtf )->getEarliestYear() );
+	public function testEarliestDateIsTheEarliestRealDateTheDigitsAllow( string $edtf, ExtDate $earliestDate ) {
+		$this->assertEquals( $earliestDate, $this->createExtDate( $edtf )->getEarliestDate() );
 	}
 
-	public function earliestYearProvider(): iterable {
-		yield 'positive year' => [ '19XX', 1900 ];
-		yield 'negative year' => [ '-19XX', -1999 ];
-		yield 'negative leap day' => [ '-19X4-02-29', -1984 ];
+	public function earliestDateProvider(): iterable {
+		yield 'positive year' => [ '19XX', new ExtDate( 1900, 1, 1 ) ];
+		yield 'negative year' => [ '-19XX', new ExtDate( -1999, 1, 1 ) ];
+		yield 'negative leap day' => [ '-19X4-02-29', new ExtDate( -1984, 2, 29 ) ];
+		yield '29th of December in a year before the leap years its digits allow' => [
+			'-200X-X2-29',
+			new ExtDate( -2009, 12, 29 )
+		];
+	}
+
+	/**
+	 * @dataProvider unspecifiedMonthOrDayDigitProvider
+	 */
+	public function testUnspecifiedMonthOrDayDigitSpansTheRealDatesItAllows( string $edtf, string $firstDay, string $lastDay ) {
+		$d = $this->createExtDate( $edtf );
+
+		$this->assertSame( Carbon::parse( $firstDay )->getTimestamp(), $d->getMin() );
+		$this->assertSame( Carbon::parse( $lastDay )->endOfDay()->getTimestamp(), $d->getMax() );
+	}
+
+	public function unspecifiedMonthOrDayDigitProvider(): iterable {
+		yield 'month that can be January or November' => [ '1985-X1', '1985-01-01', '1985-11-30' ];
+		yield 'month that can be February or December' => [ '2000-X2', '2000-02-01', '2000-12-31' ];
+		yield 'month that can only be October' => [ '2000-X0', '2000-10-01', '2000-10-31' ];
+		yield 'day that only December of February and December has' => [ '2000-X2-30', '2000-12-30', '2000-12-30' ];
+		yield 'day of a 30-day month that can be the 1st, 11th or 21st' => [ '1985-04-X1', '1985-04-01', '1985-04-21' ];
+		yield 'day that can be the 10th, 20th or 30th' => [ '1985-04-X0', '1985-04-10', '1985-04-30' ];
+		yield 'day of February in a century whose latest leap day is not its latest date' => [ '19XX-02-X9', '1900-02-09', '1999-02-19' ];
+		yield '31st of a month with an unspecified last digit' => [ '2000-0X-31', '2000-01-31', '2000-08-31' ];
+	}
+
+	public function testBoundsOfAYearWhoseManyUnspecifiedDigitsAllowNoLeapYearTakeLessThanASecond() {
+		$d = $this->createExtDate( 'XXXXXXXXX1' );
+		$start = microtime( true );
+
+		$d->getMin();
+		$d->getMax();
+
+		$this->assertLessThan( 1, microtime( true ) - $start );
+	}
+
+	public function testPossibleMonthsLeaveOutMonthsWithoutTheDay() {
+		$this->assertSame( [ 1, 3, 5, 7, 8 ], $this->createExtDate( '2000-0X-31' )->getPossibleMonths() );
+	}
+
+	public function testPossibleDaysLeaveOutDaysThatNoPossibleMonthHas() {
+		$this->assertSame( [ 1, 11, 21 ], $this->createExtDate( '1985-04-X1' )->getPossibleDays() );
+	}
+
+	/**
+	 * @dataProvider precisionProvider
+	 */
+	public function testPrecisionCountsAMonthOrDayWithOneUnspecifiedDigit( string $edtf, string $precision ) {
+		$this->assertSame( $precision, $this->createExtDate( $edtf )->precisionAsString() );
+	}
+
+	public function precisionProvider(): iterable {
+		yield 'month with an unspecified first digit' => [ '2000-X0', 'month' ];
+		yield 'fully unspecified month' => [ '1985-XX', 'year' ];
+		yield 'day with an unspecified first digit' => [ '1985-04-X0', 'day' ];
+		yield 'fully unspecified day' => [ '1985-04-XX', 'month' ];
 	}
 
 	public function testWithUnspecifiedYearAndDay() {

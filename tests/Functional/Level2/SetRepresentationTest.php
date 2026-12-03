@@ -350,6 +350,22 @@ class SetRepresentationTest extends TestCase {
 	}
 
 	/**
+	 * @dataProvider rangeWithUnspecifiedFirstDigitProvider
+	 */
+	public function testRangeWithUnspecifiedFirstDigitRunsFromTheFirstDateItAllows( string $edtf, ExtDate $first ) {
+		$this->assertEquals( $first, $this->createSet( $edtf )->getDates()[0] );
+	}
+
+	public function rangeWithUnspecifiedFirstDigitProvider(): iterable {
+		yield 'month that can only be October' => [ '{2000-X0..2001-02}', new ExtDate( 2000, 10 ) ];
+		yield 'day that can be the 10th, 20th or 30th' => [ '{1985-04-X0..1985-05-02}', new ExtDate( 1985, 4, 10 ) ];
+		yield '29th of December in a year before the leap years its digits allow' => [
+			'{-200X-X2-29..-1999-01-02}',
+			new ExtDate( -2009, 12, 29 )
+		];
+	}
+
+	/**
 	 * @dataProvider rangeWithUnspecifiedYearDigitsProvider
 	 */
 	public function testRangeWithUnspecifiedYearDigitsRunsFromTheirEarliestYear(

@@ -10,12 +10,11 @@ use EDTF\PackagePrivate\Carbon\CarbonFactory;
 use EDTF\PackagePrivate\Carbon\DatetimeFactoryException;
 use EDTF\PackagePrivate\Carbon\DatetimeFactoryInterface;
 use EDTF\PackagePrivate\CoversTrait;
+use EDTF\PackagePrivate\PossibleDates;
 use RuntimeException;
 
 class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
-
-	private const MAX_POSSIBLE_MONTH = 12;
 
 	private ?int $year;
 	private ?int $month;
@@ -78,17 +77,14 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * @throws RuntimeException
 	 */
 	private function calculateMin(): int {
-		$earliestYear = $this->getEarliestYear();
-
-		if ( null === $earliestYear ) {
+		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
 			return 0; // FIXME: this is not correct
 		}
 
-		$minMonth = $this->month ?? 1;
-		$minDay = $this->day ?? 1;
+		[ $year, $month, $day ] = $this->possibleDates()->earliest();
 
 		try {
-			$c = $this->datetimeFactory->create( $earliestYear, $minMonth, $minDay );
+			$c = $this->datetimeFactory->create( $year, $month, $day );
 			return $c->startOfDay()->getTimestamp();
 		}
 		catch ( DatetimeFactoryException $e ) {
@@ -97,30 +93,30 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * The year of the earliest date this date can be, such as -1999 for -19XX
+	 * The earliest date this date can be, such as -1999-01-01 for -19XX, or null when it has no year
 	 */
-	public function getEarliestYear(): ?int {
-		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+	public function getEarliestDate(): ?ExtDate {
+		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
+			return null;
+		}
 
-		return null === $yearWithZeros ? null : min( $this->yearReadings( $yearWithZeros ) );
+		[ $year, $month, $day ] = $this->possibleDates()->earliest();
+
+		return new self( $year, $month, $day );
 	}
 
 	/**
 	 * @throws RuntimeException
 	 */
 	private function calculateMax(): int {
-		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
-
-		if ( null === $yearWithZeros ) {
+		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
 			return 0; // FIXME: this is not correct
 		}
 
-		try {
-			$maxYear = max( $this->yearReadings( $yearWithZeros ) );
-			$maxMonth = $this->resolveMaxMonth();
-			$maxDay = $this->resolveMaxDay( $maxYear, $maxMonth );
+		[ $year, $month, $day ] = $this->possibleDates()->latest();
 
-			$c = $this->datetimeFactory->create( $maxYear, $maxMonth, $maxDay );
+		try {
+			$c = $this->datetimeFactory->create( $year, $month, $day );
 			return $c->endOfDay()->getTimestamp();
 		}
 		catch ( DatetimeFactoryException $e ) {
@@ -136,164 +132,48 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * @return int[] The year with its unspecified digits read as 0 and as 9, or for 29 February as the leap year
-	 * nearest to 9 that they allow
+	 * @return int[] The months this date can be in, earliest first
 	 */
-	private function yearReadings( int $yearWithZeros ): array {
-		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros;
+	public function getPossibleMonths(): array {
+		return $this->possibleDates()->months();
+	}
 
-		if ( $this->month === 2 && $this->day === 29 ) {
-			$yearWithNines = $this->leapYearFrom( $yearWithNines, $yearWithZeros );
+	/**
+	 * @return int[] The days of the month this date can be on, earliest first
+	 */
+	public function getPossibleDays(): array {
+		return $this->possibleDates()->days();
+	}
+
+	/**
+	 * A date without a year can be in any year, so it reads as year 0, a leap year
+	 */
+	private function possibleDates(): PossibleDates {
+		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero() ?? 0;
+
+		return new PossibleDates(
+			$yearWithZeros,
+			$this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros,
+			self::readings( $this->month, $this->unspecifiedDigit->monthDigits(), 12 ),
+			self::readings( $this->day, $this->unspecifiedDigit->dayDigits(), 31 )
+		);
+	}
+
+	/**
+	 * @return int[] For digits with an X, the numbers from 1 to $last they allow; otherwise the number, or with no
+	 * number, as for no month or month 00, every number from 1 to $last
+	 */
+	private static function readings( ?int $number, ?string $digits, int $last ): array {
+		if ( $digits !== null && strpos( $digits, 'X' ) !== false ) {
+			$pattern = '/^' . str_replace( 'X', '\d', $digits ) . '$/';
+
+			return array_values( array_filter(
+				range( 1, $last ),
+				fn ( int $reading ): bool => preg_match( $pattern, sprintf( '%02d', $reading ) ) === 1
+			) );
 		}
 
-		return [ $yearWithZeros, $yearWithNines ];
-	}
-
-	/**
-	 * Steps from the given reading towards the year with its unspecified digits as 0, which the parser has checked
-	 * to be a leap year, by the place of the lowest unspecified digit
-	 */
-	private function leapYearFrom( int $year, int $yearWithZeros ): int {
-		$difference = abs( $year - $yearWithZeros );
-
-		if ( $difference === 0 ) {
-			return $year;
-		}
-
-		$step = 1;
-
-		for ( $places = intdiv( $difference, 9 ); $places % 10 === 0; $places = intdiv( $places, 10 ) ) {
-			$step *= 10;
-		}
-
-		for ( ; $year !== $yearWithZeros; $year += $year > $yearWithZeros ? -$step : $step ) {
-			if ( $year % 4 === 0 && ( $year % 100 !== 0 || $year % 400 === 0 ) ) {
-				return $year;
-			}
-		}
-
-		return $year;
-	}
-
-	private function resolveMaxMonth(): int {
-		if ( $this->unspecifiedDigit->unspecified( 'month' ) ) {
-			$uLen = $this->unspecifiedDigit->getMonth();
-
-			if ( $this->isUnspecifiedInSecondTen( $uLen, $this->month ) || $this->isFullyUnspecified( $uLen ) ) {
-				return self::MAX_POSSIBLE_MONTH;
-			}
-
-			return 9;
-		}
-
-		return $this->month ?? self::MAX_POSSIBLE_MONTH;
-	}
-
-	/**
-	 * @throws DatetimeFactoryException
-	 */
-	private function resolveMaxDay( $year, $month ): int {
-		$lastDayOfMonth = $this->maxDaysInMonth( $year, $month );
-
-		if ( $this->unspecifiedDigit->unspecified( 'day' ) ) {
-			$uLen = $this->unspecifiedDigit->getDay();
-
-			// If ....-..-0X
-			if ( $this->isUnspecifiedInFirstTen( $uLen, $this->day ) ) {
-				return 9;
-			}
-
-			// If ....-..-1X
-			if ( $this->isUnspecifiedInSecondTen( $uLen, $this->day ) ) {
-				return 19;
-			}
-
-			// If ....-02-2X. Check for February, because it can have 28 days
-			if ( $this->isUnspecifiedInThirdTen( $uLen, $this->day ) ) {
-				return $this->isFebruary( $month ) ? $lastDayOfMonth : 29;
-			}
-
-			// If ....-..-XX
-			return $lastDayOfMonth;
-		}
-
-		return null === $this->day ? $lastDayOfMonth : $this->day;
-	}
-
-	/**
-	 * This function is applicable for 2-digits placeholders (month, day).
-	 * Means that decimal: 0 < n < 10
-	 *
-	 * 1987-0X-12, 2000-09-0X - true
-	 * 1902-XX-12, 2001-11-2X, 2000-01-1X - false
-	 *
-	 * @param int $uLen Unspecified decimals length (number of "X" chars in input string)
-	 * @param mixed $value Resolved EDTF month (day) value
-	 *
-	 * @return bool
-	 */
-	private function isUnspecifiedInFirstTen( int $uLen, $value ): bool {
-		return $uLen == 1 && $value == 0;
-	}
-
-	/**
-	 * This function is applicable for 2-digits placeholders (month, day).
-	 * Means that decimal: 10 <= n < 20
-	 *
-	 * 1987-1X-12, 2000-09-1X - true
-	 * 1902-XX-12, 2001-11-2X, 2000-01-XX - false
-	 *
-	 * @param int $uLen Unspecified decimals length (number of "X" chars in input string)
-	 * @param mixed $value Resolved EDTF month (day) value
-	 *
-	 * @return bool
-	 */
-	private function isUnspecifiedInSecondTen( int $uLen, $value ): bool {
-		return $uLen == 1 && $value == 10;
-	}
-
-	/**
-	 * This function is applicable for 2-digits placeholders (month, day).
-	 * Means that decimal: 20 <= n < 30
-	 *
-	 * 1987-2X-12, 2000-09-2X - true
-	 * 1902-XX-12, 2001-11-1X, 2000-01-0X - false
-	 *
-	 * @param int $uLen Unspecified decimals length (number of "X" chars in input string)
-	 * @param mixed $value Resolved EDTF month (day) value
-	 *
-	 * @return bool
-	 */
-	private function isUnspecifiedInThirdTen( int $uLen, $value ): bool {
-		return $uLen == 1 && $value == 20;
-	}
-
-	/**
-	 * This function is applicable for 2-digits placeholders (month, day).
-	 * Means that decimal placeholder is XX
-	 *
-	 * 1990-XX-25, 1996-11-XX - true
-	 * 2010-1X-10, 2005-11-1X - false
-	 *
-	 * @param int $uLen Unspecified decimals length (number of "X" chars in input string)
-	 *
-	 * @return bool
-	 */
-	private function isFullyUnspecified( int $uLen ): bool {
-		return $uLen == 2;
-	}
-
-	private function isFebruary( int $month ): bool {
-		return $month == 2;
-	}
-
-	/**
-	 * @throws DatetimeFactoryException
-	 */
-	private function maxDaysInMonth( int $year, int $month ): int {
-		$c = $this->datetimeFactory->create( $year, $month );
-
-		return $c->lastOfMonth()->day;
+		return $number === null ? range( 1, $last ) : [ $number ];
 	}
 
 	/**
@@ -333,14 +213,14 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * A month with only its last digit unspecified, such as 0X, counts as given, although its value is null
+	 * A month with one unspecified digit, such as 0X or X0, counts as given, although its value can be null
 	 */
 	private function hasMonth(): bool {
-		return $this->month !== null || $this->unspecifiedDigit->monthHasOnlyLastDigitUnspecified();
+		return $this->month !== null || $this->unspecifiedDigit->getMonth() === 1;
 	}
 
 	private function hasDay(): bool {
-		return $this->day !== null || $this->unspecifiedDigit->dayHasOnlyLastDigitUnspecified();
+		return $this->day !== null || $this->unspecifiedDigit->getDay() === 1;
 	}
 
 	public function getUnspecifiedDigit(): UnspecifiedDigit {
