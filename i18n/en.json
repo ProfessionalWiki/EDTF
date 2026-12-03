@@ -61,6 +61,7 @@
 	"edtf-year-in-decade": "Some year in the $1s (decade)",
 	"edtf-year-in-century": "Some year in the $1s (century)",
 	"edtf-year-in-millennium": "Some year in the $1s (millennium)",
+	"edtf-year-with-significant-digits": "Some year between $1 and $2, estimated to be $3",
 	"edtf-unknown-year": "Unknown year",
 
 	"edtf-january": "January",

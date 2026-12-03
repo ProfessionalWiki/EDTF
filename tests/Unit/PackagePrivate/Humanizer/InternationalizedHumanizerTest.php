@@ -74,6 +74,12 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
+	public function testYearWithSignificantDigitsIsWordedByItsOwnMessage(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1950S2' )->getEdtfValue() );
+
+		$this->assertBuilderCalledOnceWith( 'edtf-year-with-significant-digits', [ '1900', '1999', '1950' ] );
+	}
+
 	private function assertHumanizes( string $expected, EdtfValue $input ): void {
 		$this->assertSame(
 			$expected,

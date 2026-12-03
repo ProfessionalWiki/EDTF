@@ -80,6 +80,10 @@ class InternationalizedHumanizer implements Humanizer {
 			);
 		}
 
+		if ( $edtf instanceof Interval && $edtf->getEstimated() !== null ) {
+			return $this->humanizeYearWithSignificantDigits( $edtf );
+		}
+
 		return $this->humanizeWithinPhrase( $edtf );
 	}
 
@@ -89,6 +93,15 @@ class InternationalizedHumanizer implements Humanizer {
 			&& ( $date->getYear() ?? 0 ) > 0
 			&& $date->getUnspecifiedDigit()->yearHasOnlyLastDigitsUnspecified()
 			&& array_key_exists( $date->getUnspecifiedDigit()->getYear(), self::YEAR_IN_PERIOD_MESSAGES );
+	}
+
+	private function humanizeYearWithSignificantDigits( Interval $interval ): string {
+		return $this->message(
+			'edtf-year-with-significant-digits',
+			$this->humanizeYearWithoutWordForYear( $interval->getStartDate()->getYear() ?? 0 ),
+			$this->humanizeYearWithoutWordForYear( $interval->getEndDate()->getYear() ?? 0 ),
+			$this->humanizeYearWithoutWordForYear( $interval->getEstimated() ?? 0 )
+		);
 	}
 
 	/**
@@ -140,13 +153,13 @@ class InternationalizedHumanizer implements Humanizer {
 		if ( $span !== null ) {
 			return $this->message(
 				'edtf-year-range',
-				$this->humanizeSingleYearOfSeason( $span[0] ),
-				$this->humanizeSingleYearOfSeason( $span[1] )
+				$this->humanizeYearWithoutWordForYear( $span[0] ),
+				$this->humanizeYearWithoutWordForYear( $span[1] )
 			);
 		}
 
 		if ( $year <= 0 ) {
-			return $this->humanizeSingleYearOfSeason( $year );
+			return $this->humanizeYearWithoutWordForYear( $year );
 		}
 
 		return $this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit );
@@ -167,7 +180,7 @@ class InternationalizedHumanizer implements Humanizer {
 		return [ $earliestYear, max( $year, $yearWithNines ) ];
 	}
 
-	private function humanizeSingleYearOfSeason( int $year ): string {
+	private function humanizeYearWithoutWordForYear( int $year ): string {
 		return $year <= 0 ? $this->message( 'edtf-bc-year', $this->numberBeforeCommonEra( $year ) ) : (string)$year;
 	}
 
