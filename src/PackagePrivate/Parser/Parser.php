@@ -43,7 +43,7 @@ class Parser {
 	public function parse( string $input ): self {
 		$input = $this->removeExtraSpaces( $input );
 
-		if ( $input === '' || $input === '?' ) {
+		if ( $input === '' ) {
 			throw new InvalidArgumentException( "Can't create EDTF from empty string" );
 		}
 
@@ -83,7 +83,9 @@ class Parser {
 			throw new InvalidArgumentException( 'EDTF cannot contain line breaks or tabs' );
 		}
 
-		if ( false !== strpos( $input, '/' ) ) {
+		if ( self::isOneBracketedList( $input ) ) {
+			return $this->buildSet( $input );
+		} elseif ( false !== strpos( $input, '/' ) ) {
 			return $this->buildInterval( $input );
 		} elseif ( false !== strpos( $input, '{' ) || false !== strpos( $input, '[' ) ) {
 			return $this->buildSet( $input );
@@ -102,6 +104,10 @@ class Parser {
 			return $this->buildSeason();
 		}
 		return $this->buildDate();
+	}
+
+	private static function isOneBracketedList( string $input ): bool {
+		return preg_match( '/^ *[\[{][^\]}]*[\]}] *$/', $input ) === 1;
 	}
 
 	private function buildDate(): ExtDate {
@@ -249,6 +255,10 @@ class Parser {
 			);
 		}
 
+		if ( $matches['value'] === '' ) {
+			throw new InvalidArgumentException( 'Sets cannot be empty' );
+		}
+
 		return new Set(
 			array_map(
 				fn ( string $value ) =>  $this->setValueToElement( $value ),
@@ -259,6 +269,10 @@ class Parser {
 	}
 
 	private function setValueToElement( string $value ): SetElement {
+		if ( $value === '' ) {
+			throw new InvalidArgumentException( 'Set members cannot be empty' );
+		}
+
 		if ( !str_contains( $value, '..' ) ) {
 			return new SingleDateSetElement( $this->parseSetValue( $value ) );
 		}
@@ -339,6 +353,10 @@ class Parser {
 
 		if ( $dateString === '' ) {
 			return IntervalSide::newUnknownInterval();
+		}
+
+		if ( in_array( $this->removeExtraSpaces( $dateString ), [ '..', '' ], true ) ) {
+			throw new InvalidArgumentException( 'Open (..) and unknown (empty) interval sides cannot contain spaces' );
 		}
 
 		$parser = new Parser();

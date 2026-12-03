@@ -93,7 +93,7 @@ class ParserValidator {
 		$input = $this->parser->getInput();
 
 		if ( $this->isOutsideValidRange( $season ) ) {
-			$this->messages[] = "Invalid season number $season in $input is out of range. Accepted season number is between 21-41";
+			$this->messages[] = "In $input, $season is neither a month from 01 to 12 nor a season from 21 to 41";
 		} elseif ( strpbrk( $input, '?~%' ) !== false ) {
 			$this->messages[] = "In $input, a season cannot be uncertain or approximate";
 		}
@@ -111,11 +111,14 @@ class ParserValidator {
 			return;
 		}
 
+		$input = $this->parser->getInput();
 		$days = self::numbersWithDigits( 31, $dayDigits );
 		$months = self::numbersWithDigits( 12, (string)( $matches['monthNum'] ?? '' ) );
 
-		if ( !self::someMonthHasDay( $months, min( $days ), (string)( $matches['yearNum'] ?? '' ) ) ) {
-			$this->messages[] = "Day in {$this->parser->getInput()} is not in any month and year its digits allow";
+		if ( $months === [] ) {
+			$this->messages[] = "In $input, a day can only follow a month from 01 to 12";
+		} elseif ( !self::someMonthHasDay( $months, min( $days ), (string)( $matches['yearNum'] ?? '' ) ) ) {
+			$this->messages[] = "Day in $input is not in any month and year its digits allow";
 		}
 	}
 
