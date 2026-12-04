@@ -2,8 +2,8 @@
 
 ## Constraints
 
-- The library supports PHP 7.4 to 8.4 with Carbon 2 or 3. Use no PHP syntax or function newer than 7.4, and only
-  Carbon API that behaves the same in Carbon 2 and 3.
+- The library supports PHP 8.2 to 8.5 with Carbon 3. Use no PHP syntax or function newer than 8.2, and no Carbon API
+  newer than 3.8.4.
 - Classes under `src/PackagePrivate/` are internal; everything else in `src/` is public API. Put a new class under
   `src/PackagePrivate/` unless it is meant as public API, and keep public API working within a major version:
   deprecate rather than remove.
