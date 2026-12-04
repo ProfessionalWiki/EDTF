@@ -387,18 +387,19 @@ class Parser {
 	private function yearHasInsignificantDigits(): bool {
 		$significantDigits = $this->parsedData->getDate()->getYearSignificantDigit();
 
-		return $significantDigits !== null && $significantDigits < strlen( $this->yearDigits() );
+		return $significantDigits !== null && $significantDigits < strlen( $this->getYearDigits() );
 	}
 
 	/**
-	 * The digits of the year, X and leading zeros included
+	 * The digits of the year without its sign, X and leading zeros included; for a year in exponential form, the digits
+	 * of the year it stands for
 	 */
-	private function yearDigits(): string {
+	public function getYearDigits(): string {
 		if ( strpos( $this->yearNum(), 'E' ) !== false ) {
 			return ltrim( (string)$this->parsedData->getDate()->getYearNum(), '-' );
 		}
 
-		return ltrim( $this->yearNum(), '+-' );
+		return ltrim( $this->yearNum(), '-' );
 	}
 
 	private function yearNum(): string {
@@ -433,7 +434,7 @@ class Parser {
 	 */
 	private function significantDigitMask(): string {
 		$significantDigits = (int)$this->parsedData->getDate()->getYearSignificantDigit();
-		$digits = $this->yearDigits();
+		$digits = $this->getYearDigits();
 		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
 
 		return $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );

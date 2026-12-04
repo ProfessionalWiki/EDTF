@@ -40,6 +40,9 @@ class EdtfValidatorTest extends TestCase {
 		yield 'date-time on the last day of a year' => [ '1985-12-31T23:59:59' ];
 		yield 'interval from a year whose digits are all significant' => [ '1950S4/2000' ];
 		yield 'year with one significant digit' => [ '1950S1' ];
+		yield 'year with ten significant digits' => [ 'Y1710100000S10' ];
+		yield 'year with a leading zero whose every digit is significant' => [ '0985S4' ];
+		yield 'exponential year whose every digit is significant' => [ 'Y17E7S9' ];
 
 		yield 'leap day of a century whose earliest year is not a leap year' => [ '19XX-02-29' ];
 		yield 'leap day of a century year divisible by 400' => [ '2000-02-29' ];
@@ -54,6 +57,8 @@ class EdtfValidatorTest extends TestCase {
 		yield 'qualifiers after the month and before the day' => [ '2004-06~-~11' ];
 		yield 'Y before -10000' => [ 'Y-10000' ];
 		yield 'Y before an exponential year of four digits' => [ 'Y1E3' ];
+		yield 'unspecified millennium before Christ whose last year is year 0' => [ '-0XXX' ];
+		yield 'exponential year 0' => [ 'Y0E5' ];
 	}
 
 	/**
@@ -88,8 +93,18 @@ class EdtfValidatorTest extends TestCase {
 		yield 'year of three digits before Christ' => [ '-985' ];
 		yield 'exponential year without Y' => [ '17E7' ];
 		yield 'Y before a year of four digits and a leading zero' => [ 'Y09999' ];
-		yield 'Y before a year whose first digit is unspecified' => [ 'YX0000' ];
 		yield 'day of a year of five digits' => [ '19850-04-12' ];
+		yield 'Y before a year with unspecified last digits' => [ 'Y1XXXX' ];
+		yield 'year with a plus sign' => [ '+1985' ];
+		yield 'Y before a year with a plus sign' => [ 'Y+19850' ];
+		yield 'year 0 with a minus sign' => [ '-0000' ];
+		yield 'day of year 0 with a minus sign' => [ '-0000-01-01' ];
+		yield 'exponential year 0 with a minus sign' => [ 'Y-0E5' ];
+		yield 'Y before a year with a leading zero' => [ 'Y010000' ];
+		yield 'Y before a year before -9999 with a leading zero' => [ 'Y-010000' ];
+		yield 'exponential year with a leading zero' => [ 'Y01E5' ];
+		yield 'exponent 0' => [ 'Y1E0' ];
+		yield 'exponent with a leading zero' => [ 'Y1E05' ];
 
 		yield 'day too high' => [ '2021-01-32' ];
 		yield 'month too high' => [ '2021-13-01' ];
@@ -132,6 +147,11 @@ class EdtfValidatorTest extends TestCase {
 		yield 'year with unspecified and significant digits' => [ '19XXS3' ];
 		yield 'zero significant digits' => [ '1950S0' ];
 		yield 'zero significant digits written with two digits' => [ '1950S00' ];
+		yield 'number of significant digits with a leading zero' => [ '1950S02' ];
+		yield 'more significant digits than the year has' => [ '1950S5' ];
+		yield 'more significant digits than a year before Christ has' => [ '-1950S5' ];
+		yield 'more significant digits than an exponential year has' => [ 'Y17E7S10' ];
+		yield 'more significant digits than exponential year 0 has' => [ 'Y0E5S2' ];
 		yield 'significant digits without a year' => [ 'S2' ];
 
 		yield 'uncertain season' => [ '2001-21?' ];
@@ -175,8 +195,7 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'year after the latest supported' => [ 'Y10000000000' ];
 		yield 'year before the earliest supported' => [ 'Y-10000000000' ];
-		yield 'year whose unspecified digits allow unsupported years' => [ 'YX0000010000' ];
-		yield 'year whose insignificant digits allow unsupported years' => [ 'Y000000010000S1' ];
+		yield 'year with significant digits after the latest supported' => [ 'Y10000000000S1' ];
 		yield 'exponential year too large for a float' => [ 'Y1E400' ];
 		yield 'year with U, which is not an EDTF digit' => [ '19U5' ];
 		yield 'month with U as its last digit' => [ '1985-1U' ];

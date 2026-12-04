@@ -84,7 +84,6 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
 		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – Year 999' ];
-		yield 'Four unspecified last digits of a year after 9999' => [ 'Y1XXXX', '10000s' ];
 		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
 		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – Year 901 BCE' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];

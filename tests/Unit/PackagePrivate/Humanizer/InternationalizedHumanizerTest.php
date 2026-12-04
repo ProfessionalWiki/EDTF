@@ -83,6 +83,12 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->assertBuilderCalledOnceWith( 'edtf-year-in-century', [ '1900' ] );
 	}
 
+	public function testYearWithMoreUnspecifiedLastDigitsThanAMillenniumIsWordedWithoutAPeriod(): void {
+		$this->humanizer->humanize( new ExtDate( 10000, null, null, null, new UnspecifiedDigit( '1XXXX' ) ) );
+
+		$this->assertBuilderCalledOnceWith( 'edtf-year-with-unspecified-last-digits', [ '10000' ] );
+	}
+
 	public function testYearWithUnspecifiedLastDigitsInsideADateIsWordedByItsOwnMessage(): void {
 		$this->humanizer->humanize( new ExtDate( 1980, 5, null, null, new UnspecifiedDigit( '198X', '05' ) ) );
 

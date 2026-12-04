@@ -41,6 +41,12 @@ class SaneParserTest extends TestCase {
 		yield [ '99999999999', 'In 99999999999, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999' ];
 		yield [ '985-04-12', 'In 985-04-12, a year before a month or season needs four digits and no Y' ];
 		yield [ 'Y19850-21', 'In Y19850-21, a year before a month or season needs four digits and no Y' ];
+		yield [ 'YX0000', 'In YX0000, a year with Y cannot have X digits' ];
+		yield [ 'Y19XX', 'In Y19XX, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999' ];
+		yield [ '+1985-04-12', 'In +1985-04-12, a year cannot have a plus sign' ];
+		yield [ '-0000', 'In -0000, year 0 cannot have a minus sign' ];
+		yield [ 'Y010000', 'In Y010000, a year with Y cannot have a leading zero' ];
+		yield [ 'Y1E0', 'In Y1E0, the exponent after E cannot start with 0' ];
 		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
 		yield [ '{2000..2001..2002}', 'Set members can contain .. only once' ];
 		yield [ '{..2000..}', 'Set members can contain .. only once' ];
@@ -49,6 +55,9 @@ class SaneParserTest extends TestCase {
 		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
 		yield [ '1950S2-06', 'In 1950S2-06, only a plain year such as 1950 can have significant digits' ];
 		yield [ '1950S0', 'In 1950S0, the number of significant digits needs to be at least 1' ];
+		yield [ '1950S00', 'In 1950S00, the number of significant digits needs to be at least 1' ];
+		yield [ 'Y171010000S03', 'In Y171010000S03, the number of significant digits cannot start with 0' ];
+		yield [ '1950S5', 'In 1950S5, the number of significant digits needs to be at most 4, the number of digits in the year' ];
 		yield [ '2001-21?', 'In 2001-21?, a season cannot be uncertain or approximate' ];
 		yield [ '2001-13?', 'In 2001-13?, 13 is neither a month from 01 to 12 nor a season from 21 to 41' ];
 		yield [ '2000-13-01', 'In 2000-13-01, a day can only follow a month from 01 to 12' ];
