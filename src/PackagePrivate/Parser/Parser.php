@@ -262,13 +262,35 @@ class Parser {
 			throw new InvalidArgumentException( 'Sets cannot be empty' );
 		}
 
-		return new Set(
-			array_map(
-				fn ( string $value ) =>  $this->setValueToElement( $value ),
-				explode( ',', $matches['value'] )
-			),
-			$isAllMembers
+		$elements = array_map(
+			fn ( string $value ) =>  $this->setValueToElement( $value ),
+			explode( ',', $matches['value'] )
 		);
+
+		$this->assertOpenElementsAreAtTheEnds( $elements );
+
+		return new Set( $elements, $isAllMembers );
+	}
+
+	/**
+	 * @param list<SetElement> $elements
+	 */
+	private function assertOpenElementsAreAtTheEnds( array $elements ): void {
+		$lastIndex = count( $elements ) - 1;
+
+		foreach ( $elements as $index => $element ) {
+			if ( !( $element instanceof OpenSetElement ) ) {
+				continue;
+			}
+
+			if ( !$element->isOpenEnd() && $index !== 0 ) {
+				throw new InvalidArgumentException( 'Only the first member of a set can have .. at its start' );
+			}
+
+			if ( $element->isOpenEnd() && $index !== $lastIndex ) {
+				throw new InvalidArgumentException( 'Only the last member of a set can have .. at its end' );
+			}
+		}
 	}
 
 	private function setValueToElement( string $value ): SetElement {
