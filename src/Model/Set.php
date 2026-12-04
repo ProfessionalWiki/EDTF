@@ -9,6 +9,7 @@ use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
 use OverflowException;
+use Override;
 
 class Set implements EdtfValue {
 	use CoversTrait;
@@ -96,6 +97,7 @@ class Set implements EdtfValue {
 		return $dates;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		return max(
 			array_map(
@@ -105,6 +107,7 @@ class Set implements EdtfValue {
 		);
 	}
 
+	#[Override]
 	public function getMin(): int {
 		return min(
 			array_map(

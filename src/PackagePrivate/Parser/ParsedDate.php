@@ -10,7 +10,7 @@ namespace EDTF\PackagePrivate\Parser;
  *
  * @internal
  */
-class ParsedDate {
+final class ParsedDate {
 
 	private static string $pattern = '';
 

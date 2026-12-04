@@ -10,6 +10,7 @@ use EDTF\PackagePrivate\Calendar;
 use EDTF\PackagePrivate\CoversTrait;
 use EDTF\PackagePrivate\PossibleDates;
 use InvalidArgumentException;
+use Override;
 
 class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
@@ -84,6 +85,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return PossibleDates::someMonthHasDay( $this->monthReadings(), $this->day, ...$this->possibleYears() );
 	}
 
+	#[Override]
 	public function getMin(): int {
 		$year = $this->yearWithUnspecifiedDigitsAsZero();
 
@@ -94,6 +96,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return Calendar::startOfDay( $year, $this->month ?? 1, $this->day ?? 1 );
 	}
 
+	#[Override]
 	public function getMax(): int {
 		$year = $this->yearWithUnspecifiedDigitsAsZero();
 
@@ -230,6 +233,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $this->day;
 	}
 
+	#[Override]
 	public function precision(): int {
 		if ( $this->hasDay() ) {
 			return self::PRECISION_DAY;
@@ -242,6 +246,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return self::PRECISION_YEAR;
 	}
 
+	#[Override]
 	public function precisionAsString(): string {
 		return [
 			self::PRECISION_DAY => 'day',

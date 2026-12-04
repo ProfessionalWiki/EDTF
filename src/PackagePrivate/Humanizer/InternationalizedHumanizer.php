@@ -14,8 +14,9 @@ use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
+use Override;
 
-class InternationalizedHumanizer implements Humanizer {
+final class InternationalizedHumanizer implements Humanizer {
 
 	private const SEASON_MAP = [
 		21 => 'edtf-spring',
@@ -68,6 +69,7 @@ class InternationalizedHumanizer implements Humanizer {
 	) {
 	}
 
+	#[Override]
 	public function humanize( EdtfValue $edtf ): string {
 		if ( $edtf instanceof ExtDate && $this->isUnqualifiedYearInPeriod( $edtf ) ) {
 			return $this->message(

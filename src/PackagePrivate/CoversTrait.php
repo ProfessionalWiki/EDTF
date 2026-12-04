@@ -5,12 +5,14 @@ declare( strict_types = 1 );
 namespace EDTF\PackagePrivate;
 
 use EDTF\EdtfValue;
+use Override;
 
 /**
  * TODO: this could be an object or service used inside of SpecificEdtfType::covers()
  */
 trait CoversTrait {
 
+	#[Override]
 	public function covers( EdtfValue $edtf ): bool {
 		$min = $this->getMin();
 		$max = $this->getMax();

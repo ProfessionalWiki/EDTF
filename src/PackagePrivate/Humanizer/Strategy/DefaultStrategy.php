@@ -2,12 +2,16 @@
 
 namespace EDTF\PackagePrivate\Humanizer\Strategy;
 
-class DefaultStrategy implements LanguageStrategy {
+use Override;
 
+final class DefaultStrategy implements LanguageStrategy {
+
+	#[Override]
 	public function applyOrdinalEnding( int $number ): string {
 		return (string)$number;
 	}
 
+	#[Override]
 	public function monthUppercaseFirst(): bool {
 		return false;
 	}

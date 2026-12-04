@@ -9,7 +9,7 @@ namespace EDTF\PackagePrivate;
  *
  * @internal
  */
-class PossibleDates {
+final class PossibleDates {
 
 	/**
 	 * @var int[] Year, month and day

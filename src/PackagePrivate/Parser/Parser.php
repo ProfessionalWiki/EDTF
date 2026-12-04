@@ -24,7 +24,7 @@ use InvalidArgumentException;
  *
  * @internal
  */
-class Parser {
+final class Parser {
 
 	private const LINE_BREAKS_AND_TABS = "\t\n\v\f\r";
 

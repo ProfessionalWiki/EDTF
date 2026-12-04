@@ -6,6 +6,6 @@ namespace EDTF\PackagePrivate\Humanizer\Internationalization;
 
 use RuntimeException;
 
-class UnknownMessageKey extends RuntimeException {
+final class UnknownMessageKey extends RuntimeException {
 
 }

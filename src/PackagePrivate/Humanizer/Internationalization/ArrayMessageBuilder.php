@@ -4,9 +4,10 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Humanizer\Internationalization;
 
+use Override;
 use RuntimeException;
 
-class ArrayMessageBuilder implements MessageBuilder {
+final class ArrayMessageBuilder implements MessageBuilder {
 
 	/**
 	 * @param array<string, string> $messages
@@ -17,14 +18,8 @@ class ArrayMessageBuilder implements MessageBuilder {
 	/**
 	 * @throws UnknownMessageKey
 	 */
+	#[Override]
 	public function buildMessage( string $messageKey, string ...$arguments ): string {
-		return $this->getTranslation( $messageKey, ...$arguments );
-	}
-
-	/**
-	 * @throws UnknownMessageKey
-	 */
-	protected function getTranslation( string $messageKey, string ...$arguments ): string {
 		if ( !array_key_exists( $messageKey, $this->messages ) ) {
 			throw new UnknownMessageKey( "Translation for key '$messageKey' was not found" );
 		}

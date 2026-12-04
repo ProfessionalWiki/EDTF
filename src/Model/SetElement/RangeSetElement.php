@@ -12,6 +12,7 @@ use Generator;
 use InvalidArgumentException;
 use LogicException;
 use OverflowException;
+use Override;
 
 /**
  * 2011..2042
@@ -93,6 +94,7 @@ class RangeSetElement implements SetElement {
 	/**
 	 * @return array<int, ExtDate>
 	 */
+	#[Override]
 	public function getAllDates(): array {
 		$dates = [];
 
@@ -185,10 +187,12 @@ class RangeSetElement implements SetElement {
 		}
 	}
 
+	#[Override]
 	public function getMinAsUnixTimestamp(): int {
 		return $this->start->getMin();
 	}
 
+	#[Override]
 	public function getMaxAsUnixTimestamp(): int {
 		return $this->end->getMax();
 	}

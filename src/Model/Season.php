@@ -8,6 +8,7 @@ use EDTF\Contracts\HasPrecision;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
+use Override;
 
 class Season implements EdtfValue, HasPrecision {
 	use CoversTrait;
@@ -78,10 +79,12 @@ class Season implements EdtfValue, HasPrecision {
 		return $year + 1;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		return $this->end->getMax();
 	}
 
+	#[Override]
 	public function getMin(): int {
 		return $this->start->getMin();
 	}
@@ -129,10 +132,12 @@ class Season implements EdtfValue, HasPrecision {
 		return $this->endYear;
 	}
 
+	#[Override]
 	public function precision(): int {
 		return self::PRECISION_SEASON;
 	}
 
+	#[Override]
 	public function precisionAsString(): string {
 		return 'season';
 	}

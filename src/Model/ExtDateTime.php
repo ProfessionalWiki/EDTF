@@ -7,6 +7,7 @@ namespace EDTF\Model;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
+use Override;
 
 class ExtDateTime implements EdtfValue {
 	use CoversTrait;
@@ -92,11 +93,13 @@ class ExtDateTime implements EdtfValue {
 		return $this->timezoneOffset;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		// FIXME: this is not correct
 		return $this->date->getMax();
 	}
 
+	#[Override]
 	public function getMin(): int {
 		// FIXME: this is not correct
 		return $this->date->getMin();

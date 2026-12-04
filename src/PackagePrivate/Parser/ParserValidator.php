@@ -9,7 +9,7 @@ use EDTF\PackagePrivate\PossibleDates;
 /**
  * @internal
  */
-class ParserValidator {
+final class ParserValidator {
 
 	private const VALID_SEASON_MIN = 21;
 	private const VALID_SEASON_MAX = 41;

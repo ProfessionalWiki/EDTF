@@ -9,7 +9,7 @@ namespace EDTF\PackagePrivate\Parser;
  *
  * @internal
  */
-class YearNumber {
+final class YearNumber {
 
 	private const LATEST_YEAR = PHP_INT_MAX . '';
 

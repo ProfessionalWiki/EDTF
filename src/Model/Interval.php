@@ -7,6 +7,7 @@ namespace EDTF\Model;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
+use Override;
 
 class Interval implements EdtfValue {
 	use CoversTrait;
@@ -55,6 +56,7 @@ class Interval implements EdtfValue {
 		return $min > $max;
 	}
 
+	#[Override]
 	public function getMin(): int {
 		if ( !$this->hasStartDate() ) {
 			return PHP_INT_MIN;
@@ -63,6 +65,7 @@ class Interval implements EdtfValue {
 		return $this->getStartDate()->getMin();
 	}
 
+	#[Override]
 	public function getMax(): int {
 		if ( !$this->hasEndDate() ) {
 			return PHP_INT_MAX;

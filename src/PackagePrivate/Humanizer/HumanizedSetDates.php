@@ -4,7 +4,7 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Humanizer;
 
-class HumanizedSetDates {
+final class HumanizedSetDates {
 
 	/**
 	 * @param string[] $humanizedDates

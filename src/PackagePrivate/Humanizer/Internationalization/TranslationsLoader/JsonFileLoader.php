@@ -4,7 +4,7 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader;
 
-class JsonFileLoader implements Loader {
+final class JsonFileLoader {
 
 	private const MESSAGE_DOCUMENTATION_CODE = 'qqq';
 
@@ -12,6 +12,7 @@ class JsonFileLoader implements Loader {
 	}
 
 	/**
+	 * @return array<string, string>
 	 * @throws LoaderException
 	 */
 	public function load( string $languageCode ): array {
