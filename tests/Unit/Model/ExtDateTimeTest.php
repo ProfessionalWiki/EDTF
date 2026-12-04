@@ -7,6 +7,7 @@ namespace EDTF\Tests\Unit\Model;
 use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
 use EDTF\Tests\Unit\FactoryTrait;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,23 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 1, $dt->getHour() );
 		$this->assertSame( 1, $dt->getMinute() );
 		$this->assertSame( 1, $dt->getSecond() );
+	}
+
+	public function testAcceptsDateInYearZero(): void {
+		$this->assertSame( 0, ( new ExtDateTime( new ExtDate( 0, 1, 1 ), 0, 0, 0 ) )->getYear() );
+	}
+
+	#[DataProvider( 'incompleteDateProvider' )]
+	public function testRejectsDateWithoutYearMonthOrDay( ExtDate $date ): void {
+		$this->expectException( InvalidArgumentException::class );
+		new ExtDateTime( $date, 12, 0, 0 );
+	}
+
+	public static function incompleteDateProvider(): iterable {
+		yield 'year only' => [ new ExtDate( 1985 ) ];
+		yield 'no day' => [ new ExtDate( 1985, 4 ) ];
+		yield 'no month' => [ new ExtDate( 1985, null, 12 ) ];
+		yield 'no year' => [ new ExtDate( null, 4, 12 ) ];
 	}
 
 	public function testNoTimeZoneResultsInNullOffset(): void {
