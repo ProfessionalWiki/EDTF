@@ -6,7 +6,7 @@ namespace EDTF\Tests\Functional;
 
 use EDTF\ExampleData\ValidEdtfStrings;
 use EDTF\PackagePrivate\LeapYears;
-use EDTF\PackagePrivate\Parser\Date;
+use EDTF\PackagePrivate\Parser\ParsedDate;
 use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\PackagePrivate\Parser\ParserValidator;
 use EDTF\PackagePrivate\Parser\YearNumber;
@@ -21,7 +21,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Validator::class )]
 #[CoversClass( ValidEdtfStrings::class )]
 #[CoversClass( Parser::class )]
-#[CoversClass( Date::class )]
+#[CoversClass( ParsedDate::class )]
 #[CoversClass( ParserValidator::class )]
 #[CoversClass( LeapYears::class )]
 #[CoversClass( YearNumber::class )]

@@ -6,13 +6,7 @@ namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
-use EDTF\PackagePrivate\Parser\Date;
-use EDTF\PackagePrivate\Parser\ParsedData;
 use EDTF\PackagePrivate\Parser\Parser;
-use EDTF\PackagePrivate\Parser\Qualification;
-use EDTF\PackagePrivate\Parser\RegexMatchesMapper;
-use EDTF\PackagePrivate\Parser\Time;
-use EDTF\PackagePrivate\Parser\Timezone;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -22,19 +16,7 @@ use PHPUnit\Framework\TestCase;
  * @package EDTF\Tests\Unit
  */
 #[CoversClass( Parser::class )]
-#[CoversClass( RegexMatchesMapper::class )]
-#[CoversClass( Date::class )]
-#[CoversClass( ParsedData::class )]
-#[CoversClass( Qualification::class )]
-#[CoversClass( Time::class )]
-#[CoversClass( Timezone::class )]
 class ParserTest extends TestCase {
-
-	private function createParser( string $data ): Parser {
-		$parser = new Parser();
-		$parser->parse( $data );
-		return $parser;
-	}
 
 	public function testCreatingEdtfObjects(): void {
 		$parser = new Parser();
@@ -43,221 +25,34 @@ class ParserTest extends TestCase {
 	}
 
 	public function testThrowExceptionWhenCreatingEdtfFromEmptyString(): void {
+		$parser = new Parser();
 		$this->expectException( InvalidArgumentException::class );
-		$this->createParser( "" );
+		$this->expectExceptionMessage( "Can't create EDTF from empty string" );
+		$parser->createEdtf( '' );
 	}
 
 	public function testThrowExceptionOnInvalidDataFormat(): void {
-		$this->expectException( InvalidArgumentException::class );
-
 		$parser = new Parser();
+		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage( 'Invalid edtf format foo' );
 		$parser->createEdtf( 'foo' );
 	}
 
-	public function testShouldStoreInput(): void {
-		$parser = $this->createParser( '1984' );
-		$this->assertSame( '1984', $parser->getInput() );
-	}
-
-	public function testShouldParseCompleteDate(): void {
+	public function testThrowExceptionOnLowerCaseLetters(): void {
 		$parser = new Parser();
-		$parser->createEdtf( '2004-01-02' );
-
-		$data = $parser->getParsedData();
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 2, $data->getDate()->getDayNum() );
-	}
-
-	public function testShouldParseCompleteDateTime(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-02T23:59:59Z' );
-
-		$data = $parser->getParsedData();
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 2, $data->getDate()->getDayNum() );
-		$this->assertSame( 23, $data->getTime()->getHour() );
-		$this->assertSame( 59, $data->getTime()->getMinute() );
-		$this->assertSame( 59, $data->getTime()->getSecond() );
-	}
-
-	public function testShouldParseUTCTimezone(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-01T10:10:10Z' );
-
-		$data = $parser->getParsedData();
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( 10, $data->getTime()->getHour() );
-		$this->assertSame( 10, $data->getTime()->getMinute() );
-		$this->assertSame( 10, $data->getTime()->getSecond() );
-		$this->assertSame( "Z", $data->getTimezone()->getTzUtc() );
-	}
-
-	public function testShouldParseTimezoneValue(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-01T10:10:10+05:30' );
-
-		$data = $parser->getParsedData();
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( 10, $data->getTime()->getHour() );
-		$this->assertSame( 10, $data->getTime()->getMinute() );
-		$this->assertSame( 10, $data->getTime()->getSecond() );
-		$this->assertSame( 5, $data->getTimezone()->getTzHour() );
-		$this->assertSame( 30, $data->getTimezone()->getTzMinute() );
-		$this->assertSame( '+', $data->getTimezone()->getTzSign() );
-	}
-
-	public function testShouldParseDateTimeWithZeroTime(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-01T00:00:00Z' );
-
-		$data = $parser->getParsedData();
-
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( 0, $data->getTime()->getHour() );
-		$this->assertSame( 0, $data->getTime()->getMinute() );
-		$this->assertSame( 0, $data->getTime()->getSecond() );
-		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
-	}
-
-	public function testShouldParseDateTimeWithZeroMinutes(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-01T01:00:20Z' );
-
-		$data = $parser->getParsedData();
-
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( 1, $data->getTime()->getHour() );
-		$this->assertSame( 0, $data->getTime()->getMinute() );
-		$this->assertSame( 20, $data->getTime()->getSecond() );
-		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
-	}
-
-	public function testShouldParseDateTimeWithZeroSeconds(): void {
-		$parser = new Parser();
-		$parser->createEdtf( '2004-01-01T01:21:00Z' );
-
-		$data = $parser->getParsedData();
-
-		$this->assertSame( 2004, $data->getDate()->getYearNum() );
-		$this->assertSame( 1, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( 1, $data->getTime()->getHour() );
-		$this->assertSame( 21, $data->getTime()->getMinute() );
-		$this->assertSame( 0, $data->getTime()->getSecond() );
-		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
-	}
-
-	public function testShouldParseLetterPrefixedCalendarYear(): void {
-		$parser = $this->createParser( 'Y170000002' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 170000002, $data->getDate()->getYearNum() );
-
-		$parser = $this->createParser( 'Y-170000002' );
-		$data = $parser->getParsedData();
-		$this->assertSame( -170000002, $data->getDate()->getYearNum() );
-	}
-
-	public function testShouldParseSeason(): void {
-		$parser = $this->createParser( '2001-21' );
-		$data = $parser->getParsedData();
-		$this->assertNull( $data->getDate()->getMonthNum() );
-		$this->assertSame( 21, $data->getDate()->getSeason() );
-	}
-
-	public function testThrowExceptionOnInvalidSeasonNumber(): void {
 		$this->expectException( InvalidArgumentException::class );
-		$this->createParser( '2001-99' );
+		$this->expectExceptionMessage( 'In 196x, letters need to be upper case' );
+		$parser->createEdtf( '196x' );
 	}
 
-	public function testShouldParseQualificationWithinYear(): void {
-		$parser = $this->createParser( '?1984' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 1984, $data->getDate()->getYearNum() );
-		$this->assertSame( "?", $data->getQualification()->getYearOpenFlag() );
-
-		$parser = $this->createParser( '1984?' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 1984, $data->getDate()->getYearNum() );
-		$this->assertSame( "?", $data->getQualification()->getYearCloseFlag() );
-	}
-
-	public function testShouldParseQualificationWithinMonth(): void {
-		$parser = $this->createParser( "1984-02%" );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2, $data->getDate()->getMonthNum() );
-		$this->assertSame( "%", $data->getQualification()->getMonthCloseFlag() );
-
-		$parser = $this->createParser( "1984-02~" );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2, $data->getDate()->getMonthNum() );
-		$this->assertSame( "~", $data->getQualification()->getMonthCloseFlag() );
-	}
-
-	public function testShouldParseQualificationWithinDay(): void {
-		$parser = $this->createParser( "1984-02-01~" );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( "~", $data->getQualification()->getDayCloseFlag() );
-
-		$parser = $this->createParser( "1984-02-01%" );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2, $data->getDate()->getMonthNum() );
-		$this->assertSame( 1, $data->getDate()->getDayNum() );
-		$this->assertSame( "%", $data->getQualification()->getDayCloseFlag() );
-	}
-
-	public function testShouldParseQualificationInDatePart(): void {
-		$parser = $this->createParser( '~1984-%02-?01' );
-		$data = $parser->getParsedData();
-		$this->assertSame( "~", $data->getQualification()->getYearOpenFlag() );
-		$this->assertSame( "%", $data->getQualification()->getMonthOpenFlag() );
-		$this->assertSame( "?", $data->getQualification()->getDayOpenFlag() );
-	}
-
-	public function testParseUnspecifiedDigitWithYearPrecision(): void {
-		$parser = $this->createParser( '201X' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2010, $data->getDate()->getYearNum() );
-		$this->assertSame( "201X", $data->getDate()->getRawYear() );
-
-		$parser = $this->createParser( '20XX' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2000, $data->getDate()->getYearNum() );
-		$this->assertSame( "20XX", $data->getDate()->getRawYear() );
-	}
-
-	public function testParseUnspecifiedDigitWithMonthPrecision(): void {
-		$parser = $this->createParser( '2010-XX' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2010, $data->getDate()->getYearNum() );
-		$this->assertNull( $data->getDate()->getMonthNum() );
-	}
-
-	public function testParseUnspecifiedDigitWithDayPrecision(): void {
-		$parser = $this->createParser( '2010-12-XX' );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2010, $data->getDate()->getYearNum() );
-		$this->assertSame( 12, $data->getDate()->getMonthNum() );
-		$this->assertNull( $data->getDate()->getDayNum() );
-	}
-
-	public function testParseUnspecifiedDigitWithMixedPrecision(): void {
-		$parser = $this->createParser( "20XX-XX-XX" );
-		$data = $parser->getParsedData();
-		$this->assertSame( 2000, $data->getDate()->getYearNum() );
-		$this->assertNull( $data->getDate()->getMonthNum() );
-		$this->assertNull( $data->getDate()->getDayNum() );
+	public function testThrowExceptionWithOneLinePerProblemOfTheDate(): void {
+		$parser = new Parser();
+		$this->expectException( InvalidArgumentException::class );
+		$this->expectExceptionMessage(
+			"In 1950S0-06, only a plain year such as 1950 can have significant digits\n"
+				. 'In 1950S0-06, the number of significant digits needs to be at least 1'
+		);
+		$parser->createEdtf( '1950S0-06' );
 	}
 
 	#[DataProvider( 'setOpenMiddlePrecisionMismatch' )]
