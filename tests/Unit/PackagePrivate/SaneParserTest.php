@@ -46,6 +46,20 @@ class SaneParserTest extends TestCase {
 		yield [ '-0000', 'In -0000, year 0 cannot have a minus sign' ];
 		yield [ 'Y010000', 'In Y010000, a year with Y cannot have a leading zero' ];
 		yield [ 'Y1E0', 'In Y1E0, the exponent after E cannot start with 0' ];
+		yield [
+			'Y-9223372036854775808',
+			'Year in Y-9223372036854775808 is out of range. '
+				. 'Accepted years are between -9223372036854775807 and 9223372036854775807'
+		];
+		yield [
+			'Y1E19S30',
+			'Year in Y1E19S30 is out of range. Accepted years are between -9223372036854775807 and 9223372036854775807'
+		];
+		yield [
+			'Y9E18S1',
+			'In Y9E18S1, the significant digits allow years out of range. '
+				. 'Accepted years are between -9223372036854775807 and 9223372036854775807'
+		];
 		yield [ '{2001..2000}', 'The start date of a set range cannot be after its end date' ];
 		yield [ '{1980..198X}', 'Dates in set ranges cannot have unspecified digits' ];
 		yield [ '{1950S2..1990}', 'Dates in set ranges cannot have significant digits' ];
@@ -61,6 +75,7 @@ class SaneParserTest extends TestCase {
 		yield [ '1950S2-06', 'In 1950S2-06, only a plain year such as 1950 can have significant digits' ];
 		yield [ '1950S0', 'In 1950S0, the number of significant digits needs to be at least 1' ];
 		yield [ '1950S00', 'In 1950S00, the number of significant digits needs to be at least 1' ];
+		yield [ 'Y1E18S0', 'In Y1E18S0, the number of significant digits needs to be at least 1' ];
 		yield [ 'Y171010000S03', 'In Y171010000S03, the number of significant digits cannot start with 0' ];
 		yield [ '1950S5', 'In 1950S5, the number of significant digits needs to be at most 4, the number of digits in the year' ];
 		yield [ '2001-21?', 'In 2001-21?, a season cannot be uncertain or approximate' ];

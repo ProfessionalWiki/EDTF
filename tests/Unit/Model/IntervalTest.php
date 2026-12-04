@@ -146,6 +146,14 @@ class IntervalTest extends TestCase {
 	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2021, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 1985, 6 ), new ExtDate( 1985, 4 ) ];
+		yield 'in an earlier year after the int range of timestamps' => [
+			new ExtDate( 2_000_000_000_000_000 ),
+			new ExtDate( 1_000_000_000_000_000 )
+		];
+		yield 'in an earlier year before the int range of timestamps' => [
+			new ExtDate( -1_000_000_000_000_000 ),
+			new ExtDate( -2_000_000_000_000_000 )
+		];
 	}
 
 	#[DataProvider( 'overlappingSidesProvider' )]
@@ -158,6 +166,22 @@ class IntervalTest extends TestCase {
 		yield 'the same date' => [ new ExtDate( 2020, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'a month to the year it is in' => [ new ExtDate( 1985, 4 ), new ExtDate( 1985 ) ];
 		yield 'a year to a month in it' => [ new ExtDate( 1985 ), new ExtDate( 1985, 6 ) ];
+		yield 'the same year after the int range of timestamps' => [
+			new ExtDate( 1_000_000_000_000_000 ),
+			new ExtDate( 1_000_000_000_000_000 )
+		];
+	}
+
+	#[DataProvider( 'sideWithoutDateProvider' )]
+	public function testStartWithoutDateCanPrecedeADateBeforeTheIntRangeOfTimestamps( IntervalSide $start ): void {
+		$this->expectNotToPerformAssertions();
+		new Interval( $start, IntervalSide::newFromDate( new ExtDate( -1_000_000_000_000_000 ) ) );
+	}
+
+	#[DataProvider( 'sideWithoutDateProvider' )]
+	public function testEndWithoutDateCanFollowADateAfterTheIntRangeOfTimestamps( IntervalSide $end ): void {
+		$this->expectNotToPerformAssertions();
+		new Interval( IntervalSide::newFromDate( new ExtDate( 1_000_000_000_000_000 ) ), $end );
 	}
 
 }

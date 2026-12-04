@@ -9,6 +9,7 @@ use EDTF\PackagePrivate\LeapYears;
 use EDTF\PackagePrivate\Parser\Date;
 use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\PackagePrivate\Parser\ParserValidator;
+use EDTF\PackagePrivate\Parser\YearNumber;
 use EDTF\PackagePrivate\Validator;
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -23,6 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Date::class )]
 #[CoversClass( ParserValidator::class )]
 #[CoversClass( LeapYears::class )]
+#[CoversClass( YearNumber::class )]
 class EdtfValidatorTest extends TestCase {
 
 	#[DataProvider( 'validValueProvider' )]
@@ -74,6 +76,14 @@ class EdtfValidatorTest extends TestCase {
 		yield 'Y before an exponential year of four digits' => [ 'Y1E3' ];
 		yield 'unspecified millennium before Christ whose last year is year 0' => [ '-0XXX' ];
 		yield 'exponential year 0' => [ 'Y0E5' ];
+		yield 'exponential year 0 with more zeros than an int holds' => [ 'Y0E400' ];
+
+		yield 'latest year an int holds' => [ 'Y9223372036854775807' ];
+		yield 'earliest year, the negative of the latest' => [ 'Y-9223372036854775807' ];
+		yield 'exponential year just before the latest' => [ 'Y922337203685477580E1' ];
+		yield 'latest year whose significant digits allow only years an int holds' => [ 'Y9223372036854775799S18' ];
+		yield 'interval between years after the int range of timestamps' => [ 'Y1E15/Y2E15' ];
+		yield 'interval between years before the int range of timestamps' => [ 'Y-2E15/Y-1E15' ];
 	}
 
 	#[DataProvider( 'invalidValueProvider' )]
@@ -212,10 +222,13 @@ class EdtfValidatorTest extends TestCase {
 		yield 'later start than end in interval' => [ '2002/2001' ];
 		yield 'interval from a southern spring to the southern autumn of the same year' => [ '2001-29/2001-31' ];
 
-		yield 'year after the latest supported' => [ 'Y10000000000' ];
-		yield 'year before the earliest supported' => [ 'Y-10000000000' ];
-		yield 'year with significant digits after the latest supported' => [ 'Y10000000000S1' ];
+		yield 'year after the latest supported' => [ 'Y9223372036854775808' ];
+		yield 'year before the earliest supported' => [ 'Y-9223372036854775808' ];
+		yield 'exponential year just after the latest supported' => [ 'Y922337203685477581E1' ];
+		yield 'year whose significant digits allow a year after the latest supported' => [ 'Y9223372036854775800S18' ];
 		yield 'exponential year too large for a float' => [ 'Y1E400' ];
+		yield 'exponential year with an exponent too large to write out' => [ 'Y1E99999999999999' ];
+		yield 'exponential year with an exponent too large for a float' => [ 'Y1E' . str_repeat( '9', 309 ) ];
 		yield 'year with U, which is not an EDTF digit' => [ '19U5' ];
 		yield 'month with U as its last digit' => [ '1985-1U' ];
 		yield 'month with U as its first digit' => [ '1985-U1' ];

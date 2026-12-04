@@ -38,7 +38,7 @@ class RangeSetElement implements SetElement {
 		}
 
 		// TODO: refactor to earlierThan/laterThan methods on ExtDate
-		if ( $start->getMin() > $end->getMin() ) {
+		if ( self::yearMonthAndDay( $start ) > self::yearMonthAndDay( $end ) ) {
 			throw new InvalidArgumentException( 'The start date of a set range cannot be after its end date' );
 		}
 
@@ -54,6 +54,13 @@ class RangeSetElement implements SetElement {
 		if ( $date->isApproximate() ) {
 			throw new InvalidArgumentException( 'Dates in set ranges cannot be approximate' );
 		}
+	}
+
+	/**
+	 * @return array<int, int|null>
+	 */
+	private static function yearMonthAndDay( ExtDate $date ): array {
+		return [ $date->getYear(), $date->getMonth(), $date->getDay() ];
 	}
 
 	public function getStart(): ExtDate {
@@ -97,8 +104,22 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function years(): Generator {
-		for ( $year = $this->start->getYear(); $year <= $this->end->getYear(); $year++ ) {
+		foreach ( $this->yearNumbers() as $year ) {
 			yield new ExtDate( $year );
+		}
+	}
+
+	/**
+	 * Counting past the end year, which can be PHP_INT_MAX, would turn the year into a float
+	 *
+	 * @return Generator<int, int>
+	 */
+	private function yearNumbers(): Generator {
+		$year = $this->start->getYear();
+		yield $year;
+
+		while ( $year < $this->end->getYear() ) {
+			yield ++$year;
 		}
 	}
 
@@ -106,7 +127,7 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function months(): Generator {
-		for ( $year = $this->start->getYear(); $year <= $this->end->getYear(); $year++ ) {
+		foreach ( $this->yearNumbers() as $year ) {
 			$firstMonth = $year === $this->start->getYear() ? $this->start->getMonth() : 1;
 			$lastMonth = $year === $this->end->getYear() ? $this->end->getMonth() : 12;
 

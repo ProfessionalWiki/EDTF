@@ -47,7 +47,7 @@ class RegexMatchesMapper {
 			return null;
 		}
 
-		return (int)str_replace( 'X', '0', $str );
+		return YearNumber::toInt( str_replace( 'X', '0', $str ) );
 	}
 
 	private function prepareNumValue( string $str ): ?int {

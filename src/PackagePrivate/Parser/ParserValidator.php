@@ -16,13 +16,6 @@ class ParserValidator {
 	private const VALID_SEASON_MIN = 21;
 	private const VALID_SEASON_MAX = 41;
 
-	/**
-	 * getMin() and getMax() return int Unix timestamps. PHP before 8.1 computes them wrongly for years beyond about
-	 * ±40 billion, and beyond about ±292 billion they no longer fit in an int.
-	 */
-	private const EARLIEST_YEAR = -9999999999;
-	private const LATEST_YEAR = 9999999999;
-
 	private const PLAIN_DATE_BEFORE_TIME = '/^-?\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T/';
 
 	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?-?\d+(E\d+)?S\d+$/';
@@ -32,6 +25,8 @@ class ParserValidator {
 	private const LEADING_ZERO = '/^-?0\d/';
 
 	private const YEAR_ZERO_WITH_MINUS_SIGN = '/^-0+(E\d+)?$/';
+
+	private const ACCEPTED_YEARS = 'Accepted years are between -' . PHP_INT_MAX . ' and ' . PHP_INT_MAX;
 
 	private array $messages = [];
 
@@ -46,7 +41,6 @@ class ParserValidator {
 			return false;
 		}
 
-		$this->validateYear();
 		$this->validateSeason();
 		$this->validateDay();
 		$this->validateDateTime();
@@ -107,6 +101,8 @@ class ParserValidator {
 			$this->messages[] = "In $input, the exponent after E cannot start with 0";
 		} elseif ( preg_match( self::YEAR_ZERO_WITH_MINUS_SIGN, $yearNum ) === 1 ) {
 			$this->messages[] = "In $input, year 0 cannot have a minus sign";
+		} elseif ( !YearNumber::isInAcceptedRange( $yearNum ) ) {
+			$this->messages[] = "Year in $input is out of range. " . self::ACCEPTED_YEARS;
 		}
 	}
 
@@ -120,15 +116,6 @@ class ParserValidator {
 		}
 
 		return preg_match( self::FOUR_DIGIT_YEAR, $yearNum ) === 1;
-	}
-
-	private function validateYear(): void {
-		$year = $this->parser->getYearWithNines();
-
-		if ( $year < self::EARLIEST_YEAR || $year > self::LATEST_YEAR ) {
-			$this->messages[] = "Year in {$this->parser->getInput()} is out of range. Accepted years are between "
-				. self::EARLIEST_YEAR . ' and ' . self::LATEST_YEAR;
-		}
 	}
 
 	private function validateSeason(): void {
@@ -243,6 +230,8 @@ class ParserValidator {
 		} elseif ( $significantDigits > $yearDigitCount ) {
 			$this->messages[] = "In $input, the number of significant digits needs to be at most $yearDigitCount, "
 				. 'the number of digits in the year';
+		} elseif ( !YearNumber::isInAcceptedRange( $this->parser->getYearWithNines() ) ) {
+			$this->messages[] = "In $input, the significant digits allow years out of range. " . self::ACCEPTED_YEARS;
 		}
 	}
 

@@ -181,10 +181,11 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * EDTF numbers years as ISO 8601 does, so year 0 is 1 BCE and year -1 is 2 BCE
+	 * EDTF numbers years as ISO 8601 does, so year 0 is 1 BCE and year -1 is 2 BCE. For the earliest year,
+	 * -PHP_INT_MAX, 1 - year would be beyond PHP_INT_MAX.
 	 */
 	private function numberBeforeCommonEra( int $year ): string {
-		return (string)( 1 - $year );
+		return ltrim( (string)( $year - 1 ), '-' );
 	}
 
 	private function humanizeDate( ExtDate $date ): string {

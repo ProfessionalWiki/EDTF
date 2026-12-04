@@ -8,6 +8,7 @@ use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
 use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use EDTF\Tests\UtcTimestamp;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -33,11 +34,33 @@ class PrefixedYearTest extends TestCase {
 		$this->assertSame( -170000002, $dateTime->getYear() );
 	}
 
-	public function testLatestSupportedYearEndsOnItsLastSecond(): void {
-		$this->assertSame( 315569457832780799, $this->createExtDate( 'Y9999999999' )->getMax() ); // 9999999999-12-31T23:59:59Z
+	public function testLatestAcceptedYearIsReadExactly(): void {
+		$this->assertSame( PHP_INT_MAX, $this->createExtDate( 'Y9223372036854775807' )->getYear() );
 	}
 
-	public function testEarliestSupportedYearStartsOnItsFirstSecond(): void {
-		$this->assertSame( -315569582135596800, $this->createExtDate( 'Y-9999999999' )->getMin() ); // -9999999999-01-01T00:00:00Z
+	public function testEarliestAcceptedYearIsTheNegativeOfTheLatest(): void {
+		$this->assertSame( -PHP_INT_MAX, $this->createExtDate( 'Y-9223372036854775807' )->getYear() );
+	}
+
+	public function testLatestYearThatEndsWithinTheIntRangeEndsOnItsLastSecond(): void {
+		$this->assertSame(
+			UtcTimestamp::of( '+292277026595-12-31T23:59:59' ),
+			$this->createExtDate( 'Y292277026595' )->getMax()
+		);
+	}
+
+	public function testYearThatEndsAfterTheIntRangeEndsAtTheLatestTimestamp(): void {
+		$this->assertSame( PHP_INT_MAX, $this->createExtDate( 'Y292277026596' )->getMax() );
+	}
+
+	public function testEarliestYearThatStartsWithinTheIntRangeStartsOnItsFirstSecond(): void {
+		$this->assertSame(
+			UtcTimestamp::of( '-292277022656-01-01' ),
+			$this->createExtDate( 'Y-292277022656' )->getMin()
+		);
+	}
+
+	public function testYearThatStartsBeforeTheIntRangeStartsAtTheEarliestTimestamp(): void {
+		$this->assertSame( PHP_INT_MIN, $this->createExtDate( 'Y-292277022657' )->getMin() );
 	}
 }

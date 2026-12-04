@@ -69,8 +69,25 @@ class CalendarTest extends TestCase {
 		yield 'day ending year -1' => [ -1, 12, 31, '-0001-12-31' ];
 		yield 'leap day of a negative year' => [ -400, 2, 29, '-0400-02-29' ];
 		yield 'day starting a negative 400-year cycle' => [ -400, 3, 1, '-0400-03-01' ];
-		yield 'day ending the latest year the parser accepts' => [ 9999999999, 12, 31, '+9999999999-12-31' ];
-		yield 'day starting the earliest year the parser accepts' => [ -9999999999, 1, 1, '-9999999999-01-01' ];
+		yield 'last day whose every second has an int timestamp' => [ 292277026596, 12, 3, '+292277026596-12-03' ];
+		yield 'first day whose every second has an int timestamp' => [ -292277022657, 1, 28, '-292277022657-01-28' ];
+	}
+
+	#[DataProvider( 'dayBeyondTheIntRangeProvider' )]
+	public function testStartOfDayBeyondTheIntRangeIsClamped( int $year, int $month, int $day, int $limit ): void {
+		$this->assertSame( $limit, Calendar::startOfDay( $year, $month, $day ) );
+	}
+
+	#[DataProvider( 'dayBeyondTheIntRangeProvider' )]
+	public function testEndOfDayBeyondTheIntRangeIsClamped( int $year, int $month, int $day, int $limit ): void {
+		$this->assertSame( $limit, Calendar::endOfDay( $year, $month, $day ) );
+	}
+
+	public static function dayBeyondTheIntRangeProvider(): iterable {
+		yield 'day of PHP_INT_MAX' => [ 292277026596, 12, 4, PHP_INT_MAX ];
+		yield 'last day of the latest year an int holds' => [ PHP_INT_MAX, 12, 31, PHP_INT_MAX ];
+		yield 'day of PHP_INT_MIN' => [ -292277022657, 1, 27, PHP_INT_MIN ];
+		yield 'first day of the earliest year an int holds' => [ PHP_INT_MIN, 1, 1, PHP_INT_MIN ];
 	}
 
 }

@@ -19,12 +19,32 @@ class Calendar {
 	private const DAYS_PER_400_YEARS = 146097;
 	private const DAYS_FROM_MARCH_OF_YEAR_0_TO_1970 = 719468;
 
+	/**
+	 * The year, month and day of the first and the last day whose every second has an int timestamp
+	 */
+	private const FIRST_DAY_IN_INT_RANGE = [ -292277022657, 1, 28 ];
+	private const LAST_DAY_IN_INT_RANGE = [ 292277026596, 12, 3 ];
+
 	public static function endOfDay( int $year, int $month, int $day ): int {
-		return self::startOfDay( $year, $month, $day ) + self::SECONDS_PER_DAY - 1;
+		return self::timestamp( $year, $month, $day, self::SECONDS_PER_DAY - 1 );
 	}
 
 	public static function startOfDay( int $year, int $month, int $day ): int {
-		return self::daysSince1970( $year, $month, $day ) * self::SECONDS_PER_DAY;
+		return self::timestamp( $year, $month, $day, 0 );
+	}
+
+	private static function timestamp( int $year, int $month, int $day, int $secondOfDay ): int {
+		$date = [ $year, $month, $day ];
+
+		if ( $date < self::FIRST_DAY_IN_INT_RANGE ) {
+			return PHP_INT_MIN;
+		}
+
+		if ( $date > self::LAST_DAY_IN_INT_RANGE ) {
+			return PHP_INT_MAX;
+		}
+
+		return self::daysSince1970( $year, $month, $day ) * self::SECONDS_PER_DAY + $secondOfDay;
 	}
 
 	/**

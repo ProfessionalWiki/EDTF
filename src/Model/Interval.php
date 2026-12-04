@@ -35,9 +35,24 @@ class Interval implements EdtfValue {
 	}
 
 	private function assertStartIsNotAfterEnd(): void {
-		if ( $this->getMin() > $this->getMax() ) {
+		if ( $this->startIsAfterEnd() ) {
 			throw new InvalidArgumentException( 'The start date of an interval cannot be after its end date' );
 		}
+	}
+
+	/**
+	 * Dates both before or both after the int range of timestamps share its limit as bounds. They are ordered by
+	 * year, since a parsed year beyond four digits has no month or day.
+	 */
+	private function startIsAfterEnd(): bool {
+		$min = $this->getMin();
+		$max = $this->getMax();
+
+		if ( $min === $max && $this->isNormalInterval() ) {
+			return $this->getStartDate()->getYear() > $this->getEndDate()->getYear();
+		}
+
+		return $min > $max;
 	}
 
 	public function getMin(): int {
