@@ -8,6 +8,7 @@ use EDTF\Model\Season;
 use EDTF\PackagePrivate\SaneParser;
 use EDTF\Tests\UtcTimestamp;
 use Generator;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -17,6 +18,28 @@ use PHPUnit\Framework\TestCase;
  */
 #[CoversClass( Season::class )]
 class SeasonTest extends TestCase {
+
+	#[DataProvider( 'codeOutOfRangeProvider' )]
+	public function testCodeOutsideTwentyOneToFortyOneIsRejected( int $code ): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new Season( 2010, $code );
+	}
+
+	public static function codeOutOfRangeProvider(): Generator {
+		yield 'just below the first season' => [ 20 ];
+		yield 'just after the last season' => [ 42 ];
+	}
+
+	public function testSeasonEndingAfterTheLatestAcceptedYearIsRejected(): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new Season( PHP_INT_MAX, 24 );
+	}
+
+	public function testSeasonOfTheLatestAcceptedYearEndsInThatYear(): void {
+		$this->assertSame( PHP_INT_MAX, ( new Season( PHP_INT_MAX, 21 ) )->getEndYear() );
+	}
 
 	public function testCreate(): void {
 		// Quarter 1

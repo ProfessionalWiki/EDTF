@@ -74,17 +74,6 @@ class UnspecifiedDigit {
 		return $this->day;
 	}
 
-	/**
-	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
-	 */
-	public function century(): bool {
-		if ( $this->year == 2 && str_ends_with( $this->rawYear, "XX" ) ) {
-			return true;
-		}
-
-		return false;
-	}
-
 	public function monthHasOnlyLastDigitUnspecified(): bool {
 		return $this->month === 1 && $this->hasUnspecifiedLastDigit( $this->rawMonth );
 	}
@@ -132,16 +121,5 @@ class UnspecifiedDigit {
 
 	private function yearDigits(): ?string {
 		return $this->digitsOf( $this->rawYear );
-	}
-
-	/**
-	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
-	 */
-	public function decade(): bool {
-		if ( $this->year == 1 && str_ends_with( $this->rawYear, "X" ) ) {
-			return true;
-		}
-
-		return false;
 	}
 }

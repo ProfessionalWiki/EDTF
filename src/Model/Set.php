@@ -7,6 +7,7 @@ namespace EDTF\Model;
 use EDTF\EdtfValue;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\CoversTrait;
+use InvalidArgumentException;
 use OverflowException;
 
 class Set implements EdtfValue {
@@ -35,21 +36,22 @@ class Set implements EdtfValue {
 
 	/**
 	 * @param array<int, SetElement|ExtDate|Season> $setElements
-	 * @param bool $isAllMembers
+	 * @throws InvalidArgumentException
 	 */
 	public function __construct(
 		array $setElements,
 		private readonly bool $isAllMembers
 	) {
+		if ( $setElements === [] ) {
+			throw new InvalidArgumentException( 'A set needs at least one member' );
+		}
+
 		foreach ( $setElements as $element ) {
 			$this->elements[] = $this->datesToSetElements( $element );
 		}
 	}
 
-	/**
-	 * @param SetElement|ExtDate|Season $elementOrDate
-	 */
-	private function datesToSetElements( $elementOrDate ): SetElement {
+	private function datesToSetElements( SetElement|ExtDate|Season $elementOrDate ): SetElement {
 		if ( $elementOrDate instanceof SetElement ) {
 			return $elementOrDate;
 		}
@@ -68,6 +70,9 @@ class Set implements EdtfValue {
 		return $this->elements;
 	}
 
+	/**
+	 * @deprecated A set always has a member
+	 */
 	public function isEmpty(): bool {
 		return $this->elements === [];
 	}

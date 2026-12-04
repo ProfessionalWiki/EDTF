@@ -19,13 +19,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( HumanizationResult::class )]
 class PrivateStructuredHumanizerTest extends TestCase {
 
-	public function testEmptySet(): void {
-		$this->assertHumanizedToSingleMessage(
-			'Empty set',
-			$this->humanize( new Set( [], false ) )
-		);
-	}
-
 	private function humanize( EdtfValue $edtf ): HumanizationResult {
 		return EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize( $edtf );
 	}

@@ -71,10 +71,7 @@ class Interval implements EdtfValue {
 		return $this->getEndDate()->getMax();
 	}
 
-	/**
-	 * @return ExtDate|Season
-	 */
-	public function getStartDate() {
+	public function getStartDate(): ExtDate|Season {
 		$date = $this->start->getDate();
 
 		if ( $date === null ) {
@@ -88,10 +85,7 @@ class Interval implements EdtfValue {
 		return $this->start->isNormalInterval();
 	}
 
-	/**
-	 * @return ExtDate|Season
-	 */
-	public function getEndDate() {
+	public function getEndDate(): ExtDate|Season {
 		$date = $this->end->getDate();
 
 		if ( $date === null ) {

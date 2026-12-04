@@ -37,10 +37,6 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 	}
 
 	private function humanizeSet( Set $set ): HumanizationResult {
-		if ( $set->isEmpty() ) {
-			return HumanizationResult::newSimpleHumanization( $this->message( 'edtf-empty-set' ) );
-		}
-
 		if ( count( $set->getElements() ) === 1 ) {
 			$element = $set->getElements()[0];
 
