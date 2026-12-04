@@ -9,6 +9,8 @@ use Override;
 
 /**
  * TODO: this could be an object or service used inside of SpecificEdtfType::covers()
+ *
+ * @phpstan-require-implements EdtfValue
  */
 trait CoversTrait {
 
