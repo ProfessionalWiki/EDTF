@@ -139,19 +139,31 @@ class IntervalTest extends TestCase {
 		yield 'unknown' => [ IntervalSide::newUnknownInterval() ];
 	}
 
-	public function testEndCannotBeBeforeStart(): void {
-		$date2020 = IntervalSide::newFromDate( new ExtDate( 2020, 1, 1 ) );
-		$date2021 = IntervalSide::newFromDate( new ExtDate( 2021, 1, 1 ) );
-
+	/**
+	 * @dataProvider endBeforeStartProvider
+	 */
+	public function testEndCannotBeBeforeStart( ExtDate $start, ExtDate $end ): void {
 		$this->expectException( InvalidArgumentException::class );
-		new Interval( $date2021, $date2020 );
+		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
 	}
 
-	public function testEndCannotEqualToStart(): void {
-		$date2020 = IntervalSide::newFromDate( new ExtDate( 2020, 1, 1 ) );
+	public function endBeforeStartProvider(): iterable {
+		yield 'in an earlier year' => [ new ExtDate( 2021, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
+		yield 'earlier in the same year' => [ new ExtDate( 1985, 6 ), new ExtDate( 1985, 4 ) ];
+	}
 
-		$this->expectException( InvalidArgumentException::class );
-		new Interval( $date2020, $date2020 );
+	/**
+	 * @dataProvider overlappingSidesProvider
+	 */
+	public function testEndCanOverlapStart( ExtDate $start, ExtDate $end ): void {
+		$this->expectNotToPerformAssertions();
+		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
+	}
+
+	public function overlappingSidesProvider(): iterable {
+		yield 'the same date' => [ new ExtDate( 2020, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
+		yield 'a month to the year it is in' => [ new ExtDate( 1985, 4 ), new ExtDate( 1985 ) ];
+		yield 'a year to a month in it' => [ new ExtDate( 1985 ), new ExtDate( 1985, 6 ) ];
 	}
 
 }
