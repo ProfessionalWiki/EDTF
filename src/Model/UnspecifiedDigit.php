@@ -28,7 +28,7 @@ class UnspecifiedDigit {
 	}
 
 	private function sumUnspecifiedDigit( ?string $data = null ): int {
-		$data = is_null( $data ) ? "" : $data;
+		$data ??= "";
 		$count = 0;
 		$lists = count_chars( $data, 1 );
 		foreach ( $lists as $i => $v ) {
@@ -78,7 +78,7 @@ class UnspecifiedDigit {
 	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
 	 */
 	public function century(): bool {
-		if ( $this->year == 2 && substr( $this->rawYear, -2 ) == "XX" ) {
+		if ( $this->year == 2 && str_ends_with( $this->rawYear, "XX" ) ) {
 			return true;
 		}
 
@@ -138,7 +138,7 @@ class UnspecifiedDigit {
 	 * @deprecated Use yearHasOnlyLastDigitsUnspecified() with getYear(), the number of unspecified year digits
 	 */
 	public function decade(): bool {
-		if ( $this->year == 1 && substr( $this->rawYear, -1 ) == "X" ) {
+		if ( $this->year == 1 && str_ends_with( $this->rawYear, "X" ) ) {
 			return true;
 		}
 

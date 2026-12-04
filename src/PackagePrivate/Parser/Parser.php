@@ -90,9 +90,9 @@ class Parser {
 
 		if ( self::isOneBracketedList( $input ) ) {
 			return $this->buildSet( $input );
-		} elseif ( false !== strpos( $input, '/' ) ) {
+		} elseif ( str_contains( $input, '/' ) ) {
 			return $this->buildInterval( $input );
-		} elseif ( false !== strpos( $input, '{' ) || false !== strpos( $input, '[' ) ) {
+		} elseif ( str_contains( $input, '{' ) || str_contains( $input, '[' ) ) {
 			return $this->buildSet( $input );
 		}
 
@@ -263,7 +263,7 @@ class Parser {
 		}
 
 		$elements = array_map(
-			fn ( string $value ) =>  $this->setValueToElement( $value ),
+			$this->setValueToElement( ... ),
 			explode( ',', $matches['value'] )
 		);
 
@@ -413,7 +413,7 @@ class Parser {
 	 * of the year it stands for
 	 */
 	public function getYearDigits(): string {
-		if ( strpos( $this->yearNum(), 'E' ) !== false ) {
+		if ( str_contains( $this->yearNum(), 'E' ) ) {
 			return ltrim( (string)$this->parsedData->getDate()->getYearNum(), '-' );
 		}
 
@@ -453,7 +453,7 @@ class Parser {
 	private function significantDigitMask(): string {
 		$significantDigits = (int)$this->parsedData->getDate()->getYearSignificantDigit();
 		$digits = $this->getYearDigits();
-		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
+		$sign = str_starts_with( $this->yearNum(), '-' ) ? '-' : '';
 
 		return $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
 	}

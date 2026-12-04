@@ -35,7 +35,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 
 		return str_replace(
 			array_map(
-				fn( int $key ) => '$' . (string)( $key + 1 ),
+				static fn( int $key ) => '$' . (string)( $key + 1 ),
 				array_keys( $arguments )
 			),
 			$arguments,
@@ -46,7 +46,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 	private function convertPlural( string $messageTemplate, string ...$arguments ): string {
 		return preg_replace_callback(
 			'/{{PLURAL:(.*?)\|(.*?)}}/i',
-			function ( array $matches ) use ( $arguments ) {
+			static function ( array $matches ) use ( $arguments ) {
 				$argumentKey = intval( str_replace( '$', '', $matches[1] ) ) -1;
 
 				if ( !array_key_exists( $argumentKey, $arguments ) ) {

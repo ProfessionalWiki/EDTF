@@ -5,12 +5,12 @@
       <code><![CDATA[string]]></code>
     </InvalidNullableReturnType>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[fn( int $key ) => '$' . (string)( $key + 1 )]]></code>
+      <code><![CDATA[static fn( int $key ) => '$' . (string)( $key + 1 )]]></code>
     </MixedArgumentTypeCoercion>
     <NullableReturnStatement>
       <code><![CDATA[preg_replace_callback(
 			'/{{PLURAL:(.*?)\|(.*?)}}/i',
-			function ( array $matches ) use ( $arguments ) {
+			static function ( array $matches ) use ( $arguments ) {
 				$argumentKey = intval( str_replace( '$', '', $matches[1] ) ) -1;
 
 				if ( !array_key_exists( $argumentKey, $arguments ) ) {

@@ -25,9 +25,7 @@ class SaneParser implements EdtfParser {
 	}
 
 	private function getInternalParser(): Parser {
-		if ( $this->internalParser === null ) {
-			$this->internalParser = new Parser();
-		}
+		$this->internalParser ??= new Parser();
 
 		return $this->internalParser;
 	}

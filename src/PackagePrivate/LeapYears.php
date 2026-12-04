@@ -51,7 +51,7 @@ class LeapYears {
 		$earliestCentury = intdiv( $withZeros, 100 );
 		$latestCentury = intdiv( $withNines, 100 );
 		$yearsOfCentury = self::twoDigitNumbers( $withZeros % 100, $withNines % 100 );
-		$leapYearsOfCentury = array_filter( $yearsOfCentury, fn ( int $year ): bool => $year !== 0 && $year % 4 === 0 );
+		$leapYearsOfCentury = array_filter( $yearsOfCentury, static fn ( int $year ): bool => $year !== 0 && $year % 4 === 0 );
 		$leapYears = [];
 
 		if ( $leapYearsOfCentury !== [] ) {

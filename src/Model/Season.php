@@ -35,69 +35,31 @@ class Season implements EdtfValue, HasPrecision {
 	}
 
 	private function generateStartMonth(): int {
-		switch ( $this->season ) {
-			case 21:
-			case 25:
-			case 29:
-				return 3;
-			case 22:
-			case 26:
-			case 30:
-				return 6;
-			case 23:
-			case 27:
-			case 31:
-			case 39:
-				return 9;
-			case 24:
-			case 28:
-			case 32:
-				return 12;
-			case 36:
-				return 10;
-			case 34:
-				return 4;
-			case 35:
-			case 41:
-				return 7;
-			case 38:
-				return 5;
-			default:
-				return 1;
-		}
+		return match ( $this->season ) {
+			21, 25, 29 => 3,
+			22, 26, 30 => 6,
+			23, 27, 31, 39 => 9,
+			24, 28, 32 => 12,
+			36 => 10,
+			34 => 4,
+			35, 41 => 7,
+			38 => 5,
+			default => 1,
+		};
 	}
 
 	private function generateEndMonth(): int {
-		switch ( $this->season ) {
-			case 21:
-			case 25:
-			case 29:
-				return 5;
-			case 22:
-			case 26:
-			case 30:
-			case 38:
-				return 8;
-			case 23:
-			case 27:
-			case 31:
-				return 11;
-			case 24:
-			case 28:
-			case 32:
-				return 2;
-			case 33:
-				return 3;
-			case 34:
-			case 40:
-				return 6;
-			case 35:
-				return 9;
-			case 37:
-				return 4;
-			default:
-				return 12;
-		}
+		return match ( $this->season ) {
+			21, 25, 29 => 5,
+			22, 26, 30, 38 => 8,
+			23, 27, 31 => 11,
+			24, 28, 32 => 2,
+			33 => 3,
+			34, 40 => 6,
+			35 => 9,
+			37 => 4,
+			default => 12,
+		};
 	}
 
 	public function getMax(): int {
@@ -127,57 +89,22 @@ class Season implements EdtfValue, HasPrecision {
 	}
 
 	public function getMonths(): array {
-		switch ( $this->season ) {
-			case 21:
-			case 25:
-			case 29:
-				return [ 3, 4, 5 ];
-
-			case 22:
-			case 26:
-			case 30:
-				return [ 6, 7, 8 ];
-
-			case 23:
-			case 27:
-			case 31:
-				return [ 9, 10, 11 ];
-
-			case 24:
-			case 28:
-			case 32:
-				return [ 12, 1, 2 ];
-
-			case 33:
-				return [ 1, 2, 3 ];
-
-			case 34:
-				return [ 4, 5, 6 ];
-
-			case 35:
-				return [ 7, 8, 9 ];
-
-			case 36:
-				return [ 10, 11, 12 ];
-
-			case 37:
-				return [ 1, 2, 3, 4 ];
-
-			case 38:
-				return [ 5, 6, 7, 8 ];
-
-			case 39:
-				return [ 9, 10, 11, 12 ];
-
-			case 40:
-				return [ 1, 2, 3, 4, 5, 6 ];
-
-			case 41:
-				return [ 7, 8, 9, 10, 11, 12 ];
-
-			default:
-				return [];
-		}
+		return match ( $this->season ) {
+			21, 25, 29 => [ 3, 4, 5 ],
+			22, 26, 30 => [ 6, 7, 8 ],
+			23, 27, 31 => [ 9, 10, 11 ],
+			24, 28, 32 => [ 12, 1, 2 ],
+			33 => [ 1, 2, 3 ],
+			34 => [ 4, 5, 6 ],
+			35 => [ 7, 8, 9 ],
+			36 => [ 10, 11, 12 ],
+			37 => [ 1, 2, 3, 4 ],
+			38 => [ 5, 6, 7, 8 ],
+			39 => [ 9, 10, 11, 12 ],
+			40 => [ 1, 2, 3, 4, 5, 6 ],
+			41 => [ 7, 8, 9, 10, 11, 12 ],
+			default => [],
+		};
 	}
 
 	public function getStartMonth(): int {
