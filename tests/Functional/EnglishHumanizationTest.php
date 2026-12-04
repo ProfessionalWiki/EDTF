@@ -24,7 +24,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year only' => [ '1975', '1975' ];
 
 		yield 'Leading zeroes' => [ '0042', 'Year 42' ];
-		yield 'Year 0 as 1 BCE' => [ '0', 'Year 1 BCE' ];
+		yield 'Year 0 as 1 BCE' => [ '0000', 'Year 1 BCE' ];
 		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
 		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
 		yield 'Year 999 BCE with a word for year' => [ '-0998', 'Year 999 BCE' ];

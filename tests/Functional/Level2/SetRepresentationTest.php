@@ -320,19 +320,19 @@ class SetRepresentationTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider rangeOverMillionsOfYearsProvider
+	 * @dataProvider rangeOfMoreThanTheMaximumNumberOfDatesProvider
 	 */
-	public function testRangeOverMillionsOfYearsCannotBeListed( string $edtf ): void {
+	public function testRangeOfMoreThanTheMaximumNumberOfDatesCannotBeListed( string $edtf ): void {
 		$set = $this->createSet( $edtf );
 
 		$this->expectException( OverflowException::class );
 		$set->getDates();
 	}
 
-	public function rangeOverMillionsOfYearsProvider(): iterable {
-		yield 'years' => [ '{0001..999999999}' ];
-		yield 'months' => [ '{0001-01..999999999-12}' ];
-		yield 'days' => [ '{0001-01-01..999999999-12-31}' ];
+	public function rangeOfMoreThanTheMaximumNumberOfDatesProvider(): iterable {
+		yield 'years' => [ '{0001..Y999999999}' ];
+		yield 'months' => [ '{0001-01..9999-12}' ];
+		yield 'days' => [ '{0001-01-01..9999-12-31}' ];
 	}
 
 	public function testRangeOfMonthsInTheFirstTenRunsFromTheirFirstMonth() {

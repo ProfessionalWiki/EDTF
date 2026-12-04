@@ -29,6 +29,8 @@ class ParserValidator {
 
 	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?[+-]?\d+(E\d+)?S\d+$/';
 
+	private const FOUR_DIGIT_YEAR = '/^[+-]?[\dX]{4}$/';
+
 	private Parser $parser;
 
 	private array $messages = [];
@@ -39,6 +41,12 @@ class ParserValidator {
 
 	public function isValid(): bool {
 		$this->validateInput();
+		$this->validateYearDigits();
+
+		if ( $this->messages !== [] ) {
+			return false;
+		}
+
 		$this->validateYear();
 		$this->validateSeason();
 		$this->validateDay();
@@ -73,6 +81,39 @@ class ParserValidator {
 		} elseif ( ltrim( (string)( $matches['yearNum'] ?? '' ), '+-' ) === '' ) {
 			$this->messages[] = "In $input, the date needs a year such as 1985 or XXXX";
 		}
+	}
+
+	private function validateYearDigits(): void {
+		if ( $this->messages !== [] ) {
+			return;
+		}
+
+		$matches = $this->parser->getMatches();
+		$yearNum = (string)( $matches['yearNum'] ?? '' );
+		$hasY = strpos( (string)( $matches['year'] ?? '' ), 'Y' ) !== false;
+		$hasMonth = (string)( $matches['monthNum'] ?? '' ) !== '';
+
+		if ( self::yearDigitsAreValid( $yearNum, $hasY, $hasMonth ) ) {
+			return;
+		}
+
+		$input = $this->parser->getInput();
+
+		$this->messages[] = $hasMonth
+			? "In $input, a year before a month or season needs four digits and no Y"
+			: "In $input, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999";
+	}
+
+	/**
+	 * EDTF limits Y to years after 9999 or before -9999, but sets no limit on a year in exponential form
+	 */
+	private static function yearDigitsAreValid( string $yearNum, bool $hasY, bool $hasMonth ): bool {
+		if ( $hasY ) {
+			return !$hasMonth
+				&& ( strpos( $yearNum, 'E' ) !== false || abs( (float)str_replace( 'X', '0', $yearNum ) ) > 9999 );
+		}
+
+		return preg_match( self::FOUR_DIGIT_YEAR, $yearNum ) === 1;
 	}
 
 	private function validateYear(): void {

@@ -95,13 +95,6 @@ class SeasonTest extends TestCase {
 		$this->assertSeasonValues( 'X024-21', '0024-03-01', '9024-05-31' );
 	}
 
-	public function testSeasonOfYearInExponentialFormStartsInThatYear(): void {
-		/** @var Season $season */
-		$season = ( new SaneParser() )->parse( '1E5-21' )->getEdtfValue();
-
-		$this->assertSame( 100000, $season->getStartYear() );
-	}
-
 	private function assertSeasonValues( string $input, string $expectedStart, string $expectedEnd ): void {
 		$season = ( new SaneParser() )->parse( $input )->getEdtfValue();
 		$expectedStart = Carbon::parse( $expectedStart );
