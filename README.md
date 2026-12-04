@@ -65,11 +65,9 @@ $edtfDate->getQualification(); // \EDTF\Qualification
 
 ## EDTF support and limits
 
-All level 0, 1 and 2 EDTF formats can be parsed and represented, except for:
+All level 0, 1 and 2 EDTF formats can be parsed and represented.
 
-* A fully unspecified year at either end of a set range (Level 2: Set representation): `{-2000..XXXX}`
-
-Humanization has more limits:
+Humanization has these limits:
 
 * Unspecified digit before a specified one in a year (EDTF level 2): `19X5` (some year from 1905 to 1995 ending in 5)
 * Qualification of an unspecified month or day (EDTF level 2): `2004-06-?XX` (reads as if the whole date were uncertain)

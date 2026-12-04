@@ -47,7 +47,10 @@ class SaneParserTest extends TestCase {
 		yield [ '-0000', 'In -0000, year 0 cannot have a minus sign' ];
 		yield [ 'Y010000', 'In Y010000, a year with Y cannot have a leading zero' ];
 		yield [ 'Y1E0', 'In Y1E0, the exponent after E cannot start with 0' ];
-		yield [ '{2001..2000}', 'The start date of a set range needs to end before its end date begins' ];
+		yield [ '{2001..2000}', 'The start date of a set range cannot be after its end date' ];
+		yield [ '{1980..198X}', 'Dates in set ranges cannot have unspecified digits' ];
+		yield [ '{1950S2..1990}', 'Dates in set ranges cannot have significant digits' ];
+		yield [ '{1985/1986..1990}', 'Ranges in sets can only contain dates' ];
 		yield [ '{2000..2001..2002}', 'Set members can contain .. only once' ];
 		yield [ '{..2000..}', 'Set members can contain .. only once' ];
 		yield [ '[2000}', 'In [2000}, a set that starts with [ needs to end with ]' ];

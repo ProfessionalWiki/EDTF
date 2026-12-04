@@ -35,7 +35,13 @@ class EdtfValidatorTest extends TestCase {
 
 		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
 		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
-		yield 'set range from a year with unspecified digits' => [ '{19XX..2000}' ];
+		yield 'set with a member with an unspecified digit' => [ '[1985-1X,1990]' ];
+		yield 'set range from a year whose digits are all significant' => [ '{1950S4..1990}' ];
+		yield 'set open before an approximate year' => [ '[..1985~]' ];
+		yield 'set open before a year with unspecified digits' => [ '[..198X]' ];
+		yield 'set open after a month with an unspecified digit' => [ '{1985-1X..}' ];
+		yield 'set open before a fully unspecified year' => [ '[..XXXX]' ];
+		yield 'set open after an uncertain year' => [ '{1985?..}' ];
 		yield 'date-time before Christ' => [ '-1985-04-12T10:00:00' ];
 		yield 'date-time on the last day of a year' => [ '1985-12-31T23:59:59' ];
 		yield 'interval from a year whose digits are all significant' => [ '1950S4/2000' ];
@@ -186,6 +192,8 @@ class EdtfValidatorTest extends TestCase {
 		yield 'later start than end in set range' => [ '{2002..2001}' ];
 		yield 'set range from a day of an unknown year before Christ' => [ '{-XXXX-12-30..1980-01-02}' ];
 		yield 'set range to a fully unspecified year' => [ '{-2000..XXXX}' ];
+		yield 'set range from a year with unspecified digits' => [ '{19XX..2000}' ];
+		yield 'set range to a month with an unspecified digit' => [ '{1985-01..1985-1X}' ];
 		yield 'set opened by a curly bracket and closed by a square one' => [ '{2000]' ];
 		yield 'set opened by a square bracket and closed by a curly one' => [ '[2000}' ];
 		yield 'set closed by a vertical bar' => [ '{2000|' ];

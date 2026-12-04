@@ -22,25 +22,38 @@ class RangeSetElement implements SetElement {
 	private ExtDate $end;
 
 	public function __construct( ExtDate $start, ExtDate $end ) {
+		$this->assertIsNotQualified( $start );
+		$this->assertIsNotQualified( $end );
+
+		if ( $start->unspecified() || $end->unspecified() ) {
+			throw new InvalidArgumentException( 'Dates in set ranges cannot have unspecified digits' );
+		}
+
 		if ( $start->precision() !== $end->precision() ) {
 			throw new InvalidArgumentException( 'The precision of dates in a set range needs to be the same' );
 		}
 
-		if ( $this->hasUnknownYear( $start ) || $this->hasUnknownYear( $end ) ) {
+		if ( $start->getYear() === null || $end->getYear() === null ) {
 			throw new InvalidArgumentException( 'Dates in a set range need a known year' );
 		}
 
 		// TODO: refactor to earlierThan/laterThan methods on ExtDate
-		if ( $start->getMax() >= $end->getMin() ) {
-			throw new InvalidArgumentException( 'The start date of a set range needs to end before its end date begins' );
+		if ( $start->getMin() > $end->getMin() ) {
+			throw new InvalidArgumentException( 'The start date of a set range cannot be after its end date' );
 		}
 
 		$this->start = $start;
 		$this->end = $end;
 	}
 
-	private function hasUnknownYear( ExtDate $date ): bool {
-		return $date->getYear() === null || $date->getUnspecifiedDigit()->fullyUnspecifiedYear();
+	private function assertIsNotQualified( ExtDate $date ): void {
+		if ( $date->isUncertain() ) {
+			throw new InvalidArgumentException( 'Dates in set ranges cannot be uncertain' );
+		}
+
+		if ( $date->isApproximate() ) {
+			throw new InvalidArgumentException( 'Dates in set ranges cannot be approximate' );
+		}
 	}
 
 	public function getStart(): ExtDate {
@@ -72,16 +85,13 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function datesByPrecision(): Generator {
-		$start = $this->start->getEarliestDate();
-		$end = $this->end->getEarliestDate();
-
 		switch ( $this->start->precision() ) {
 			case ExtDate::PRECISION_YEAR:
-				return $this->years( $start, $end );
+				return $this->years();
 			case ExtDate::PRECISION_MONTH:
-				return $this->months( $start, $end );
+				return $this->months();
 			case ExtDate::PRECISION_DAY:
-				return $this->days( $start, $end );
+				return $this->days();
 			default:
 				throw new LogicException();
 		}
@@ -90,8 +100,8 @@ class RangeSetElement implements SetElement {
 	/**
 	 * @return Generator<int, ExtDate>
 	 */
-	private function years( ExtDate $start, ExtDate $end ): Generator {
-		for ( $year = $start->getYear(); $year <= $end->getYear(); $year++ ) {
+	private function years(): Generator {
+		for ( $year = $this->start->getYear(); $year <= $this->end->getYear(); $year++ ) {
 			yield new ExtDate( $year );
 		}
 	}
@@ -99,10 +109,10 @@ class RangeSetElement implements SetElement {
 	/**
 	 * @return Generator<int, ExtDate>
 	 */
-	private function months( ExtDate $start, ExtDate $end ): Generator {
-		for ( $year = $start->getYear(); $year <= $end->getYear(); $year++ ) {
-			$firstMonth = $year === $start->getYear() ? $start->getMonth() : 1;
-			$lastMonth = $year === $end->getYear() ? $end->getMonth() : 12;
+	private function months(): Generator {
+		for ( $year = $this->start->getYear(); $year <= $this->end->getYear(); $year++ ) {
+			$firstMonth = $year === $this->start->getYear() ? $this->start->getMonth() : 1;
+			$lastMonth = $year === $this->end->getYear() ? $this->end->getMonth() : 12;
 
 			for ( $month = $firstMonth; $month <= $lastMonth; $month++ ) {
 				yield new ExtDate( $year, $month );
@@ -113,10 +123,10 @@ class RangeSetElement implements SetElement {
 	/**
 	 * @return Generator<int, ExtDate>
 	 */
-	private function days( ExtDate $start, ExtDate $end ): Generator {
-		foreach ( $this->months( $start, $end ) as $month ) {
-			$firstDay = $this->isMonthOf( $month, $start ) ? $start->getDay() : 1;
-			$lastDay = $this->isMonthOf( $month, $end ) ? $end->getDay() : $this->daysIn( $month );
+	private function days(): Generator {
+		foreach ( $this->months() as $month ) {
+			$firstDay = $this->isMonthOf( $month, $this->start ) ? $this->start->getDay() : 1;
+			$lastDay = $this->isMonthOf( $month, $this->end ) ? $this->end->getDay() : $this->daysIn( $month );
 
 			for ( $day = $firstDay; $day <= $lastDay; $day++ ) {
 				yield new ExtDate( $month->getYear(), $month->getMonth(), $day );

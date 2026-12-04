@@ -287,7 +287,7 @@ class ParserTest extends TestCase {
 		return [
 			[ "{1980-25..1981}", "Ranges in sets can only contain dates" ],
 			[ "{2000..2001-27}", "Ranges in sets can only contain dates" ],
-			[ "{2000?..2001-27}", "Dates in set ranges cannot be uncertain" ],
+			[ "{2000?..2001}", "Dates in set ranges cannot be uncertain" ],
 			[ "{2000~..2001-02}", "Dates in set ranges cannot be approximate" ],
 			[ "{2000%..2000-02}", "Dates in set ranges cannot be uncertain" ],
 		];
