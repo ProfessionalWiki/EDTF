@@ -2,13 +2,15 @@
 
 namespace EDTF\Tests\Functional\Level2;
 
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
 class ExponentialYearTest extends TestCase {
 
 	use FactoryTrait;

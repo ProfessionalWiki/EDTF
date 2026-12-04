@@ -5,19 +5,24 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfFactory;
+use EDTF\Model\Interval;
+use EDTF\Model\IntervalSide;
+use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
+use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
+use EDTF\PackagePrivate\Parser\Parser;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Interval
- * @covers \EDTF\Model\IntervalSide
- * @covers \EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy
- */
+#[CoversClass( InternationalizedHumanizer::class )]
+#[CoversClass( Parser::class )]
+#[CoversClass( Interval::class )]
+#[CoversClass( IntervalSide::class )]
+#[CoversClass( DefaultStrategy::class )]
 class FrenchHumanizationTest extends TestCase {
 
-	public function humanizationProvider(): Generator {
+	public static function humanizationProvider(): Generator {
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'du janvier 2019 au février 2021' ];
 		yield 'Full date' => [ '1975-07-10', '10 juillet 1975' ];
 		yield 'Full date first day' => [ '1975-07-01', '1er juillet 1975' ];
@@ -51,9 +56,7 @@ class FrenchHumanizationTest extends TestCase {
 		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC 12 avril 1985' ];
 	}
 
-	/**
-	 * @dataProvider humanizationProvider
-	 */
+	#[DataProvider( 'humanizationProvider' )]
 	public function testHumanization( string $edtf, string $humanized ): void {
 		$this->assertSame(
 			$humanized,

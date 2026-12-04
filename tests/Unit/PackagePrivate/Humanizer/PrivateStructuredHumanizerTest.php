@@ -10,13 +10,13 @@ use EDTF\HumanizationResult;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Season;
 use EDTF\Model\Set;
+use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
 use EDTF\Tests\TestDoubles\NullEdtfValue;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer
- * @covers \EDTF\HumanizationResult
- */
+#[CoversClass( PrivateStructuredHumanizer::class )]
+#[CoversClass( HumanizationResult::class )]
 class PrivateStructuredHumanizerTest extends TestCase {
 
 	public function testEmptySet(): void {

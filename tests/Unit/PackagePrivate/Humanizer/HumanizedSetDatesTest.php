@@ -6,21 +6,19 @@ namespace EDTF\Tests\Unit\PackagePrivate\Humanizer;
 
 use EDTF\PackagePrivate\Humanizer\HumanizedSetDates;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\HumanizedSetDates
- */
+#[CoversClass( HumanizedSetDates::class )]
 class HumanizedSetDatesTest extends TestCase {
 
-	/**
-	 * @dataProvider notUseListProvider
-	 */
+	#[DataProvider( 'notUseListProvider' )]
 	public function testShouldNotUseList( string ...$dates ): void {
 		$this->assertFalse( ( new HumanizedSetDates( $dates ) )->shouldUseList() );
 	}
 
-	public function notUseListProvider(): Generator {
+	public static function notUseListProvider(): Generator {
 		yield [];
 		yield [ '2020' ];
 		yield [ '2020', '2021' ];
@@ -55,14 +53,12 @@ class HumanizedSetDatesTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider useListProvider
-	 */
+	#[DataProvider( 'useListProvider' )]
 	public function testShouldUseList( string ...$dates ): void {
 		$this->assertTrue( ( new HumanizedSetDates( $dates ) )->shouldUseList() );
 	}
 
-	public function useListProvider(): Generator {
+	public static function useListProvider(): Generator {
 		yield 'Date with a comma' => [ '2020', 'July 1st, 2021' ];
 
 		yield 'Long total text' => [

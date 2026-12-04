@@ -35,7 +35,7 @@ jobs:
           key: composer-cache-php${{ matrix.php }}
 
       - name: Composer install
-        run: composer install --no-progress --no-suggest --no-interaction --prefer-dist --optimize-autoloader
+        run: composer install --no-progress --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Enable code coverage
         if: matrix.coverage
@@ -52,12 +52,40 @@ jobs:
 
       - name: Upload coverage results to Codecov
         if: matrix.coverage
-        uses: codecov/codecov-action@v1
+        uses: codecov/codecov-action@v5
         with:
+          token: ${{ secrets.CODECOV_GLOBAL_TOKEN }}
           name: phpunit-php${{ matrix.php }}
           flags: phpunit
           fail_ci_if_error: true
         continue-on-error: true
+
+  lowest-dependencies:
+    name: "PHPUnit PHP 8.2, lowest dependencies"
+
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: 8.2
+          extensions: mbstring
+          tools: composer
+
+      - uses: actions/checkout@v4
+
+      - name: Cache Composer cache
+        uses: actions/cache@v4
+        with:
+          path: ~/.composer/cache
+          key: composer-cache-php8.2-lowest
+
+      - name: Composer update to the lowest versions
+        run: composer update --prefer-lowest --no-progress --no-interaction --prefer-dist --optimize-autoloader
+
+      - name: PHPUnit
+        run: vendor/bin/phpunit --colors=always
 
   static-analysis:
     name: "Static Analysis"
@@ -81,7 +109,7 @@ jobs:
           key: composer-cache-php8.2
 
       - name: Composer install
-        run: composer install --no-progress --no-suggest --no-interaction --prefer-dist --optimize-autoloader
+        run: composer install --no-progress --no-interaction --prefer-dist --optimize-autoloader
 
       - name: Psalm
         run: php vendor/bin/psalm --threads=2 --output-format=github --shepherd --stats

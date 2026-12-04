@@ -3,4 +3,4 @@ composer.lock
 composer.phar
 vendor/
 build
-.phpunit.result.cache
+.phpunit.cache

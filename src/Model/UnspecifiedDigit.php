@@ -31,12 +31,10 @@ class UnspecifiedDigit {
 		$data = is_null( $data ) ? "" : $data;
 		$count = 0;
 		$lists = count_chars( $data, 1 );
-		if ( is_array( $lists ) ) {
-			foreach ( $lists as $i => $v ) {
-				// 88 is X char
-				if ( "X" === chr( $i ) ) {
-					$count = $v;
-				}
+		foreach ( $lists as $i => $v ) {
+			// 88 is X char
+			if ( "X" === chr( $i ) ) {
+				$count = $v;
 			}
 		}
 		return $count;

@@ -9,14 +9,16 @@ use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Carbon\CarbonFactory;
 use EDTF\PackagePrivate\Carbon\DatetimeFactoryException;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \EDTF\Model\ExtDate
- * @covers \EDTF\PackagePrivate\Carbon\CarbonFactory
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( ExtDate::class )]
+#[CoversClass( CarbonFactory::class )]
 class ExtDateTest extends TestCase {
 
 	use FactoryTrait;
@@ -39,8 +41,8 @@ class ExtDateTest extends TestCase {
 	 * @param int $expectedMin
 	 *
 	 * @throws RuntimeException
-	 * @dataProvider minDataProvider
 	 */
+	#[DataProvider( 'minDataProvider' )]
 	public function testGetMin( ExtDate $extDate, int $expectedMin ) {
 		$this->assertSame( $expectedMin, $extDate->getMin() );
 	}
@@ -48,9 +50,8 @@ class ExtDateTest extends TestCase {
 	/**
 	 * @param ExtDate $extDate
 	 * @param int $expectedMax
-	 *
-	 * @dataProvider maxDataProvider
 	 */
+	#[DataProvider( 'maxDataProvider' )]
 	public function testGetMax( ExtDate $extDate, int $expectedMax ) {
 		$this->assertSame( $expectedMax, $extDate->getMax() );
 	}
@@ -151,22 +152,18 @@ class ExtDateTest extends TestCase {
 		$this->assertNull( $date->getDay() );
 	}
 
-	/**
-	 * @dataProvider datePrecisionProvider
-	 */
+	#[DataProvider( 'datePrecisionProvider' )]
 	public function testPrecision( ExtDate $edtf, ?int $expectedPrecisionInt, string $expectedPrecisionString ): void {
 		$this->assertEquals( $expectedPrecisionInt, $edtf->precision() );
 		$this->assertEquals( $expectedPrecisionString, $edtf->precisionAsString() );
 	}
 
-	/**
-	 * @dataProvider isoDateProvider
-	 */
+	#[DataProvider( 'isoDateProvider' )]
 	public function testIsoDate( ExtDate $edtf, string $expectedIsoString ): void {
 		$this->assertSame( $expectedIsoString, $edtf->iso8601() );
 	}
 
-	public function datePrecisionProvider(): array {
+	public static function datePrecisionProvider(): array {
 		return [
 			[ new ExtDate( 2000 ), ExtDate::PRECISION_YEAR, 'year' ],
 			[ new ExtDate( 2001, 02 ), ExtDate::PRECISION_MONTH, 'month' ],
@@ -175,7 +172,7 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
-	public function minDataProvider(): array {
+	public static function minDataProvider(): array {
 		return [
 			[
 				new ExtDate( 1987, 10, 1 ),
@@ -192,7 +189,7 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
-	public function maxDataProvider(): array {
+	public static function maxDataProvider(): array {
 		return [
 			[
 				new ExtDate( 1987, 10, 1 ),
@@ -209,7 +206,7 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
-	public function isoDateProvider(): array {
+	public static function isoDateProvider(): array {
 		return [
 			[
 				new ExtDate( 1987 ),
@@ -257,14 +254,12 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider uniformQualificationProvider
-	 */
+	#[DataProvider( 'uniformQualificationProvider' )]
 	public function testIsUniformlyQualified( ExtDate $date ): void {
 		$this->assertTrue( $date->isUniformlyQualified() );
 	}
 
-	public function uniformQualificationProvider(): iterable {
+	public static function uniformQualificationProvider(): iterable {
 		yield [
 			new ExtDate( 1987, 10, 1 )
 		];
@@ -298,14 +293,12 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider mixedQualificationProvider
-	 */
+	#[DataProvider( 'mixedQualificationProvider' )]
 	public function testIsNotUniformlyQualified( ExtDate $date ): void {
 		$this->assertFalse( $date->isUniformlyQualified() );
 	}
 
-	public function mixedQualificationProvider(): iterable {
+	public static function mixedQualificationProvider(): iterable {
 		yield [
 			new ExtDate(
 				1987, 10, 1,

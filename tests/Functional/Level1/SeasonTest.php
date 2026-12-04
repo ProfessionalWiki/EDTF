@@ -4,13 +4,14 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level1;
 
+use EDTF\Model\Season;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\Model\Season
- * @covers \EDTF\PackagePrivate\Parser\Parser
- */
+#[CoversClass( Season::class )]
+#[CoversClass( Parser::class )]
 class SeasonTest extends TestCase {
 
 	use FactoryTrait;

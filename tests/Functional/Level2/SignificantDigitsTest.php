@@ -2,14 +2,17 @@
 
 namespace EDTF\Tests\Functional\Level2;
 
+use EDTF\Model\Interval;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Interval
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( Interval::class )]
 class SignificantDigitsTest extends TestCase {
 
 	use FactoryTrait;

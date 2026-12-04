@@ -2,12 +2,12 @@
 
 namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
+use EDTF\PackagePrivate\Parser\Time;
 use EDTF\PackagePrivate\Parser\Timezone;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Parser\Time
- */
+#[CoversClass( Time::class )]
 class TimezoneTest extends TestCase {
 
 	public function testCreateTimezoneWithTime() {

@@ -4,15 +4,19 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level1;
 
+use EDTF\Model\ExtDate;
+use EDTF\Model\ExtDateTime;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\ExtDate
- * @covers \EDTF\Model\ExtDateTime
- * @covers \EDTF\PackagePrivate\Parser\Parser
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( ExtDate::class )]
+#[CoversClass( ExtDateTime::class )]
+#[CoversClass( Parser::class )]
 class PrefixedYearTest extends TestCase {
 
 	use FactoryTrait;

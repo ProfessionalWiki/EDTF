@@ -6,18 +6,25 @@ namespace EDTF\Tests\Functional\Level2;
 
 use Carbon\Carbon;
 use EDTF\Model\ExtDate;
+use EDTF\Model\Set;
+use EDTF\Model\SetElement\OpenSetElement;
+use EDTF\Model\SetElement\RangeSetElement;
+use EDTF\Model\SetElement\SingleDateSetElement;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
 use OverflowException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Set
- * @covers \EDTF\Model\SetElement\SingleDateSetElement
- * @covers \EDTF\Model\SetElement\RangeSetElement
- * @covers \EDTF\Model\SetElement\OpenSetElement
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( Set::class )]
+#[CoversClass( SingleDateSetElement::class )]
+#[CoversClass( RangeSetElement::class )]
+#[CoversClass( OpenSetElement::class )]
 class SetRepresentationTest extends TestCase {
 
 	use FactoryTrait;
@@ -319,9 +326,7 @@ class SetRepresentationTest extends TestCase {
 		$this->assertEquals( new ExtDate( 2001, 3, 5 ), end( $dates ) );
 	}
 
-	/**
-	 * @dataProvider rangeOfMoreThanTheMaximumNumberOfDatesProvider
-	 */
+	#[DataProvider( 'rangeOfMoreThanTheMaximumNumberOfDatesProvider' )]
 	public function testRangeOfMoreThanTheMaximumNumberOfDatesCannotBeListed( string $edtf ): void {
 		$set = $this->createSet( $edtf );
 
@@ -329,7 +334,7 @@ class SetRepresentationTest extends TestCase {
 		$set->getDates();
 	}
 
-	public function rangeOfMoreThanTheMaximumNumberOfDatesProvider(): iterable {
+	public static function rangeOfMoreThanTheMaximumNumberOfDatesProvider(): iterable {
 		yield 'years' => [ '{0001..Y999999999}' ];
 		yield 'months' => [ '{0001-01..9999-12}' ];
 		yield 'days' => [ '{0001-01-01..9999-12-31}' ];

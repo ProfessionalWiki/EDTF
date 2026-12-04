@@ -5,24 +5,27 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional\Level1;
 
 use Carbon\Carbon;
+use EDTF\Model\ExtDate;
+use EDTF\Model\UnspecifiedDigit;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 /**
- * @covers \EDTF\Model\ExtDate
- * @covers \EDTF\Model\UnspecifiedDigit
- *
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( ExtDate::class )]
+#[CoversClass( UnspecifiedDigit::class )]
 class UnspecifiedDigitTest extends TestCase {
 
 	use FactoryTrait;
 
 	/**
-	 * @dataProvider unspecifiedYear
 	 * @throws RuntimeException
 	 */
+	#[DataProvider( 'unspecifiedYear' )]
 	public function testWithUnspecifiedYear( string $input, int $expectedYear, int $expectedMin, int $expectedMax ) {
 		$d = $this->createExtDate( $input );
 		$this->assertTrue( $d->unspecified() );
@@ -52,9 +55,9 @@ class UnspecifiedDigitTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider unspecifiedDay
 	 * @throws RuntimeException
 	 */
+	#[DataProvider( 'unspecifiedDay' )]
 	public function testWithUnspecifiedDay( string $input, int $expectedYear, int $expectedMonth, $expectedDay, int $expectedMin, int $expectedMax ) {
 		$d = $this->createExtDate( $input );
 		$this->assertTrue( $d->unspecified() );
@@ -91,7 +94,7 @@ class UnspecifiedDigitTest extends TestCase {
 
 	// TODO: check more cases
 
-	public function unspecifiedYear() {
+	public static function unspecifiedYear() {
 		return [
 			[
 				'201X',
@@ -114,7 +117,7 @@ class UnspecifiedDigitTest extends TestCase {
 		];
 	}
 
-	public function unspecifiedDay() {
+	public static function unspecifiedDay() {
 		return [
 			[
 				'1985-04-XX',

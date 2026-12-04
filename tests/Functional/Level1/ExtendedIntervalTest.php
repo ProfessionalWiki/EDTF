@@ -4,14 +4,17 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level1;
 
+use EDTF\Model\Interval;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Interval
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( Interval::class )]
 class ExtendedIntervalTest extends TestCase {
 
 	use FactoryTrait;

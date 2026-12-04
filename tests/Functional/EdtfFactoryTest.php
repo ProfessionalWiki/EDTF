@@ -8,11 +8,11 @@ use EDTF\EdtfFactory;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Season;
 use EDTF\Model\Set;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\EdtfFactory
- */
+#[CoversClass( EdtfFactory::class )]
 class EdtfFactoryTest extends TestCase {
 
 	public function testHumanizationEnglish(): void {
@@ -36,9 +36,7 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider englishHumanizationProvider
-	 */
+	#[DataProvider( 'englishHumanizationProvider' )]
 	public function testHumanizationInEnglishHasEnglishOrdinalsAndCapitals(
 		string $languageCode,
 		string $fallbackLanguageCode
@@ -57,9 +55,7 @@ class EdtfFactoryTest extends TestCase {
 		yield 'language and fallback language without translations' => [ '404', '405' ];
 	}
 
-	/**
-	 * @dataProvider frenchHumanizationProvider
-	 */
+	#[DataProvider( 'frenchHumanizationProvider' )]
 	public function testHumanizationInFrenchHasFrenchOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
 		$this->assertSame(
 			'12 avril 1985',

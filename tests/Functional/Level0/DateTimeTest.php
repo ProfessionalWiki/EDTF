@@ -4,14 +4,17 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level0;
 
+use EDTF\Model\ExtDateTime;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\ExtDateTime
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( ExtDateTime::class )]
 class DateTimeTest extends TestCase {
 
 	use FactoryTrait;

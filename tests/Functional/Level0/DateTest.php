@@ -5,15 +5,17 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional\Level0;
 
 use EDTF\Model\ExtDate;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\ExtDate
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( ExtDate::class )]
 class DateTest extends TestCase {
 
 	use FactoryTrait;

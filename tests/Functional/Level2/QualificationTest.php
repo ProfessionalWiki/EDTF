@@ -4,15 +4,19 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level2;
 
+use EDTF\Model\ExtDate;
+use EDTF\Model\Qualification;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\ExtDate
- * @covers \EDTF\Model\Qualification
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( ExtDate::class )]
+#[CoversClass( Qualification::class )]
 class QualificationTest extends TestCase {
 
 	use FactoryTrait;

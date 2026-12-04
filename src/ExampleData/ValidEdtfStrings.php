@@ -9,7 +9,9 @@ use Generator;
 /**
  * Valid EDTF strings that can be used for automated testing.
  *
- * @codeCoverageIgnore (since PHPUnit fails to mark code executed via dataProvider as covered)
+ * Ignored for coverage, since PHPUnit fails to mark code executed via dataProvider as covered.
+ *
+ * @codeCoverageIgnore
  */
 class ValidEdtfStrings {
 

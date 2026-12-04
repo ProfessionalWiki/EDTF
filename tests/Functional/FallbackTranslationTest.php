@@ -3,13 +3,15 @@
 namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfFactory;
+use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFileLoader;
+use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\EdtfFactory
- * @covers \EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer
- * @covers \EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFileLoader
- */
+#[CoversClass( EdtfFactory::class )]
+#[CoversClass( InternationalizedHumanizer::class )]
+#[CoversClass( JsonFileLoader::class )]
 class FallbackTranslationTest extends TestCase {
 
 	public function testFallbackEnglishTranslationForMissingJson(): void {
@@ -32,9 +34,7 @@ class FallbackTranslationTest extends TestCase {
 		$this->assertSame( "January 1980", $this->humanizeJanuary1980( '404', '404' ) );
 	}
 
-	/**
-	 * @dataProvider codeThatIsNotAPlainLanguageCodeProvider
-	 */
+	#[DataProvider( 'codeThatIsNotAPlainLanguageCodeProvider' )]
 	public function testCodeThatIsNotAPlainLanguageCodeFallsBackToTheFallbackLanguage( string $languageCode ): void {
 		$this->assertSame( "Januar 1980", $this->humanizeJanuary1980( $languageCode, 'de' ) );
 	}
@@ -58,8 +58,8 @@ class FallbackTranslationTest extends TestCase {
 
 	/**
 	 * Catches a lost English fallback only while a shipped language lacks a message that 197X needs.
-	 * @dataProvider shippedLanguageCodeProvider
 	 */
+	#[DataProvider( 'shippedLanguageCodeProvider' )]
 	public function testShippedLanguageThatIsItsOwnFallbackHumanizesAsWithTheDefaultFallback( string $languageCode ): void {
 		$year = EdtfFactory::newParser()->parse( '197X' )->getEdtfValue();
 

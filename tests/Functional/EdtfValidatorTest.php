@@ -5,30 +5,34 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional;
 
 use EDTF\ExampleData\ValidEdtfStrings;
+use EDTF\PackagePrivate\LeapYears;
+use EDTF\PackagePrivate\Parser\Date;
+use EDTF\PackagePrivate\Parser\Parser;
+use EDTF\PackagePrivate\Parser\ParserValidator;
 use EDTF\PackagePrivate\Validator;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\PreserveGlobalState;
+use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Validator
- * @covers \EDTF\ExampleData\ValidEdtfStrings
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\PackagePrivate\Parser\Date
- * @covers \EDTF\PackagePrivate\Parser\ParserValidator
- * @covers \EDTF\PackagePrivate\LeapYears
- */
+#[CoversClass( Validator::class )]
+#[CoversClass( ValidEdtfStrings::class )]
+#[CoversClass( Parser::class )]
+#[CoversClass( Date::class )]
+#[CoversClass( ParserValidator::class )]
+#[CoversClass( LeapYears::class )]
 class EdtfValidatorTest extends TestCase {
 
-	/**
-	 * @dataProvider validValueProvider
-	 */
+	#[DataProvider( 'validValueProvider' )]
 	public function testValidEdtf( string $validEdtf ): void {
 		$this->assertTrue(
 			Validator::newInstance()->isValidEdtf( $validEdtf )
 		);
 	}
 
-	public function validValueProvider(): Generator {
+	public static function validValueProvider(): Generator {
 		foreach ( ValidEdtfStrings::all() as $key => $value ) {
 			yield $key => [ $value ];
 		}
@@ -71,16 +75,14 @@ class EdtfValidatorTest extends TestCase {
 		yield 'exponential year 0' => [ 'Y0E5' ];
 	}
 
-	/**
-	 * @dataProvider invalidValueProvider
-	 */
+	#[DataProvider( 'invalidValueProvider' )]
 	public function testInvalidEdtf( string $invalidEdtf ): void {
 		$this->assertFalse(
 			Validator::newInstance()->isValidEdtf( $invalidEdtf )
 		);
 	}
 
-	public function invalidValueProvider(): Generator {
+	public static function invalidValueProvider(): Generator {
 		yield 'empty string' => [ '' ];
 		yield 'Question mark (https://github.com/ProfessionalWiki/EDTF/issues/74)' => [ '?' ];
 		yield 'random stuff' => [ '~=[,,_,,]:3' ];
@@ -235,11 +237,10 @@ class EdtfValidatorTest extends TestCase {
 
 	/**
 	 * In a separate process, since the peak memory of earlier tests would exceed the ceiling.
-	 *
-	 * @runInSeparateProcess
-	 * @preserveGlobalState disabled
-	 * @dataProvider deeplyNestedSetProvider
 	 */
+	#[RunInSeparateProcess]
+	#[PreserveGlobalState( false )]
+	#[DataProvider( 'deeplyNestedSetProvider' )]
 	public function testRejectingDeeplyNestedSetTakesLittleMemory( string $deeplyNestedSet ): void {
 		$memoryCeiling = memory_get_usage() + 10000000;
 
@@ -249,7 +250,7 @@ class EdtfValidatorTest extends TestCase {
 		$this->assertLessThan( $memoryCeiling, memory_get_peak_usage() );
 	}
 
-	public function deeplyNestedSetProvider(): Generator {
+	public static function deeplyNestedSetProvider(): Generator {
 		yield 'sets of all members' => [ str_repeat( '{', 3000 ) . '2000' . str_repeat( '}', 3000 ) ];
 		yield 'sets of one member' => [ str_repeat( '[', 3000 ) . '2000' . str_repeat( ']', 3000 ) ];
 		yield 'set ranges' => [ str_repeat( '{', 1000 ) . '2000' . str_repeat( '..2001}', 1000 ) ];

@@ -3,11 +3,10 @@
 namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
 use EDTF\PackagePrivate\Parser\Time;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Parser\Time
- */
+#[CoversClass( Time::class )]
 class TimeTest extends TestCase {
 
 	public function testCreateZeroTime() {

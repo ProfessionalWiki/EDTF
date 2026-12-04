@@ -7,12 +7,14 @@ namespace EDTF\Tests\Unit\Model;
 use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\ExtDateTime
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( ExtDateTime::class )]
 class ExtDateTimeTest extends TestCase {
 
 	use FactoryTrait;
@@ -64,14 +66,12 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 300, $date->getTimezoneOffset() );
 	}
 
-	/**
-	 * @dataProvider iso8601Provider
-	 */
+	#[DataProvider( 'iso8601Provider' )]
 	public function testIso8601WritesTheGivenDateTimeAndOffset( string $edtf, string $expectedIso8601 ): void {
 		$this->assertSame( $expectedIso8601, $this->createExtDateTime( $edtf )->iso8601() );
 	}
 
-	public function iso8601Provider(): iterable {
+	public static function iso8601Provider(): iterable {
 		yield 'afternoon' => [ '1985-04-12T23:20:30', '1985-04-12T23:20:30' ];
 		yield 'midnight' => [ '1985-04-12T00:00:00', '1985-04-12T00:00:00' ];
 
@@ -82,14 +82,12 @@ class ExtDateTimeTest extends TestCase {
 		yield 'negative year with offset' => [ '-0045-04-12T13:00:00+05', '-0045-04-12T13:00:00+05:00' ];
 	}
 
-	/**
-	 * @dataProvider defaultTimeZoneIndependenceProvider
-	 */
+	#[DataProvider( 'defaultTimeZoneIndependenceProvider' )]
 	public function testIso8601DoesNotDependOnDefaultTimeZone( string $edtf, string $expectedIso8601 ): void {
 		$this->assertSame( $expectedIso8601, $this->iso8601WithDefaultTimeZone( $edtf, 'Europe/Berlin' ) );
 	}
 
-	public function defaultTimeZoneIndependenceProvider(): iterable {
+	public static function defaultTimeZoneIndependenceProvider(): iterable {
 		yield 'offset' => [ '1985-04-12T23:20:30+04:30', '1985-04-12T23:20:30+04:30' ];
 		yield 'local time skipped by a daylight saving change' => [ '1985-03-31T02:30:00', '1985-03-31T02:30:00' ];
 	}

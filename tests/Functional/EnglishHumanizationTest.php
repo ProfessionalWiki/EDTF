@@ -6,20 +6,26 @@ namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfFactory;
 use EDTF\HumanizationResult;
+use EDTF\Model\Interval;
+use EDTF\Model\IntervalSide;
+use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
+use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
+use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
+use EDTF\PackagePrivate\Parser\Parser;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer
- * @covers \EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Interval
- * @covers \EDTF\Model\IntervalSide
- * @covers \EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy
- */
+#[CoversClass( InternationalizedHumanizer::class )]
+#[CoversClass( PrivateStructuredHumanizer::class )]
+#[CoversClass( Parser::class )]
+#[CoversClass( Interval::class )]
+#[CoversClass( IntervalSide::class )]
+#[CoversClass( EnglishStrategy::class )]
 class EnglishHumanizationTest extends TestCase {
 
-	public function humanizationProvider(): Generator {
+	public static function humanizationProvider(): Generator {
 		yield 'Full date' => [ '1975-07-01', 'July 1st, 1975' ];
 		yield 'Year and month' => [ '1975-07', 'July 1975' ];
 		yield 'Year only' => [ '1975', '1975' ];
@@ -139,9 +145,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC April 12th, 1985' ];
 	}
 
-	/**
-	 * @dataProvider humanizationProvider
-	 */
+	#[DataProvider( 'humanizationProvider' )]
 	public function testHumanization( string $edtf, string $humanized ): void {
 		$this->assertSame(
 			$humanized,
@@ -151,9 +155,7 @@ class EnglishHumanizationTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider setHumanizationProvider
-	 */
+	#[DataProvider( 'setHumanizationProvider' )]
 	public function testSetHumanization( string $edtf, string $humanized ): void {
 		$this->assertSame(
 			$humanized,
@@ -163,7 +165,7 @@ class EnglishHumanizationTest extends TestCase {
 		);
 	}
 
-	public function setHumanizationProvider(): Generator {
+	public static function setHumanizationProvider(): Generator {
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];

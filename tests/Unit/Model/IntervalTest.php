@@ -7,12 +7,14 @@ use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\Interval
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Interval::class )]
 class IntervalTest extends TestCase {
 
 	public function testCannotCreateIntervalWithTwoOpenSides(): void {
@@ -116,51 +118,43 @@ class IntervalTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider sideWithoutDateProvider
-	 */
+	#[DataProvider( 'sideWithoutDateProvider' )]
 	public function testMinWithoutStartDateIsEarliestTimestamp( IntervalSide $start ): void {
 		$interval = new Interval( $start, IntervalSide::newFromDate( new ExtDate( 1985 ) ) );
 
 		$this->assertSame( PHP_INT_MIN, $interval->getMin() );
 	}
 
-	/**
-	 * @dataProvider sideWithoutDateProvider
-	 */
+	#[DataProvider( 'sideWithoutDateProvider' )]
 	public function testMaxWithoutEndDateIsLatestTimestamp( IntervalSide $end ): void {
 		$interval = new Interval( IntervalSide::newFromDate( new ExtDate( 1985 ) ), $end );
 
 		$this->assertSame( PHP_INT_MAX, $interval->getMax() );
 	}
 
-	public function sideWithoutDateProvider(): iterable {
+	public static function sideWithoutDateProvider(): iterable {
 		yield 'open' => [ IntervalSide::newOpenInterval() ];
 		yield 'unknown' => [ IntervalSide::newUnknownInterval() ];
 	}
 
-	/**
-	 * @dataProvider endBeforeStartProvider
-	 */
+	#[DataProvider( 'endBeforeStartProvider' )]
 	public function testEndCannotBeBeforeStart( ExtDate $start, ExtDate $end ): void {
 		$this->expectException( InvalidArgumentException::class );
 		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
 	}
 
-	public function endBeforeStartProvider(): iterable {
+	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2021, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 1985, 6 ), new ExtDate( 1985, 4 ) ];
 	}
 
-	/**
-	 * @dataProvider overlappingSidesProvider
-	 */
+	#[DataProvider( 'overlappingSidesProvider' )]
 	public function testEndCanOverlapStart( ExtDate $start, ExtDate $end ): void {
 		$this->expectNotToPerformAssertions();
 		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
 	}
 
-	public function overlappingSidesProvider(): iterable {
+	public static function overlappingSidesProvider(): iterable {
 		yield 'the same date' => [ new ExtDate( 2020, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'a month to the year it is in' => [ new ExtDate( 1985, 4 ), new ExtDate( 1985 ) ];
 		yield 'a year to a month in it' => [ new ExtDate( 1985 ), new ExtDate( 1985, 6 ) ];

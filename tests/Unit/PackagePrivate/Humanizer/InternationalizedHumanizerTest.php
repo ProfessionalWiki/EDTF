@@ -17,11 +17,11 @@ use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\Tests\TestDoubles\MessageBuilderSpy;
 use Generator;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer
- */
+#[CoversClass( InternationalizedHumanizer::class )]
 class InternationalizedHumanizerTest extends TestCase {
 
 	private MessageBuilderSpy $messageBuilderSpy;
@@ -34,9 +34,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->humanizer = new InternationalizedHumanizer( $this->messageBuilderSpy, new EnglishStrategy() );
 	}
 
-	/**
-	 * @dataProvider seasonProvider
-	 */
+	#[DataProvider( 'seasonProvider' )]
 	public function testSeasons( string $expected, Season $season ): void {
 		$this->assertHumanizes( $expected, $season );
 	}
@@ -111,7 +109,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
-	public function seasonProvider(): Generator {
+	public static function seasonProvider(): Generator {
 		yield [ 'Spring 2001', new Season( 2001, 21 ) ];
 		yield [ 'Summer 1234', new Season( 1234, 22 ) ];
 		yield [ 'Autumn 10000', new Season( 10000, 23 ) ];
@@ -123,14 +121,12 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield [ 'Autumn (Southern Hemisphere) 2001', new Season( 2001, 31 ) ];
 	}
 
-	/**
-	 * @dataProvider simpleDateProvider
-	 */
+	#[DataProvider( 'simpleDateProvider' )]
 	public function testSimpleDates( string $expected, ExtDate $date ): void {
 		$this->assertHumanizes( $expected, $date );
 	}
 
-	public function simpleDateProvider(): Generator {
+	public static function simpleDateProvider(): Generator {
 		yield [ 'January 1st, 2021', new ExtDate( 2021, 1, 1 ) ];
 		yield [ 'February 9th, 2021', new ExtDate( 2021, 2, 9 ) ];
 		yield [ 'March 13th, 2021', new ExtDate( 2021, 3, 13 ) ];

@@ -4,15 +4,18 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level1;
 
+use EDTF\Model\ExtDateTime;
+use EDTF\Model\Interval;
+use EDTF\Model\Qualification;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\Interval
- * @covers \EDTF\Model\ExtDateTime
- * @covers \EDTF\Model\Qualification
- */
+#[CoversClass( Parser::class )]
+#[CoversClass( Interval::class )]
+#[CoversClass( ExtDateTime::class )]
+#[CoversClass( Qualification::class )]
 class QualificationTest extends TestCase {
 
 	use FactoryTrait;
