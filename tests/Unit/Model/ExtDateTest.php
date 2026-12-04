@@ -33,14 +33,22 @@ class ExtDateTest extends TestCase {
 		$this->assertSame( $u, $d->getUnspecifiedDigit() );
 	}
 
-	#[DataProvider( 'minDataProvider' )]
-	public function testGetMin( ExtDate $extDate, int $expectedMin ): void {
-		$this->assertSame( $expectedMin, $extDate->getMin() );
+	#[DataProvider( 'boundsProvider' )]
+	public function testDateWithoutUnspecifiedDigitsSpansItsDays( ExtDate $date, string $firstDay, string $lastDay ): void {
+		$this->assertSame(
+			[ UtcTimestamp::of( $firstDay ), UtcTimestamp::of( $lastDay . 'T23:59:59' ) ],
+			[ $date->getMin(), $date->getMax() ]
+		);
 	}
 
-	#[DataProvider( 'maxDataProvider' )]
-	public function testGetMax( ExtDate $extDate, int $expectedMax ): void {
-		$this->assertSame( $expectedMax, $extDate->getMax() );
+	public static function boundsProvider(): iterable {
+		yield 'day' => [ new ExtDate( 1985, 4, 12 ), '1985-04-12', '1985-04-12' ];
+		yield 'month of 30 days' => [ new ExtDate( 1985, 4 ), '1985-04-01', '1985-04-30' ];
+		yield 'year' => [ new ExtDate( 1985 ), '1985-01-01', '1985-12-31' ];
+		yield 'February of a common year' => [ new ExtDate( 1900, 2 ), '1900-02-01', '1900-02-28' ];
+		yield 'February of a leap year' => [ new ExtDate( 2000, 2 ), '2000-02-01', '2000-02-29' ];
+		yield 'year 0' => [ new ExtDate( 0 ), '0000-01-01', '0000-12-31' ];
+		yield 'negative year' => [ new ExtDate( -45 ), '-0045-01-01', '-0045-12-31' ];
 	}
 
 	public function testBoundsAreInUtcWhateverTheDefaultTimeZone(): void {
@@ -156,40 +164,6 @@ class ExtDateTest extends TestCase {
 			[ new ExtDate( 2001, 02 ), ExtDate::PRECISION_MONTH, 'month' ],
 			[ new ExtDate( 2001, 2, 24 ), ExtDate::PRECISION_DAY, 'day' ],
 			[ new ExtDate(), ExtDate::PRECISION_YEAR, 'year' ],
-		];
-	}
-
-	public static function minDataProvider(): array {
-		return [
-			[
-				new ExtDate( 1987, 10, 1 ),
-				UtcTimestamp::of( '1987-10-01' )
-			],
-			[
-				new ExtDate( 1987 ),
-				UtcTimestamp::of( '1987-01-01' )
-			],
-			[
-				new ExtDate( 1987, 12 ),
-				UtcTimestamp::of( '1987-12-01' )
-			]
-		];
-	}
-
-	public static function maxDataProvider(): array {
-		return [
-			[
-				new ExtDate( 1987, 10, 1 ),
-				UtcTimestamp::of( '1987-10-01T23:59:59' )
-			],
-			[
-				new ExtDate( 1988 ),
-				UtcTimestamp::of( '1988-12-31T23:59:59' )
-			],
-			[
-				new ExtDate( 1987, 2 ),
-				UtcTimestamp::of( '1987-02-28T23:59:59' )
-			]
 		];
 	}
 

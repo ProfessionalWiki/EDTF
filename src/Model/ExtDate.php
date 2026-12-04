@@ -62,31 +62,33 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	public function getMin(): int {
-		return $this->calculateMin();
+		$year = $this->yearWithUnspecifiedDigitsAsZero();
+
+		if ( $year === null ) {
+			return 0; // FIXME: this is not correct
+		}
+
+		if ( $this->unspecifiedDigit->unspecified() ) {
+			return Calendar::startOfDay( ...$this->possibleDates()->earliest() );
+		}
+
+		return Calendar::startOfDay( $year, $this->month ?? 1, $this->day ?? 1 );
 	}
 
 	public function getMax(): int {
-		return $this->calculateMax();
-	}
+		$year = $this->yearWithUnspecifiedDigitsAsZero();
 
-	private function calculateMin(): int {
-		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
+		if ( $year === null ) {
 			return 0; // FIXME: this is not correct
 		}
 
-		[ $year, $month, $day ] = $this->possibleDates()->earliest();
-
-		return Calendar::startOfDay( $year, $month, $day );
-	}
-
-	private function calculateMax(): int {
-		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
-			return 0; // FIXME: this is not correct
+		if ( $this->unspecifiedDigit->unspecified() ) {
+			return Calendar::endOfDay( ...$this->possibleDates()->latest() );
 		}
 
-		[ $year, $month, $day ] = $this->possibleDates()->latest();
+		$month = $this->month ?? 12;
 
-		return Calendar::endOfDay( $year, $month, $day );
+		return Calendar::endOfDay( $year, $month, $this->day ?? Calendar::daysInMonth( $year, $month ) );
 	}
 
 	/**
