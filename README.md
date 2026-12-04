@@ -58,9 +58,8 @@ $edtfValue->covers(\EDTF\EdtfValue $anotherValue); // bool
 ```
 
 ```php
-$edtfDate->getYear(); // int
-$edtfDate->isOpenInterval(); // bool
-$edtfDate->getQualification(); // \EDTF\Qualification
+$edtfDate->getYear(); // ?int
+$edtfDate->getQualification(); // \EDTF\Model\Qualification
 ```
 
 ## EDTF support and limits
