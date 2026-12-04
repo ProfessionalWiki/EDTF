@@ -5,16 +5,14 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\PackagePrivate\Humanizer;
 
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy
- */
+#[CoversClass( EnglishStrategy::class )]
 class EnglishStrategyTest extends TestCase {
 
-	/**
-	 * @dataProvider ordinalProvider
-	 */
+	#[DataProvider( 'ordinalProvider' )]
 	public function testOrdinals( int $number, string $expected ): void {
 		$this->assertSame(
 			$expected,
@@ -22,7 +20,7 @@ class EnglishStrategyTest extends TestCase {
 		);
 	}
 
-	public function ordinalProvider(): iterable {
+	public static function ordinalProvider(): iterable {
 		yield [ 0, '0th' ];
 		yield [ 1, '1st' ];
 		yield [ 2, '2nd' ];

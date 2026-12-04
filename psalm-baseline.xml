@@ -1,8 +1,35 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<files psalm-version="4.7.0@d4377c0baf3ffbf0b1ec6998e8d1be2a40971005">
+<files psalm-version="6.21.4@72023213487628df0bc5b2e02d68cbac614b7ef5">
   <file src="src/PackagePrivate/Humanizer/Internationalization/ArrayMessageBuilder.php">
-    <MixedArgumentTypeCoercion occurrences="1">
-      <code>fn( int $key ) =&gt; '$' . (string)( $key + 1 )</code>
+    <InvalidNullableReturnType>
+      <code><![CDATA[string]]></code>
+    </InvalidNullableReturnType>
+    <MixedArgumentTypeCoercion>
+      <code><![CDATA[fn( int $key ) => '$' . (string)( $key + 1 )]]></code>
     </MixedArgumentTypeCoercion>
+    <NullableReturnStatement>
+      <code><![CDATA[preg_replace_callback(
+			'/{{PLURAL:(.*?)\|(.*?)}}/i',
+			function ( array $matches ) use ( $arguments ) {
+				$argumentKey = intval( str_replace( '$', '', $matches[1] ) ) -1;
+
+				if ( !array_key_exists( $argumentKey, $arguments ) ) {
+					return "";
+				}
+
+				$forms = explode( '|', $matches[2] );
+				$count = (int)$arguments[$argumentKey];
+
+				return $forms[(int)( $count > 1 )];
+			},
+			$messageTemplate
+		)]]></code>
+    </NullableReturnStatement>
+  </file>
+  <file src="src/PackagePrivate/Humanizer/InternationalizedHumanizer.php">
+    <PossiblyNullArgument>
+      <code><![CDATA[$lastName]]></code>
+      <code><![CDATA[array_pop( $parts )]]></code>
+    </PossiblyNullArgument>
   </file>
 </files>

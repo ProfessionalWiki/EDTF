@@ -3,11 +3,10 @@
 namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
 use EDTF\PackagePrivate\Parser\Qualification;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Parser\Qualification
- */
+#[CoversClass( Qualification::class )]
 class QualificationTest extends TestCase {
 
 	public function testCreateQualification() {

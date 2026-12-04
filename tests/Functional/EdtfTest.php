@@ -6,12 +6,13 @@ namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\Parser\Parser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
 class EdtfTest extends TestCase {
 
 	private function edtf( string $input ): EdtfValue {

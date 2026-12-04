@@ -11,11 +11,11 @@ use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\UnspecifiedDigit;
 use InvalidArgumentException;
 use OverflowException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\Model\SetElement\RangeSetElement
- */
+#[CoversClass( RangeSetElement::class )]
 class RangeSetElementTest extends TestCase {
 
 	public function testPrecisionMustMatch(): void {
@@ -44,15 +44,13 @@ class RangeSetElementTest extends TestCase {
 		);
 	}
 
-	/**
-	 * @dataProvider endBeforeStartProvider
-	 */
+	#[DataProvider( 'endBeforeStartProvider' )]
 	public function testEndCannotBeBeforeStart( ExtDate $start, ExtDate $end ): void {
 		$this->expectException( InvalidArgumentException::class );
 		new RangeSetElement( $start, $end );
 	}
 
-	public function endBeforeStartProvider(): iterable {
+	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2000, 6 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2001, 4 ) ];
 	}

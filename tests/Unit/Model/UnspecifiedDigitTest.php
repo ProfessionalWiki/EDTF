@@ -4,12 +4,14 @@ namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\UnspecifiedDigit;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\UnspecifiedDigit
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( UnspecifiedDigit::class )]
 class UnspecifiedDigitTest extends TestCase {
 
 	public function testDefaultValue() {
@@ -66,14 +68,12 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertFalse( ( new UnspecifiedDigit( '1985', 'X1' ) )->monthHasOnlyLastDigitUnspecified() );
 	}
 
-	/**
-	 * @dataProvider qualifiedMonthProvider
-	 */
+	#[DataProvider( 'qualifiedMonthProvider' )]
 	public function testMonthDigitsLeaveOutTheQualifiersAroundThem( string $rawMonth ) {
 		$this->assertSame( 'X1', ( new UnspecifiedDigit( '1985', $rawMonth ) )->monthDigits() );
 	}
 
-	public function qualifiedMonthProvider(): iterable {
+	public static function qualifiedMonthProvider(): iterable {
 		yield 'qualifier before' => [ '?X1' ];
 		yield 'qualifier after' => [ 'X1~' ];
 	}

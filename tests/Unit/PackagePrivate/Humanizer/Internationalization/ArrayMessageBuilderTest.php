@@ -6,11 +6,10 @@ namespace EDTF\Tests\Unit\PackagePrivate\Humanizer\Internationalization;
 
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\UnknownMessageKey;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder
- */
+#[CoversClass( ArrayMessageBuilder::class )]
 class ArrayMessageBuilderTest extends TestCase {
 
 	public function testWhenMessageKeyIsNotKnown_exceptionIsThrown(): void {

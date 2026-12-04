@@ -7,16 +7,21 @@ namespace EDTF\Tests\Functional\Level2;
 use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\UnspecifiedDigit;
+use EDTF\PackagePrivate\LeapYears;
+use EDTF\PackagePrivate\Parser\Parser;
+use EDTF\PackagePrivate\PossibleDates;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\Model\ExtDate
- * @covers \EDTF\PackagePrivate\PossibleDates
- * @covers \EDTF\PackagePrivate\LeapYears
  * @package EDTF\Tests\Functional
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( ExtDate::class )]
+#[CoversClass( PossibleDates::class )]
+#[CoversClass( LeapYears::class )]
 class UnspecifiedDigitTest extends TestCase {
 
 	use FactoryTrait;
@@ -87,9 +92,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( Carbon::create( -2009, 12, 29 )->getTimestamp(), $d->getMin() );
 	}
 
-	/**
-	 * @dataProvider unspecifiedMonthOrDayDigitProvider
-	 */
+	#[DataProvider( 'unspecifiedMonthOrDayDigitProvider' )]
 	public function testUnspecifiedMonthOrDayDigitSpansTheRealDatesItAllows( string $edtf, string $firstDay, string $lastDay ) {
 		$d = $this->createExtDate( $edtf );
 
@@ -97,7 +100,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( Carbon::parse( $lastDay )->endOfDay()->getTimestamp(), $d->getMax() );
 	}
 
-	public function unspecifiedMonthOrDayDigitProvider(): iterable {
+	public static function unspecifiedMonthOrDayDigitProvider(): iterable {
 		yield 'month that can be January or November' => [ '1985-X1', '1985-01-01', '1985-11-30' ];
 		yield 'month that can be February or December' => [ '2000-X2', '2000-02-01', '2000-12-31' ];
 		yield 'month that can only be October' => [ '2000-X0', '2000-10-01', '2000-10-31' ];
@@ -138,14 +141,12 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( [], $this->createExtDate( '2000-0X-31' )->getPossibleDaysOfMonth( 2 ) );
 	}
 
-	/**
-	 * @dataProvider precisionProvider
-	 */
+	#[DataProvider( 'precisionProvider' )]
 	public function testPrecisionCountsAMonthOrDayWithOneUnspecifiedDigit( string $edtf, string $precision ) {
 		$this->assertSame( $precision, $this->createExtDate( $edtf )->precisionAsString() );
 	}
 
-	public function precisionProvider(): iterable {
+	public static function precisionProvider(): iterable {
 		yield 'month with an unspecified first digit' => [ '2000-X0', 'month' ];
 		yield 'fully unspecified month' => [ '1985-XX', 'year' ];
 		yield 'day with an unspecified first digit' => [ '1985-04-X0', 'day' ];

@@ -5,17 +5,16 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\PackagePrivate;
 
 use EDTF\PackagePrivate\SaneParser;
+use EDTF\ParsingResult;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\PackagePrivate\SaneParser
- * @covers \EDTF\ParsingResult
- */
+#[CoversClass( SaneParser::class )]
+#[CoversClass( ParsingResult::class )]
 class SaneParserTest extends TestCase {
 
-	/**
-	 * @dataProvider errorMessageProvider
-	 */
+	#[DataProvider( 'errorMessageProvider' )]
 	public function testInvalidEdtfResultsInErrorMessage( string $input, string $expectedError ): void {
 		$parser = new SaneParser();
 
@@ -25,7 +24,7 @@ class SaneParserTest extends TestCase {
 		);
 	}
 
-	public function errorMessageProvider(): iterable {
+	public static function errorMessageProvider(): iterable {
 		yield [ '', "Can't create EDTF from empty string" ];
 		yield [ "2000\n", 'EDTF cannot contain line breaks or tabs' ];
 		yield [ "\t2000", 'EDTF cannot contain line breaks or tabs' ];

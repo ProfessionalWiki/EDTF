@@ -7,14 +7,16 @@ namespace EDTF\Tests\Functional\Level0;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
 use EDTF\Model\Season;
+use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\Interval
- * @covers \EDTF\PackagePrivate\Parser\Parser
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Interval::class )]
+#[CoversClass( Parser::class )]
 class IntervalTest extends TestCase {
 
 	use FactoryTrait;

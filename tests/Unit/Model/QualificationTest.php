@@ -5,12 +5,14 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\Qualification;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\Qualification
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Qualification::class )]
 class QualificationTest extends TestCase {
 
 	public function testUncertain(): void {
@@ -50,14 +52,12 @@ class QualificationTest extends TestCase {
 		$this->assertTrue( $qualification->isFullyKnown() );
 	}
 
-	/**
-	 * @dataProvider notFullyKnownProvider
-	 */
+	#[DataProvider( 'notFullyKnownProvider' )]
 	public function testIsNotFullyKnown( Qualification $qualification ): void {
 		$this->assertFalse( $qualification->isFullyKnown() );
 	}
 
-	public function notFullyKnownProvider(): iterable {
+	public static function notFullyKnownProvider(): iterable {
 		yield [
 			new Qualification(
 				Qualification::UNCERTAIN,

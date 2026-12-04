@@ -10,12 +10,11 @@ use EDTF\Model\SetElement;
 use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use OverflowException;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
-/**
- * @covers \EDTF\Model\Set
- * @covers \EDTF\Model\SetElement\SingleDateSetElement
- */
+#[CoversClass( Set::class )]
+#[CoversClass( SingleDateSetElement::class )]
 class SetTest extends TestCase {
 
 	public function testIsEmpty(): void {

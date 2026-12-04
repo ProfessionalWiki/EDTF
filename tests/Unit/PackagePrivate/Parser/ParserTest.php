@@ -6,20 +6,28 @@ namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
+use EDTF\PackagePrivate\Parser\Date;
+use EDTF\PackagePrivate\Parser\ParsedData;
 use EDTF\PackagePrivate\Parser\Parser;
+use EDTF\PackagePrivate\Parser\Qualification;
+use EDTF\PackagePrivate\Parser\RegexMatchesMapper;
+use EDTF\PackagePrivate\Parser\Time;
+use EDTF\PackagePrivate\Parser\Timezone;
 use InvalidArgumentException;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\Parser
- * @covers \EDTF\PackagePrivate\Parser\RegexMatchesMapper
- * @covers \EDTF\PackagePrivate\Parser\Date
- * @covers \EDTF\PackagePrivate\Parser\ParsedData
- * @covers \EDTF\PackagePrivate\Parser\Qualification
- * @covers \EDTF\PackagePrivate\Parser\Time
- * @covers \EDTF\PackagePrivate\Parser\Timezone
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Parser::class )]
+#[CoversClass( RegexMatchesMapper::class )]
+#[CoversClass( Date::class )]
+#[CoversClass( ParsedData::class )]
+#[CoversClass( Qualification::class )]
+#[CoversClass( Time::class )]
+#[CoversClass( Timezone::class )]
 class ParserTest extends TestCase {
 
 	private function createParser( $data ): Parser {
@@ -252,9 +260,7 @@ class ParserTest extends TestCase {
 		$this->assertNull( $data->getDate()->getDayNum() );
 	}
 
-	/**
-	 * @dataProvider setOpenMiddlePrecisionMismatch
-	 */
+	#[DataProvider( 'setOpenMiddlePrecisionMismatch' )]
 	public function testThrowExceptionWhenCreatingOpenMiddleSetWithPrecisionMismatch( string $invalidOpenMiddleSet ): void {
 		$parser = new Parser();
 		$this->expectException( InvalidArgumentException::class );
@@ -262,7 +268,7 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $invalidOpenMiddleSet );
 	}
 
-	public function setOpenMiddlePrecisionMismatch(): array {
+	public static function setOpenMiddlePrecisionMismatch(): array {
 		return [
 			[ '{1990..1991-02}' ],
 			[ '{1990..1991-02-25}' ],
@@ -273,9 +279,7 @@ class ParserTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider setOpenMiddleNonExtDateValues
-	 */
+	#[DataProvider( 'setOpenMiddleNonExtDateValues' )]
 	public function testThrowExceptionWhenCreatingOpenMiddleSetWithNonExtDateValues( string $invalidOpenMiddleSet, string $exceptionMessage ): void {
 		$parser = new Parser();
 		$this->expectException( InvalidArgumentException::class );
@@ -283,7 +287,7 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $invalidOpenMiddleSet );
 	}
 
-	public function setOpenMiddleNonExtDateValues(): array {
+	public static function setOpenMiddleNonExtDateValues(): array {
 		return [
 			[ "{1980-25..1981}", "Ranges in sets can only contain dates" ],
 			[ "{2000..2001-27}", "Ranges in sets can only contain dates" ],
@@ -293,9 +297,7 @@ class ParserTest extends TestCase {
 		];
 	}
 
-	/**
-	 * @dataProvider provideCombinedUncertainAndApproximateQualifiers
-	 */
+	#[DataProvider( 'provideCombinedUncertainAndApproximateQualifiers' )]
 	public function testThrowExceptionWhenUsedCombinedUncertainAndApproximateQualifiers( string $combinedUncertainAndApproximate ): void {
 		$parser = new Parser();
 		$this->expectException( InvalidArgumentException::class );
@@ -303,7 +305,7 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $combinedUncertainAndApproximate );
 	}
 
-	public function provideCombinedUncertainAndApproximateQualifiers(): array {
+	public static function provideCombinedUncertainAndApproximateQualifiers(): array {
 		return [
 			[ '1990?~' ],
 			[ '1990~?' ],

@@ -7,12 +7,13 @@ namespace EDTF\Tests\Unit\Model;
 use Carbon\Carbon;
 use EDTF\Model\Season;
 use EDTF\PackagePrivate\SaneParser;
+use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\Model\Season
  * @package EDTF\Tests\Unit
  */
+#[CoversClass( Season::class )]
 class SeasonTest extends TestCase {
 
 	public function testCreate(): void {

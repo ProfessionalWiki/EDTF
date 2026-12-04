@@ -7,12 +7,14 @@ use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement\OpenSetElement;
+use EDTF\PackagePrivate\CoversTrait as EdtfCoversTrait;
+use PHPUnit\Framework\Attributes\CoversTrait;
 use PHPUnit\Framework\TestCase;
 
 /**
  * @package EDTF\Tests\Unit\Contracts
- * @covers \EDTF\PackagePrivate\CoversTrait
  */
+#[CoversTrait( EdtfCoversTrait::class )]
 class CoversTraitTest extends TestCase {
 
 	public function testCoversYearAgainstYear(): void {

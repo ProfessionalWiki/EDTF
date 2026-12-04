@@ -9,13 +9,15 @@ use EDTF\PackagePrivate\Parser\ParserValidator;
 use EDTF\PackagePrivate\Parser\Qualification;
 use EDTF\PackagePrivate\Parser\Time;
 use EDTF\PackagePrivate\Parser\Timezone;
+use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 /**
- * @covers \EDTF\PackagePrivate\Parser\ParserValidator
  * @package EDTF\Tests\Unit\PackagePrivate
  */
+#[CoversClass( ParserValidator::class )]
 class ParserValidatorTest extends TestCase {
 
 	private ParserValidator $validator;
@@ -58,12 +60,11 @@ class ParserValidatorTest extends TestCase {
 	}
 
 	/**
-	 * @dataProvider invalidDataTypeProvider
-	 *
 	 * @param mixed $yearNum
 	 * @param mixed $monthNum
 	 * @param string $wrongKeyNames
 	 */
+	#[DataProvider( 'invalidDataTypeProvider' )]
 	public function testDataTypeFailsInputValidation( $yearNum, $monthNum, string $wrongKeyNames ) {
 		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => $yearNum, 'monthNum' => $monthNum ] );
@@ -109,7 +110,7 @@ class ParserValidatorTest extends TestCase {
 		);
 	}
 
-	public function invalidDataTypeProvider() {
+	public static function invalidDataTypeProvider() {
 		return [
 			[ 1987, '10', 'yearNum' ],
 			[ '1987', 10, 'monthNum' ],
