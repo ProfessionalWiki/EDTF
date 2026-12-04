@@ -7,9 +7,34 @@ namespace EDTF\Model;
 use EDTF\Contracts\HasPrecision;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
+use InvalidArgumentException;
 
 class Season implements EdtfValue, HasPrecision {
 	use CoversTrait;
+
+	private const MONTHS = [
+		21 => [ 3, 4, 5 ],
+		22 => [ 6, 7, 8 ],
+		23 => [ 9, 10, 11 ],
+		24 => [ 12, 1, 2 ],
+		25 => [ 3, 4, 5 ],
+		26 => [ 6, 7, 8 ],
+		27 => [ 9, 10, 11 ],
+		28 => [ 12, 1, 2 ],
+		29 => [ 9, 10, 11 ],
+		30 => [ 12, 1, 2 ],
+		31 => [ 3, 4, 5 ],
+		32 => [ 6, 7, 8 ],
+		33 => [ 1, 2, 3 ],
+		34 => [ 4, 5, 6 ],
+		35 => [ 7, 8, 9 ],
+		36 => [ 10, 11, 12 ],
+		37 => [ 1, 2, 3, 4 ],
+		38 => [ 5, 6, 7, 8 ],
+		39 => [ 9, 10, 11, 12 ],
+		40 => [ 1, 2, 3, 4, 5, 6 ],
+		41 => [ 7, 8, 9, 10, 11, 12 ],
+	];
 
 	private readonly UnspecifiedDigit $unspecifiedDigit;
 
@@ -18,48 +43,26 @@ class Season implements EdtfValue, HasPrecision {
 
 	/**
 	 * @param int $year The year, with its unspecified digits read as 0
+	 * @throws InvalidArgumentException
 	 */
 	public function __construct(
 		private readonly int $year,
 		private readonly int $season,
 		?UnspecifiedDigit $unspecifiedDigit = null
 	) {
+		if ( !array_key_exists( $season, self::MONTHS ) ) {
+			throw new InvalidArgumentException( "The season needs to be from 21 to 41, not $season" );
+		}
+
 		$this->unspecifiedDigit = $unspecifiedDigit ?? new UnspecifiedDigit();
 
+		$months = $this->getMonths();
+		$startMonth = $months[0];
+		$endMonth = $months[count( $months ) - 1];
 		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
-		$startMonth = $this->generateStartMonth();
 		$this->start = new ExtDate( min( $year, $yearWithNines ), $startMonth );
-		$endMonth = $this->generateEndMonth();
 		$endYear = max( $year, $yearWithNines ) + ( $endMonth < $startMonth ? 1 : 0 );
 		$this->end = new ExtDate( $endYear, $endMonth );
-	}
-
-	private function generateStartMonth(): int {
-		return match ( $this->season ) {
-			21, 25, 31 => 3,
-			22, 26, 32 => 6,
-			23, 27, 29, 39 => 9,
-			24, 28, 30 => 12,
-			36 => 10,
-			34 => 4,
-			35, 41 => 7,
-			38 => 5,
-			default => 1,
-		};
-	}
-
-	private function generateEndMonth(): int {
-		return match ( $this->season ) {
-			21, 25, 31 => 5,
-			22, 26, 32, 38 => 8,
-			23, 27, 29 => 11,
-			24, 28, 30 => 2,
-			33 => 3,
-			34, 40 => 6,
-			35 => 9,
-			37 => 4,
-			default => 12,
-		};
 	}
 
 	public function getMax(): int {
@@ -88,23 +91,11 @@ class Season implements EdtfValue, HasPrecision {
 		return $this->season;
 	}
 
+	/**
+	 * @return int[]
+	 */
 	public function getMonths(): array {
-		return match ( $this->season ) {
-			21, 25, 31 => [ 3, 4, 5 ],
-			22, 26, 32 => [ 6, 7, 8 ],
-			23, 27, 29 => [ 9, 10, 11 ],
-			24, 28, 30 => [ 12, 1, 2 ],
-			33 => [ 1, 2, 3 ],
-			34 => [ 4, 5, 6 ],
-			35 => [ 7, 8, 9 ],
-			36 => [ 10, 11, 12 ],
-			37 => [ 1, 2, 3, 4 ],
-			38 => [ 5, 6, 7, 8 ],
-			39 => [ 9, 10, 11, 12 ],
-			40 => [ 1, 2, 3, 4, 5, 6 ],
-			41 => [ 7, 8, 9, 10, 11, 12 ],
-			default => [],
-		};
+		return self::MONTHS[$this->season];
 	}
 
 	public function getStartMonth(): int {

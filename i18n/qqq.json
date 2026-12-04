@@ -84,7 +84,6 @@
 	"edtf-interval-unknown-end": "Interval starting at {{EdtfDate}} specified as $1. End is unknown",
 	"edtf-interval-unknown-start": "Interval with unknown start. Ending at {{EdtfDate}} specified as $1",
 	"edtf-local-time": "Local time",
-	"edtf-empty-set": "Shown instead of a (bulleted) list of dates",
 	"edtf-all-of-these": "Shown above a (bulleted) list of dates",
 	"edtf-one-of-these": "Shown above a (bulleted) list of dates",
 	"edtf-year-and-all-earlier": "The year specified as $1 and all earlier years",

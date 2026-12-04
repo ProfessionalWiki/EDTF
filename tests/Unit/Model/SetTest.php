@@ -9,6 +9,7 @@ use EDTF\Model\Set;
 use EDTF\Model\SetElement;
 use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
+use InvalidArgumentException;
 use OverflowException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
@@ -17,14 +18,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( SingleDateSetElement::class )]
 class SetTest extends TestCase {
 
-	public function testIsEmpty(): void {
-		$this->assertTrue( Set::newAllMembersSet( [] )->isEmpty() );
-		$this->assertFalse( Set::newAllMembersSet( [ new ExtDate( 2021 ) ] )->isEmpty() );
+	public function testSetWithoutMembersIsRejected(): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new Set( [], true );
 	}
 
 	public function testIsAllMembers(): void {
-		$this->assertTrue( Set::newAllMembersSet( [] )->isAllMembers() );
-		$this->assertFalse( Set::newOneMemberSet( [] )->isAllMembers() );
+		$this->assertTrue( Set::newAllMembersSet( [ new ExtDate( 2021 ) ] )->isAllMembers() );
+		$this->assertFalse( Set::newOneMemberSet( [ new ExtDate( 2021 ) ] )->isAllMembers() );
 	}
 
 	public function testGetElements(): void {
