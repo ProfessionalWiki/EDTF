@@ -16,14 +16,13 @@
 	],
 	"require": {
 		"ext-json": "*",
-		"php": "^7.4|^8",
-		"symfony/polyfill-php80": "^1.18.1",
-		"nesbot/carbon": "^3|^2.41"
+		"php": "^8.2",
+		"nesbot/carbon": "^3.8.4"
 	},
 	"require-dev": {
 		"phpunit/phpunit": "^9.5.2",
 		"vimeo/psalm": "^4.4.1",
-		"phpstan/phpstan": "^0.12.74"
+		"phpstan/phpstan": "^1.12"
 	},
 	"autoload": {
 		"psr-4": {

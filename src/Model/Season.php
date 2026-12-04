@@ -54,7 +54,7 @@ class Season implements EdtfValue, HasPrecision {
 			case 23:
 			case 27:
 			case 31:
-			case 39;
+			case 39:
 				return 9;
 			case 24:
 			case 28:
