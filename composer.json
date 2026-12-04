@@ -16,8 +16,7 @@
 	],
 	"require": {
 		"ext-json": "*",
-		"php": "^8.2",
-		"nesbot/carbon": "^3.8.4"
+		"php": "^8.2"
 	},
 	"require-dev": {
 		"phpunit/phpunit": "^11.5",

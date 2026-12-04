@@ -5,6 +5,7 @@ declare( strict_types = 1 );
 namespace EDTF\PackagePrivate\Parser;
 
 use EDTF\Model\UnspecifiedDigit;
+use EDTF\PackagePrivate\Calendar;
 use EDTF\PackagePrivate\LeapYears;
 
 /**
@@ -23,9 +24,6 @@ class ParserValidator {
 	private const LATEST_YEAR = 9999999999;
 
 	private const PLAIN_DATE_BEFORE_TIME = '/^-?\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])T/';
-	private const DAYS_IN_MONTH_OF_COMMON_YEAR = [
-		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
-	];
 
 	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?-?\d+(E\d+)?S\d+$/';
 
@@ -199,7 +197,7 @@ class ParserValidator {
 	 */
 	private static function someMonthHasDay( array $months, int $day, string $yearDigits ): bool {
 		foreach ( $months as $month ) {
-			if ( $day <= self::DAYS_IN_MONTH_OF_COMMON_YEAR[$month] ) {
+			if ( $day <= Calendar::DAYS_IN_MONTH_OF_COMMON_YEAR[$month] ) {
 				return true;
 			}
 		}

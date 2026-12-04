@@ -4,9 +4,9 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Unit\Model;
 
-use Carbon\Carbon;
 use EDTF\Model\Season;
 use EDTF\PackagePrivate\SaneParser;
+use EDTF\Tests\UtcTimestamp;
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -107,6 +107,10 @@ class SeasonTest extends TestCase {
 		$this->assertSeasonValues( '19XX-24', '1900-12-01', '2000-02-29' );
 	}
 
+	public function testWinterOf9999EndsOnTheLeapDayOf10000(): void {
+		$this->assertSeasonValues( '9999-24', '9999-12-01', '+10000-02-29' );
+	}
+
 	public function testSeasonOfFullyUnspecifiedNegativeYearSpansEveryNegativeFourDigitYear(): void {
 		$this->assertSeasonValues( '-XXXX-21', '-9999-03-01', '0000-05-31' );
 	}
@@ -116,29 +120,30 @@ class SeasonTest extends TestCase {
 	}
 
 	private function assertSeasonValues( string $input, string $expectedStart, string $expectedEnd ): void {
-		$season = ( new SaneParser() )->parse( $input )->getEdtfValue();
-		$expectedStart = Carbon::parse( $expectedStart );
-		$expectedEnd = Carbon::parse( $expectedEnd );
+		$season = $this->parse( $input );
 
-		$seasonStart = Carbon::createFromTimestamp( $season->getMin() );
-		$seasonEnd = Carbon::createFromTimestamp( $season->getMax() );
+		$this->assertSame( UtcTimestamp::of( $expectedStart ), $season->getMin() );
+		$this->assertSame( UtcTimestamp::of( $expectedEnd . 'T23:59:59' ), $season->getMax() );
+	}
 
-		// Fetch max/min years from public methods.
-		if ($season instanceof Season) {
-			$seasonStartYearFromMethod = $season->getStartYear();
-			$seasonEndYearFromMethod = $season->getEndYear();
-			// start season validation
-			$this->assertSame( $expectedStart->year, $seasonStartYearFromMethod);
-			$this->assertSame( $expectedEnd->year, $seasonEndYearFromMethod);
-		}
+	#[DataProvider( 'yearsProvider' )]
+	public function testSeasonStartsAndEndsInTheYearsItsDigitsAllow( string $edtf, int $startYear, int $endYear ): void {
+		$season = $this->parse( $edtf );
 
-		$this->assertSame( $expectedStart->year, $seasonStart->year );
-		$this->assertSame( $expectedStart->month, $seasonStart->month );
-		$this->assertSame( $expectedStart->day, $seasonStart->day );
+		$this->assertSame( [ $startYear, $endYear ], [ $season->getStartYear(), $season->getEndYear() ] );
+	}
 
-		$this->assertSame( $expectedEnd->year, $seasonEnd->year );
-		$this->assertSame( $expectedEnd->month, $seasonEnd->month );
-		$this->assertSame( $expectedEnd->day, $seasonEnd->day );
-		// end season validation.
+	public static function yearsProvider(): Generator {
+		yield 'fully unspecified year' => [ 'XXXX-21', 0, 9999 ];
+		yield 'winter of an unspecified century' => [ '19XX-24', 1900, 2000 ];
+		yield 'fully unspecified negative year' => [ '-XXXX-21', -9999, 0 ];
+		yield 'unspecified leading digit' => [ 'X024-21', 24, 9024 ];
+	}
+
+	private function parse( string $edtf ): Season {
+		$season = ( new SaneParser() )->parse( $edtf )->getEdtfValue();
+		$this->assertInstanceOf( Season::class, $season );
+
+		return $season;
 	}
 }

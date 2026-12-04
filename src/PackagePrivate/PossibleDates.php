@@ -12,13 +12,6 @@ namespace EDTF\PackagePrivate;
 class PossibleDates {
 
 	/**
-	 * The days a month has in every year, so without 29 February
-	 */
-	private const DAYS_IN_MONTH = [
-		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
-	];
-
-	/**
 	 * @var int[] Year, month and day
 	 */
 	private array $earliest = [];
@@ -48,7 +41,7 @@ class PossibleDates {
 		$years = $this->years();
 
 		foreach ( $months as $month ) {
-			$this->addDays( $years, $month, self::daysUpTo( self::DAYS_IN_MONTH[$month] ?? 0, $days ) );
+			$this->addDays( $years, $month, self::daysUpTo( Calendar::DAYS_IN_MONTH_OF_COMMON_YEAR[$month], $days ) );
 		}
 
 		if ( in_array( 2, $months, true ) && in_array( 29, $days, true ) ) {

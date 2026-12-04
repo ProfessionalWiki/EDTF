@@ -4,10 +4,10 @@ declare( strict_types = 1 );
 
 namespace EDTF\Model\SetElement;
 
-use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement;
+use EDTF\PackagePrivate\Calendar;
 use Generator;
 use InvalidArgumentException;
 use LogicException;
@@ -135,7 +135,7 @@ class RangeSetElement implements SetElement {
 	}
 
 	private function daysIn( ExtDate $month ): int {
-		return Carbon::create( $month->getYear(), $month->getMonth() )->daysInMonth;
+		return Calendar::daysInMonth( $month->getYear(), $month->getMonth() );
 	}
 
 	public function getMinAsUnixTimestamp(): int {

@@ -2,10 +2,10 @@
 
 namespace EDTF\Tests\Unit\Model;
 
-use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
+use EDTF\Tests\UtcTimestamp;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -99,14 +99,14 @@ class IntervalTest extends TestCase {
 
 	public function testMinIsStartOfStartDate(): void {
 		$this->assertSame(
-			Carbon::create( 1985, 4, 1 )->getTimestamp(),
+			UtcTimestamp::of( '1985-04-01' ),
 			$this->intervalFromApril1985ToJune1990()->getMin()
 		);
 	}
 
 	public function testMaxIsEndOfEndDate(): void {
 		$this->assertSame(
-			Carbon::create( 1990, 6, 30, 23, 59, 59 )->getTimestamp(),
+			UtcTimestamp::of( '1990-06-30T23:59:59' ),
 			$this->intervalFromApril1985ToJune1990()->getMax()
 		);
 	}
