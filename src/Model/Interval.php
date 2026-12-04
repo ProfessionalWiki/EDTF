@@ -35,7 +35,7 @@ class Interval implements EdtfValue {
 		$this->estimated = $estimated;
 
 		$this->assertAtLeastOneSideIsNormal();
-		$this->assertEndIsLaterThanStart();
+		$this->assertStartIsNotAfterEnd();
 	}
 
 	private function assertAtLeastOneSideIsNormal(): void {
@@ -44,12 +44,9 @@ class Interval implements EdtfValue {
 		}
 	}
 
-	private function assertEndIsLaterThanStart(): void {
-		if ( $this->hasStartDate() && $this->hasEndDate() ) {
-			// TODO: refactor to earlierThan/laterThan methods on ExtDate
-			if ( $this->getStartDate()->getMax() >= $this->getEndDate()->getMin() ) {
-				throw new InvalidArgumentException( 'The start date of an interval needs to end before its end date begins' );
-			}
+	private function assertStartIsNotAfterEnd(): void {
+		if ( $this->getMin() > $this->getMax() ) {
+			throw new InvalidArgumentException( 'The start date of an interval cannot be after its end date' );
 		}
 	}
 

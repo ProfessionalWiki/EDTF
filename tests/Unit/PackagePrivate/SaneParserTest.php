@@ -34,7 +34,7 @@ class SaneParserTest extends TestCase {
 		yield [ "2000\u{202F}", 'EDTF cannot contain spaces' ];
 		yield [ '../..', 'Interval needs to have one normal side' ];
 		yield [ '2000/2001/2002', 'Intervals can contain / only once' ];
-		yield [ '2001/2000', 'The start date of an interval needs to end before its end date begins' ];
+		yield [ '2001/2000', 'The start date of an interval cannot be after its end date' ];
 		yield [ '2000/~', 'In ~, the date needs a year such as 1985 or XXXX' ];
 		yield [ '985', 'In 985, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999' ];
 		yield [ 'Y2004', 'In Y2004, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999' ];
