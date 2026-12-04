@@ -35,6 +35,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
 		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
 		yield 'Year 999 BCE with a word for year' => [ '-0998', 'Year 999 BCE' ];
+		yield 'Earliest year, one more BCE than an int holds' => [ 'Y-9223372036854775807', '9223372036854775808 BCE' ];
 
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
 		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
@@ -196,6 +197,14 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'All years range' => [ '{2020..2022}', 'All years from 2020 to 2022' ];
 		yield 'All months range' => [ '{2020-01..2020-03}', 'All months from January 2020 to March 2020' ];
 		yield 'All days range' => [ '{2020-01-01..2021-03-22}', 'All days from January 1st, 2020 to March 22nd, 2021' ];
+		yield 'All days range within a month' => [
+			'{2020-01-01..2020-01-05}',
+			'All days from January 1st, 2020 to January 5th, 2020'
+		];
+		yield 'All years range after the int range of timestamps' => [
+			'{Y1E15..Y2E15}',
+			'All years from 1000000000000000 to 2000000000000000'
+		];
 
 		yield 'One year range' => [ '[1000..4242]', '1000, 4242 or a year in between' ];
 		yield 'One month range' => [ '[2020-03..2022-01]', 'March 2020, January 2022 or a month in between' ];

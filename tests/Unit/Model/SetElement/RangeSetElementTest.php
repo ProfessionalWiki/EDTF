@@ -53,12 +53,29 @@ class RangeSetElementTest extends TestCase {
 	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2000, 6 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2001, 4 ) ];
+		yield 'earlier in the same month' => [ new ExtDate( 2001, 5, 2 ), new ExtDate( 2001, 5, 1 ) ];
+		yield 'in an earlier year after the int range of timestamps' => [
+			new ExtDate( 2_000_000_000_000_000 ),
+			new ExtDate( 1_000_000_000_000_000 )
+		];
 	}
 
 	public function testRangeFromADateToItselfListsThatDate(): void {
 		$range = new RangeSetElement( new ExtDate( 2001, 5 ), new ExtDate( 2001, 5 ) );
 
 		$this->assertEquals( [ new ExtDate( 2001, 5 ) ], $range->getAllDates() );
+	}
+
+	#[DataProvider( 'rangeEndingInTheLatestYearProvider' )]
+	public function testRangeEndingInTheLatestYearListsItsDates( ExtDate $start, ExtDate $end ): void {
+		$range = new RangeSetElement( $start, $end );
+
+		$this->assertEquals( [ $start, $end ], $range->getAllDates() );
+	}
+
+	public static function rangeEndingInTheLatestYearProvider(): iterable {
+		yield 'years' => [ new ExtDate( PHP_INT_MAX - 1 ), new ExtDate( PHP_INT_MAX ) ];
+		yield 'months' => [ new ExtDate( PHP_INT_MAX, 11 ), new ExtDate( PHP_INT_MAX, 12 ) ];
 	}
 
 	public function testStartCannotBeApproximate(): void {

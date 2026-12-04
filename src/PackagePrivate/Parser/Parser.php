@@ -434,13 +434,13 @@ class Parser {
 	}
 
 	/**
-	 * The year with its unspecified digits, and those after its significant digits, read as 9. A float, since an int
-	 * cast reads an exponent beyond float, such as 1E400, as 0.
+	 * The sign and digits of the year, or the year in exponential form, with its unspecified digits, and those after
+	 * its significant digits, read as 9
 	 */
-	public function getYearWithNines(): float {
+	public function getYearWithNines(): string {
 		$year = $this->yearHasInsignificantDigits() ? $this->significantDigitMask() : $this->yearNum();
 
-		return (float)str_replace( 'X', '9', $year );
+		return str_replace( 'X', '9', $year );
 	}
 
 	/**

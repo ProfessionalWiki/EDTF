@@ -70,7 +70,11 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 	}
 
 	private function isRangeOfOneDate( RangeSetElement $range ): bool {
-		return $range->getStart()->getMin() === $range->getEnd()->getMin();
+		$start = $range->getStart();
+		$end = $range->getEnd();
+
+		return [ $start->getYear(), $start->getMonth(), $start->getDay() ]
+			=== [ $end->getYear(), $end->getMonth(), $end->getDay() ];
 	}
 
 	private function message( string $key, string ...$parameters ): string {
