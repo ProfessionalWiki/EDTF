@@ -76,7 +76,9 @@ class FallbackTranslationTest extends TestCase {
 	 * @return iterable<array{string}>
 	 */
 	public static function shippedLanguageCodeProvider(): iterable {
-		foreach ( glob( __DIR__ . '/../../i18n/*.json' ) ?: [] as $file ) {
+		$files = glob( __DIR__ . '/../../i18n/*.json' );
+
+		foreach ( $files === false ? [] : $files as $file ) {
 			yield [ basename( $file, '.json' ) ];
 		}
 	}

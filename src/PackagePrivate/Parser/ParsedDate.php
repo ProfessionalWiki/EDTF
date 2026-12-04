@@ -119,7 +119,9 @@ final class ParsedDate {
 	}
 
 	private static function withUnspecifiedDigitsAsZero( ?string $digits ): ?int {
-		return (int)str_replace( 'X', '0', (string)$digits ) ?: null;
+		$number = (int)str_replace( 'X', '0', (string)$digits );
+
+		return $number === 0 ? null : $number;
 	}
 
 	public function yearHasInsignificantDigits(): bool {

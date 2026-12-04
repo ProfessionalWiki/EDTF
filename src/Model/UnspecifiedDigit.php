@@ -46,20 +46,20 @@ class UnspecifiedDigit {
 
 	public function unspecified( ?string $part = null ): bool {
 		if ( !is_null( $part ) ) {
-			$this->validatePartName( $part );
-			return $this->$part > 0;
+			return $this->unspecifiedDigitCount( $part ) > 0;
 		}
 		return $this->unspecified( 'year' ) || $this->unspecified( 'month' ) || $this->unspecified( 'day' );
 	}
 
-	private function validatePartName( string $part ): void {
-		$validPartName = [ 'year', 'month', 'day' ];
-
-		if ( !in_array( $part, $validPartName ) ) {
-			throw new InvalidArgumentException(
+	private function unspecifiedDigitCount( string $part ): int {
+		return match ( $part ) {
+			'year' => $this->year,
+			'month' => $this->month,
+			'day' => $this->day,
+			default => throw new InvalidArgumentException(
 				sprintf( 'Invalid date part value: "%s". Accepted value is year,month, or day', $part )
-			);
-		}
+			),
+		};
 	}
 
 	public function getYear(): int {

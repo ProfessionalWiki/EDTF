@@ -1,3 +1,6 @@
+includes:
+	- vendor/phpstan/phpstan-strict-rules/rules.neon
+
 parameters:
 	level: 10
 	phpVersion: 80200
@@ -5,3 +8,5 @@ parameters:
 		- src
 		- tests
 	checkMissingOverrideMethodAttribute: true
+	strictRules:
+		dynamicCallOnStaticMethod: false

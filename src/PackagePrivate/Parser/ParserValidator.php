@@ -42,11 +42,12 @@ final class ParserValidator {
 			$this->timeMessage( $date ),
 			$this->significantDigitPlacementMessage( $date ),
 			$this->significantDigitCountMessage( $date ),
-		] ) );
+		], is_string( ... ) ) );
 
 		// One message is enough, and for a season, date-time or significant digits the % hint would mislead
 		if ( $messages === [] ) {
-			$messages = array_filter( [ $this->qualifierMessage( $date ) ] );
+			$qualifierMessage = $this->qualifierMessage( $date );
+			$messages = $qualifierMessage === null ? [] : [ $qualifierMessage ];
 		}
 
 		return $messages;

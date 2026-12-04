@@ -20,7 +20,8 @@
 	},
 	"require-dev": {
 		"phpunit/phpunit": "^11.5",
-		"phpstan/phpstan": "^2.1.38"
+		"phpstan/phpstan": "^2.1.38",
+		"phpstan/phpstan-strict-rules": "^2"
 	},
 	"autoload": {
 		"psr-4": {
