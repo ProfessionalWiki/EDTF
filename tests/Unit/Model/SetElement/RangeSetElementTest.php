@@ -5,8 +5,10 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\Model\SetElement;
 
 use EDTF\Model\ExtDate;
+use EDTF\Model\Qualification;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement\RangeSetElement;
+use EDTF\Model\UnspecifiedDigit;
 use InvalidArgumentException;
 use OverflowException;
 use PHPUnit\Framework\TestCase;
@@ -42,22 +44,49 @@ class RangeSetElementTest extends TestCase {
 		);
 	}
 
-	public function testEndCannotBeBeforeStart(): void {
+	/**
+	 * @dataProvider endBeforeStartProvider
+	 */
+	public function testEndCannotBeBeforeStart( ExtDate $start, ExtDate $end ): void {
 		$this->expectException( InvalidArgumentException::class );
-
-		new RangeSetElement(
-			new ExtDate( 2001, 5 ),
-			new ExtDate( 2000, 6 )
-		);
+		new RangeSetElement( $start, $end );
 	}
 
-	public function testEndCannotEqualStart(): void {
-		$this->expectException( InvalidArgumentException::class );
+	public function endBeforeStartProvider(): iterable {
+		yield 'in an earlier year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2000, 6 ) ];
+		yield 'earlier in the same year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2001, 4 ) ];
+	}
 
-		new RangeSetElement(
-			new ExtDate( 2001, 5 ),
-			new ExtDate( 2001, 5 )
+	public function testRangeFromADateToItselfListsThatDate(): void {
+		$range = new RangeSetElement( new ExtDate( 2001, 5 ), new ExtDate( 2001, 5 ) );
+
+		$this->assertEquals( [ new ExtDate( 2001, 5 ) ], $range->getAllDates() );
+	}
+
+	public function testStartCannotBeApproximate(): void {
+		$start = new ExtDate(
+			1985,
+			null,
+			null,
+			new Qualification( Qualification::APPROXIMATE, Qualification::UNDEFINED, Qualification::UNDEFINED )
 		);
+		$end = new ExtDate( 1990 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testEndCannotHaveAnUncertainMonth(): void {
+		$start = new ExtDate( 1985, 4 );
+		$end = new ExtDate(
+			1985,
+			5,
+			null,
+			new Qualification( Qualification::UNDEFINED, Qualification::UNCERTAIN, Qualification::UNDEFINED )
+		);
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
 	}
 
 	public function testStartNeedsAYear(): void {
@@ -71,6 +100,22 @@ class RangeSetElementTest extends TestCase {
 	public function testEndNeedsAYear(): void {
 		$start = new ExtDate( 1960, 1, 1 );
 		$end = new ExtDate( null, 12, 31 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testStartCannotHaveUnspecifiedDigits(): void {
+		$start = new ExtDate( 1980, null, null, null, new UnspecifiedDigit( '198X' ) );
+		$end = new ExtDate( 1995 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testEndCannotHaveUnspecifiedDigits(): void {
+		$start = new ExtDate( 1985, 1 );
+		$end = new ExtDate( 1985, 10, null, null, new UnspecifiedDigit( '1985', '1X' ) );
 
 		$this->expectException( InvalidArgumentException::class );
 		new RangeSetElement( $start, $end );

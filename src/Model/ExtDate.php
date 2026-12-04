@@ -93,19 +93,6 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	/**
-	 * The earliest date this date can be, such as -1999-01-01 for -19XX, or null when it has no year
-	 */
-	public function getEarliestDate(): ?ExtDate {
-		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
-			return null;
-		}
-
-		[ $year, $month, $day ] = $this->possibleDates()->earliest();
-
-		return new self( $year, $month, $day );
-	}
-
-	/**
 	 * @throws RuntimeException
 	 */
 	private function calculateMax(): int {

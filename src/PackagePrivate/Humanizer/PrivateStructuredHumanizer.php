@@ -46,7 +46,7 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 		if ( count( $set->getElements() ) === 1 ) {
 			$element = $set->getElements()[0];
 
-			if ( $element instanceof OpenSetElement || $element instanceof RangeSetElement ) {
+			if ( $element instanceof OpenSetElement || $this->isRangeOfSeveralDates( $element ) ) {
 				return HumanizationResult::newSimpleHumanization(
 					$this->humanizeSetElement( $element, $set->isAllMembers() )
 				);
@@ -65,6 +65,14 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 		return HumanizationResult::newSimpleHumanization(
 			$this->humanizeSetDatesToSingleMessage( $humanizedDates, $set->isAllMembers() )
 		);
+	}
+
+	private function isRangeOfSeveralDates( SetElement $element ): bool {
+		return $element instanceof RangeSetElement && !$this->isRangeOfOneDate( $element );
+	}
+
+	private function isRangeOfOneDate( RangeSetElement $range ): bool {
+		return $range->getStart()->getMin() === $range->getEnd()->getMin();
 	}
 
 	private function message( string $key, string ...$parameters ): string {
@@ -98,6 +106,10 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 	}
 
 	private function humanizeRangeSetElement( RangeSetElement $rangeSetElement, bool $isAllMembers ): string {
+		if ( $this->isRangeOfOneDate( $rangeSetElement ) ) {
+			return $this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart() );
+		}
+
 		$precisionSuffix = $rangeSetElement->getStart()->precisionAsString();
 
 		return $this->message(

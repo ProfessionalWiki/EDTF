@@ -315,15 +315,11 @@ class Parser {
 		$date = ( new Parser() )->createEdtf( $setValue);
 
 		if ( $date instanceof ExtDate ) {
-			if ( $date->isUncertain() ) {
-				throw new InvalidArgumentException( 'Dates in set ranges cannot be uncertain' );
-			}
-
-			if ( $date->isApproximate() ) {
-				throw new InvalidArgumentException( 'Dates in set ranges cannot be approximate' );
-			}
-
 			return $date;
+		}
+
+		if ( $date instanceof Interval && $date->getSignificantDigit() !== null ) {
+			throw new InvalidArgumentException( 'Dates in set ranges cannot have significant digits' );
 		}
 
 		throw new InvalidArgumentException( 'Ranges in sets can only contain dates' );

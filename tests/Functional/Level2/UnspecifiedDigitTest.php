@@ -81,21 +81,10 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( Carbon::create( -1984, 2, 29 )->getTimestamp(), $d->getMin() );
 	}
 
-	/**
-	 * @dataProvider earliestDateProvider
-	 */
-	public function testEarliestDateIsTheEarliestRealDateTheDigitsAllow( string $edtf, ExtDate $earliestDate ) {
-		$this->assertEquals( $earliestDate, $this->createExtDate( $edtf )->getEarliestDate() );
-	}
+	public function testTwentyNinthOfFebruaryOrDecemberStartsInDecemberOfAnEarliestYearThatIsNoLeapYear() {
+		$d = $this->createExtDate( '-200X-X2-29' );
 
-	public function earliestDateProvider(): iterable {
-		yield 'positive year' => [ '19XX', new ExtDate( 1900, 1, 1 ) ];
-		yield 'negative year' => [ '-19XX', new ExtDate( -1999, 1, 1 ) ];
-		yield 'negative leap day' => [ '-19X4-02-29', new ExtDate( -1984, 2, 29 ) ];
-		yield '29th of December in a year before the leap years its digits allow' => [
-			'-200X-X2-29',
-			new ExtDate( -2009, 12, 29 )
-		];
+		$this->assertSame( Carbon::create( -2009, 12, 29 )->getTimestamp(), $d->getMin() );
 	}
 
 	/**

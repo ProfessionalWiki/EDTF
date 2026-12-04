@@ -5,6 +5,7 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfFactory;
+use EDTF\HumanizationResult;
 use Generator;
 use PHPUnit\Framework\TestCase;
 
@@ -165,7 +166,6 @@ class EnglishHumanizationTest extends TestCase {
 	public function setHumanizationProvider(): Generator {
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
-		yield 'Range of unspecified decades' => [ '{197X..198X}', 'All years from 1970s to 1980s' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
 
@@ -198,6 +198,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'One year range' => [ '[1000..4242]', '1000, 4242 or a year in between' ];
 		yield 'One month range' => [ '[2020-03..2022-01]', 'March 2020, January 2022 or a month in between' ];
 		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
+		yield 'Range from a year to the same year' => [ '{1984,1985..1985}', '1984 and 1985' ];
 		
 		// yield 'Plural' => [ '1985-XX-01', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
 	}
@@ -213,10 +214,21 @@ class EnglishHumanizationTest extends TestCase {
 		);
 	}
 
-	private function getStructuredHumanization( string $edtf ): array {
+	public function testLoneRangeFromADateToItselfReadsLikeThatDate(): void {
+		$this->assertEquals(
+			$this->humanize( '[1985-04]' ),
+			$this->humanize( '[1985-04..1985-04]' )
+		);
+	}
+
+	private function humanize( string $edtf ): HumanizationResult {
 		return EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize(
 			EdtfFactory::newParser()->parse( $edtf )->getEdtfValue()
-		)->getStructuredHumanization();
+		);
+	}
+
+	private function getStructuredHumanization( string $edtf ): array {
+		return $this->humanize( $edtf )->getStructuredHumanization();
 	}
 
 }
