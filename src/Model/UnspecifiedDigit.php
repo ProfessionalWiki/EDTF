@@ -8,13 +8,13 @@ use InvalidArgumentException;
 
 class UnspecifiedDigit {
 
-	private int $year;
-	private int $month;
-	private int $day;
+	private readonly int $year;
+	private readonly int $month;
+	private readonly int $day;
 
-	private ?string $rawYear;
-	private ?string $rawMonth;
-	private ?string $rawDay;
+	private readonly ?string $rawYear;
+	private readonly ?string $rawMonth;
+	private readonly ?string $rawDay;
 
 	public function __construct( ?string $year = null, ?string $month = null, ?string $day = null ) {
 		$this->rawYear = $year;

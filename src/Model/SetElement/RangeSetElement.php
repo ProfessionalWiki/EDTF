@@ -18,8 +18,8 @@ use OverflowException;
  */
 class RangeSetElement implements SetElement {
 
-	private ExtDate $start;
-	private ExtDate $end;
+	private readonly ExtDate $start;
+	private readonly ExtDate $end;
 
 	public function __construct( ExtDate $start, ExtDate $end ) {
 		$this->assertIsNotQualified( $start );

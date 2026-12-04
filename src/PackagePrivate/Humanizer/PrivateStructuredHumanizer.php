@@ -17,8 +17,8 @@ use EDTF\StructuredHumanizer;
 class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 	public function __construct(
-		private InternationalizedHumanizer $humanizer,
-		private MessageBuilder $messageBuilder
+		private readonly InternationalizedHumanizer $humanizer,
+		private readonly MessageBuilder $messageBuilder
 	) {
 	}
 

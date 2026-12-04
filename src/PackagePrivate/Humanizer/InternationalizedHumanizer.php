@@ -63,8 +63,8 @@ class InternationalizedHumanizer implements Humanizer {
 	];
 
 	public function __construct(
-		private MessageBuilder $messageBuilder,
-		private LanguageStrategy $languageStrategy
+		private readonly MessageBuilder $messageBuilder,
+		private readonly LanguageStrategy $languageStrategy
 	) {
 	}
 

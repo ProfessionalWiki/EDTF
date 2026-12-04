@@ -11,17 +11,17 @@ use EDTF\PackagePrivate\CoversTrait;
 class Season implements EdtfValue, HasPrecision {
 	use CoversTrait;
 
-	private UnspecifiedDigit $unspecifiedDigit;
+	private readonly UnspecifiedDigit $unspecifiedDigit;
 
-	private ExtDate $start;
-	private ExtDate $end;
+	private readonly ExtDate $start;
+	private readonly ExtDate $end;
 
 	/**
 	 * @param int $year The year, with its unspecified digits read as 0
 	 */
 	public function __construct(
-		private int $year,
-		private int $season,
+		private readonly int $year,
+		private readonly int $season,
 		?UnspecifiedDigit $unspecifiedDigit = null
 	) {
 		$this->unspecifiedDigit = $unspecifiedDigit ?? new UnspecifiedDigit();

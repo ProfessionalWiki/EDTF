@@ -9,13 +9,13 @@ class Date {
 	private int $season = 0;
 
 	public function __construct(
-		private ?string $year,
-		private ?string $month,
-		private ?string $day,
-		private ?int $yearNum,
+		private readonly ?string $year,
+		private readonly ?string $month,
+		private readonly ?string $day,
+		private readonly ?int $yearNum,
 		?int $monthNum,
-		private ?int $dayNum,
-		private ?int $yearSignificantDigit
+		private readonly ?int $dayNum,
+		private readonly ?int $yearSignificantDigit
 	) {
 		$this->monthNum = $monthNum;
 

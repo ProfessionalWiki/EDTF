@@ -9,7 +9,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 	/**
 	 * @param array<string, string> $messages
 	 */
-	public function __construct( private array $messages ) {
+	public function __construct( private readonly array $messages ) {
 	}
 
 	/**

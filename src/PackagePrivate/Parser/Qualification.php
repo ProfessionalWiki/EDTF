@@ -5,12 +5,12 @@ namespace EDTF\PackagePrivate\Parser;
 class Qualification {
 
 	public function __construct(
-		private ?string $yearOpenFlag,
-		private ?string $monthOpenFlag,
-		private ?string $dayOpenFlag,
-		private ?string $yearCloseFlag,
-		private ?string $monthCloseFlag,
-		private ?string $dayCloseFlag
+		private readonly ?string $yearOpenFlag,
+		private readonly ?string $monthOpenFlag,
+		private readonly ?string $dayOpenFlag,
+		private readonly ?string $yearCloseFlag,
+		private readonly ?string $monthCloseFlag,
+		private readonly ?string $dayCloseFlag
 	) {
 	}
 

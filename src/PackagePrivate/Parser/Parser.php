@@ -33,7 +33,7 @@ class Parser {
 
 	private string $input = "";
 	private array $matches = [];
-	private RegexMatchesMapper $mapper;
+	private readonly RegexMatchesMapper $mapper;
 	private ParsedData $parsedData;
 
 	public function __construct() {

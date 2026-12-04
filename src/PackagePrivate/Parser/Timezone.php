@@ -5,10 +5,10 @@ namespace EDTF\PackagePrivate\Parser;
 class Timezone {
 
 	public function __construct(
-		private ?int $tzHour,
-		private ?int $tzMinute,
-		private ?string $tzSign,
-		private ?string $tzUtc
+		private readonly ?int $tzHour,
+		private readonly ?int $tzMinute,
+		private readonly ?string $tzSign,
+		private readonly ?string $tzUtc
 	) {
 	}
 

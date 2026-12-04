@@ -9,7 +9,7 @@ class ParsingResult {
 	private ?EdtfValue $edtf = null;
 	private string $errorMessage = '';
 
-	private function __construct( private string $inputValue ) {
+	private function __construct( private readonly string $inputValue ) {
 	}
 
 	public static function newError( string $inputValue, string $errorMessage ): self {

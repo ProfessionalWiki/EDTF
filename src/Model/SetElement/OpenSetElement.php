@@ -19,7 +19,7 @@ class OpenSetElement implements SetElement {
 	 */
 	public function __construct(
 		private $edtf,
-		private bool $isOpenEnd
+		private readonly bool $isOpenEnd
 	) {
 	}
 

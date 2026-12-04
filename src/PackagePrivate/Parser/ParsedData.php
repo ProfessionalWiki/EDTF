@@ -5,10 +5,10 @@ namespace EDTF\PackagePrivate\Parser;
 class ParsedData {
 
 	public function __construct(
-		private Date $date,
-		private Time $time,
-		private Qualification $qualification,
-		private Timezone $timezone
+		private readonly Date $date,
+		private readonly Time $time,
+		private readonly Qualification $qualification,
+		private readonly Timezone $timezone
 	) {
 	}
 

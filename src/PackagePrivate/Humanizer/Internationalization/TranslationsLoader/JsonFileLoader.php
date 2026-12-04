@@ -8,7 +8,7 @@ class JsonFileLoader implements Loader {
 
 	private const MESSAGE_DOCUMENTATION_CODE = 'qqq';
 
-	public function __construct( private string $i18nPath ) {
+	public function __construct( private readonly string $i18nPath ) {
 	}
 
 	/**

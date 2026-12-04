@@ -37,7 +37,7 @@ class ParserValidator {
 
 	private array $messages = [];
 
-	public function __construct( private Parser $parser ) {
+	public function __construct( private readonly Parser $parser ) {
 	}
 
 	public function isValid(): bool {

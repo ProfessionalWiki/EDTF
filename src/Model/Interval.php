@@ -19,10 +19,10 @@ class Interval implements EdtfValue {
 	 * @throws InvalidArgumentException
 	 */
 	public function __construct(
-		private IntervalSide $start,
-		private IntervalSide $end,
-		private ?int $significantDigit = null,
-		private ?int $estimated = null
+		private readonly IntervalSide $start,
+		private readonly IntervalSide $end,
+		private readonly ?int $significantDigit = null,
+		private readonly ?int $estimated = null
 	) {
 		$this->assertAtLeastOneSideIsNormal();
 		$this->assertStartIsNotAfterEnd();

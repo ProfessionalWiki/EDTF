@@ -5,9 +5,9 @@ namespace EDTF\PackagePrivate\Parser;
 class Time {
 
 	public function __construct(
-		private ?int $hour,
-		private ?int $minute,
-		private ?int $second
+		private readonly ?int $hour,
+		private readonly ?int $minute,
+		private readonly ?int $second
 	) {
 	}
 

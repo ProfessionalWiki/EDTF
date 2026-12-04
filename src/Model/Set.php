@@ -39,7 +39,7 @@ class Set implements EdtfValue {
 	 */
 	public function __construct(
 		array $setElements,
-		private bool $isAllMembers
+		private readonly bool $isAllMembers
 	) {
 		foreach ( $setElements as $element ) {
 			$this->elements[] = $this->datesToSetElements( $element );

@@ -16,19 +16,19 @@ use RuntimeException;
 class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
 
-	private ?int $year;
+	private readonly ?int $year;
 
 	// level 1 props
-	private Qualification $qualification;
-	private UnspecifiedDigit $unspecifiedDigit;
+	private readonly Qualification $qualification;
+	private readonly UnspecifiedDigit $unspecifiedDigit;
 
 	private DatetimeFactoryInterface $datetimeFactory;
 
 	// TODO: why are these fields optional?
 	// TODO: this is especially weird since ExtDateTime contains an ExtDate, but AFAIK only the first 3 fields make sense there
 	public function __construct( ?int $year = null,
-		private ?int $month = null,
-		private ?int $day = null,
+		private readonly ?int $month = null,
+		private readonly ?int $day = null,
 		?Qualification $qualification = null,
 		?UnspecifiedDigit $unspecified = null
 	) {

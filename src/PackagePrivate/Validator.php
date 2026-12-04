@@ -12,7 +12,7 @@ class Validator implements EdtfValidator {
 		return new self( new SaneParser() );
 	}
 
-	private function __construct( private SaneParser $parser ) {
+	private function __construct( private readonly SaneParser $parser ) {
 	}
 
 	public function isValidEdtf( string $string ): bool {

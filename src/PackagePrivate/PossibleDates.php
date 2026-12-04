@@ -40,8 +40,8 @@ class PossibleDates {
 	 * @param int[] $days Earliest first
 	 */
 	public function __construct(
-		private int $yearWithZeros,
-		private int $yearWithNines,
+		private readonly int $yearWithZeros,
+		private readonly int $yearWithNines,
 		array $months,
 		array $days
 	) {

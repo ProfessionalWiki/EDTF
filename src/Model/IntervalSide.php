@@ -11,7 +11,7 @@ class IntervalSide {
 	 */
 	private $date;
 
-	private function __construct( private int $type ) {
+	private function __construct( private readonly int $type ) {
 	}
 
 	/**

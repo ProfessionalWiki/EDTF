@@ -31,7 +31,7 @@ class HumanizationResult {
 	/** @var string[] */
 	private array $structuredHumanization = [];
 
-	private function __construct( private bool $wasHumanized ) {
+	private function __construct( private readonly bool $wasHumanized ) {
 	}
 
 	public function wasHumanized(): bool {
