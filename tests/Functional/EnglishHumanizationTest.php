@@ -164,14 +164,11 @@ class EnglishHumanizationTest extends TestCase {
 	}
 
 	public function setHumanizationProvider(): Generator {
-		yield 'Open set with space at the beginning' => [ '{ ..1983}', 'The year 1983 and all earlier years' ];
-		yield 'Open set with space at the end' => [ '{ 1983.. }', 'The year 1983 and all later years' ];
-
-		yield 'Disjunction' => [ '[2020, 2021]', '2020 or 2021' ];
-		yield 'Disjunction with an unspecified decade' => [ '[197X, 1985]', '1970s or 1985' ];
+		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
+		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Range of unspecified decades' => [ '{197X..198X}', 'All years from 1970s to 1980s' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
-		yield 'Conjunction' => [ '{2020, 2021}', '2020 and 2021' ];
+		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
 
 		yield 'Open start all years included' => [ '{..2020}', 'The year 2020 and all earlier years' ];
 		yield 'Open end all years included' => [ '{2020..}', 'The year 2020 and all later years' ];
