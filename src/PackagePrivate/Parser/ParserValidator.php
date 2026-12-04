@@ -4,8 +4,7 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
-use EDTF\PackagePrivate\Calendar;
-use EDTF\PackagePrivate\LeapYears;
+use EDTF\PackagePrivate\PossibleDates;
 
 /**
  * @internal
@@ -138,7 +137,10 @@ class ParserValidator {
 			return "In $date->input, a day can only follow a month from 01 to 12";
 		}
 
-		if ( !self::someMonthHasDay( $months, min( $days ), $date->yearNum ) ) {
+		$yearWithZeros = (int)str_replace( 'X', '0', $date->yearNum );
+		$yearWithNines = (int)str_replace( 'X', '9', $date->yearNum );
+
+		if ( !PossibleDates::someMonthHasDay( $months, min( $days ), $yearWithZeros, $yearWithNines ) ) {
 			return "Day in $date->input is not in any month and year its digits allow";
 		}
 
@@ -165,26 +167,6 @@ class ParserValidator {
 	 */
 	private static function digitsMatching( string $digit ): array {
 		return $digit === 'X' ? range( 0, 9 ) : [ (int)$digit ];
-	}
-
-	/**
-	 * @param int[] $months
-	 */
-	private static function someMonthHasDay( array $months, int $day, string $yearNum ): bool {
-		foreach ( $months as $month ) {
-			if ( $day <= Calendar::DAYS_IN_MONTH_OF_COMMON_YEAR[$month] ) {
-				return true;
-			}
-		}
-
-		return $day === 29 && in_array( 2, $months, true ) && self::allowsLeapYear( $yearNum );
-	}
-
-	private static function allowsLeapYear( string $yearNum ): bool {
-		return LeapYears::earliestAndLatest(
-			(int)str_replace( 'X', '0', $yearNum ),
-			(int)str_replace( 'X', '9', $yearNum )
-		) !== [];
 	}
 
 	private function timeMessage( ParsedDate $date ): ?string {

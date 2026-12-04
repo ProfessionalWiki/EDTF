@@ -60,9 +60,18 @@ class Season implements EdtfValue, HasPrecision {
 		$startMonth = $months[0];
 		$endMonth = $months[count( $months ) - 1];
 		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
+		$latestYear = max( $year, $yearWithNines );
+
 		$this->start = new ExtDate( min( $year, $yearWithNines ), $startMonth );
-		$endYear = max( $year, $yearWithNines ) + ( $endMonth < $startMonth ? 1 : 0 );
-		$this->end = new ExtDate( $endYear, $endMonth );
+		$this->end = new ExtDate( $endMonth < $startMonth ? self::yearAfter( $latestYear ) : $latestYear, $endMonth );
+	}
+
+	private static function yearAfter( int $year ): int {
+		if ( $year === PHP_INT_MAX ) {
+			throw new InvalidArgumentException( 'The season ends after year ' . PHP_INT_MAX . ', the latest accepted year' );
+		}
+
+		return $year + 1;
 	}
 
 	public function getMax(): int {

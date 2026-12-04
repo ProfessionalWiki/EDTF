@@ -27,7 +27,8 @@ class PossibleDates {
 	private array $daysByMonth = [];
 
 	/**
-	 * When the digits allow no real date, as in 2000-04-31, every month and day they allow counts as possible.
+	 * When the digits allow no real date, as unspecified digits that contradict the date's numbers can, every month and
+	 * day they allow counts as possible.
 	 *
 	 * @param int[] $months
 	 * @param int[] $days Earliest first
@@ -105,6 +106,22 @@ class PossibleDates {
 	 */
 	private function leapYears(): array {
 		return LeapYears::earliestAndLatest( $this->yearWithZeros, $this->yearWithNines );
+	}
+
+	/**
+	 * For 29 February, some year the digits allow needs to be a leap year
+	 *
+	 * @param int[] $months
+	 */
+	public static function someMonthHasDay( array $months, int $day, int $yearWithZeros, int $yearWithNines ): bool {
+		foreach ( $months as $month ) {
+			if ( $day <= Calendar::DAYS_IN_MONTH_OF_COMMON_YEAR[$month] ) {
+				return true;
+			}
+		}
+
+		return $day === 29 && in_array( 2, $months, true )
+			&& LeapYears::earliestAndLatest( $yearWithZeros, $yearWithNines ) !== [];
 	}
 
 	/**

@@ -35,10 +35,7 @@ class ExtDateTest extends TestCase {
 
 	#[DataProvider( 'boundsProvider' )]
 	public function testDateWithoutUnspecifiedDigitsSpansItsDays( ExtDate $date, string $firstDay, string $lastDay ): void {
-		$this->assertSame(
-			[ UtcTimestamp::of( $firstDay ), UtcTimestamp::of( $lastDay . 'T23:59:59' ) ],
-			[ $date->getMin(), $date->getMax() ]
-		);
+		$this->assertSpansDays( $firstDay, $lastDay, $date );
 	}
 
 	public static function boundsProvider(): iterable {
@@ -47,6 +44,9 @@ class ExtDateTest extends TestCase {
 		yield 'year' => [ new ExtDate( 1985 ), '1985-01-01', '1985-12-31' ];
 		yield 'February of a common year' => [ new ExtDate( 1900, 2 ), '1900-02-01', '1900-02-28' ];
 		yield 'February of a leap year' => [ new ExtDate( 2000, 2 ), '2000-02-01', '2000-02-29' ];
+		yield 'leap day' => [ new ExtDate( 2000, 2, 29 ), '2000-02-29', '2000-02-29' ];
+		yield 'day of an unknown month' => [ new ExtDate( 2001, null, 31 ), '2001-01-31', '2001-12-31' ];
+		yield 'month without a year, as XXXX-12' => [ new ExtDate( null, 12 ), '0000-12-01', '9999-12-31' ];
 		yield 'year 0' => [ new ExtDate( 0 ), '0000-01-01', '0000-12-31' ];
 		yield 'negative year' => [ new ExtDate( -45 ), '-0045-01-01', '-0045-12-31' ];
 	}
@@ -87,6 +87,73 @@ class ExtDateTest extends TestCase {
 	public static function dayOutOfRangeProvider(): iterable {
 		yield 'zero' => [ 0 ];
 		yield 'thirty-two' => [ 32 ];
+	}
+
+	#[DataProvider( 'dayAfterTheEndOfItsMonthProvider' )]
+	public function testDayAfterTheEndOfItsMonthIsRejected( int $year, int $month, int $day ): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new ExtDate( $year, $month, $day );
+	}
+
+	public static function dayAfterTheEndOfItsMonthProvider(): iterable {
+		yield '31 April' => [ 2001, 4, 31 ];
+		yield '29 February of a common year' => [ 2001, 2, 29 ];
+		yield '29 February of a century year that is not a leap year' => [ 1900, 2, 29 ];
+	}
+
+	#[DataProvider( 'dayInNoYearTheDigitsAllowProvider' )]
+	public function testFebruaryDayInNoYearTheUnspecifiedDigitsAllowIsRejected(
+		int $year,
+		string $yearDigits,
+		int $day
+	): void {
+		$unspecifiedDigit = new UnspecifiedDigit( $yearDigits, '02', (string)$day );
+
+		$this->expectException( InvalidArgumentException::class );
+
+		new ExtDate( $year, 2, $day, null, $unspecifiedDigit );
+	}
+
+	public static function dayInNoYearTheDigitsAllowProvider(): iterable {
+		yield '29th, in years that are none of them leap years' => [ 1901, '19X1', 29 ];
+		yield '30th, in years that include a leap year' => [ 2000, '200X', 30 ];
+	}
+
+	public function testDayInAnotherMonthTheUnspecifiedDigitsAllowIsAccepted(): void {
+		$date = new ExtDate( 2001, 2, 29, null, new UnspecifiedDigit( '2001', 'X2', '29' ) );
+
+		$this->assertSpansDays( '2001-12-29', '2001-12-29', $date );
+	}
+
+	public function testLeapDayInALaterYearTheUnspecifiedDigitsAllowIsAccepted(): void {
+		$date = new ExtDate( 1990, 2, 29, null, new UnspecifiedDigit( '199X', '02', '29' ) );
+
+		$this->assertSpansDays( '1992-02-29', '1996-02-29', $date );
+	}
+
+	private function assertSpansDays( string $firstDay, string $lastDay, ExtDate $date ): void {
+		$this->assertSame(
+			[ UtcTimestamp::of( $firstDay ), UtcTimestamp::of( $lastDay . 'T23:59:59' ) ],
+			[ $date->getMin(), $date->getMax() ]
+		);
+	}
+
+	public function testDateWhoseUnspecifiedDigitsContradictItsNumbersStaysInItsYear(): void {
+		$date = new ExtDate( 2001, 2, null, null, new UnspecifiedDigit( '2001', '02', '3X' ) );
+
+		$this->assertGreaterThanOrEqual( UtcTimestamp::of( '2001-01-01' ), $date->getMin() );
+		$this->assertLessThanOrEqual( UtcTimestamp::of( '2001-12-31T23:59:59' ), $date->getMax() );
+	}
+
+	public function testEarliestAcceptedYearIsAccepted(): void {
+		$this->assertSame( -PHP_INT_MAX, ( new ExtDate( -PHP_INT_MAX ) )->getYear() );
+	}
+
+	public function testYearBeforeTheEarliestAcceptedYearIsRejected(): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new ExtDate( PHP_INT_MIN );
 	}
 
 	public function testShouldProvideUncertainInfo(): void {

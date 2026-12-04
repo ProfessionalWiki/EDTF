@@ -31,17 +31,22 @@ class ExtDate implements EdtfValue, HasPrecision {
 		?Qualification $qualification = null,
 		?UnspecifiedDigit $unspecified = null
 	) {
-		self::assertIsInRange( $month, 12, 'month' );
-		self::assertIsInRange( $day, 31, 'day' );
+		self::assertIsInRange( $year, -PHP_INT_MAX, PHP_INT_MAX, 'year' );
+		self::assertIsInRange( $month, 1, 12, 'month' );
+		self::assertIsInRange( $day, 1, 31, 'day' );
 
 		$this->year = $this->fixedYear( $year );
 		$this->qualification = $qualification ?? Qualification::newFullyKnown();
 		$this->unspecifiedDigit = $unspecified ?? $this->newUnspecifiedDigit( $year, $month, $day );
+
+		if ( !$this->hasDayInSomeMonth() ) {
+			throw new InvalidArgumentException( "Day $day is not in any month and year the date's digits allow" );
+		}
 	}
 
-	private static function assertIsInRange( ?int $number, int $last, string $name ): void {
-		if ( $number !== null && ( $number < 1 || $number > $last ) ) {
-			throw new InvalidArgumentException( "The $name needs to be from 1 to $last, not $number" );
+	private static function assertIsInRange( ?int $number, int $first, int $last, string $name ): void {
+		if ( $number !== null && ( $number < $first || $number > $last ) ) {
+			throw new InvalidArgumentException( "The $name needs to be from $first to $last, not $number" );
 		}
 	}
 
@@ -61,14 +66,28 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $this->month === null && $this->day === null ? 0 : null;
 	}
 
+	/**
+	 * Every month has days 1 to 28. A later day, with its unspecified digits read as 0, is the earliest its digits
+	 * allow.
+	 */
+	private function hasDayInSomeMonth(): bool {
+		if ( $this->day === null || $this->day <= 28 ) {
+			return true;
+		}
+
+		if ( $this->year !== null && $this->month !== null
+			&& $this->unspecifiedDigit->specified( 'year' ) && $this->unspecifiedDigit->specified( 'month' )
+		) {
+			return $this->day <= Calendar::daysInMonth( $this->year, $this->month );
+		}
+
+		return PossibleDates::someMonthHasDay( $this->monthReadings(), $this->day, ...$this->possibleYears() );
+	}
+
 	public function getMin(): int {
 		$year = $this->yearWithUnspecifiedDigitsAsZero();
 
-		if ( $year === null ) {
-			return 0; // FIXME: this is not correct
-		}
-
-		if ( $this->unspecifiedDigit->unspecified() ) {
+		if ( $year === null || $this->unspecifiedDigit->unspecified() ) {
 			return Calendar::startOfDay( ...$this->possibleDates()->earliest() );
 		}
 
@@ -78,11 +97,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 	public function getMax(): int {
 		$year = $this->yearWithUnspecifiedDigitsAsZero();
 
-		if ( $year === null ) {
-			return 0; // FIXME: this is not correct
-		}
-
-		if ( $this->unspecifiedDigit->unspecified() ) {
+		if ( $year === null || $this->unspecifiedDigit->unspecified() ) {
 			return Calendar::endOfDay( ...$this->possibleDates()->latest() );
 		}
 
@@ -119,18 +134,34 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $this->possibleDates()->daysOf( $month );
 	}
 
-	/**
-	 * A date without a year can be in any year, so it reads as year 0, a leap year
-	 */
 	private function possibleDates(): PossibleDates {
-		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero() ?? 0;
+		[ $yearWithZeros, $yearWithNines ] = $this->possibleYears();
 
 		return new PossibleDates(
 			$yearWithZeros,
-			$this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros,
-			self::readings( $this->month, $this->unspecifiedDigit->monthDigits(), 12 ),
+			$yearWithNines,
+			$this->monthReadings(),
 			self::readings( $this->day, $this->unspecifiedDigit->dayDigits(), 31 )
 		);
+	}
+
+	/**
+	 * A date with a month or day but no year reads as one whose year is fully unspecified, XXXX: from 0 to 9999
+	 *
+	 * @return int[] The year with its unspecified digits read as 0, and as 9
+	 */
+	private function possibleYears(): array {
+		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
+		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros;
+
+		return [ $yearWithZeros ?? 0, $yearWithNines ?? 9999 ];
+	}
+
+	/**
+	 * @return int[]
+	 */
+	private function monthReadings(): array {
+		return self::readings( $this->month, $this->unspecifiedDigit->monthDigits(), 12 );
 	}
 
 	/**

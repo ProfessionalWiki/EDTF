@@ -31,6 +31,16 @@ class SeasonTest extends TestCase {
 		yield 'just after the last season' => [ 42 ];
 	}
 
+	public function testSeasonEndingAfterTheLatestAcceptedYearIsRejected(): void {
+		$this->expectException( InvalidArgumentException::class );
+
+		new Season( PHP_INT_MAX, 24 );
+	}
+
+	public function testSeasonOfTheLatestAcceptedYearEndsInThatYear(): void {
+		$this->assertSame( PHP_INT_MAX, ( new Season( PHP_INT_MAX, 21 ) )->getEndYear() );
+	}
+
 	public function testCreate(): void {
 		// Quarter 1
 		$season = new Season( 2010, 33 );
