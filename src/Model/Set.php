@@ -16,9 +16,9 @@ class Set implements EdtfValue {
 	public const MAX_DATES = 50000;
 
 	/**
-	 * @var array<int, SetElement>
+	 * @var non-empty-list<SetElement>
 	 */
-	private array $elements = [];
+	private readonly array $elements;
 
 	/**
 	 * @param array<int, SetElement|ExtDate|Season> $setElements
@@ -46,9 +46,7 @@ class Set implements EdtfValue {
 			throw new InvalidArgumentException( 'A set needs at least one member' );
 		}
 
-		foreach ( $setElements as $element ) {
-			$this->elements[] = $this->datesToSetElements( $element );
-		}
+		$this->elements = array_values( array_map( $this->datesToSetElements( ... ), $setElements ) );
 	}
 
 	private function datesToSetElements( SetElement|ExtDate|Season $elementOrDate ): SetElement {
@@ -74,7 +72,7 @@ class Set implements EdtfValue {
 	 * @deprecated A set always has a member
 	 */
 	public function isEmpty(): bool {
-		return $this->elements === [];
+		return false;
 	}
 
 	/**

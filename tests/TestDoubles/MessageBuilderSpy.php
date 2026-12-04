@@ -14,7 +14,7 @@ class MessageBuilderSpy implements MessageBuilder {
 	private array $buildMessageCalls = [];
 
 	public function buildMessage( string $messageKey, string ...$arguments ): string {
-		$this->buildMessageCalls[] = [ $messageKey, ...$arguments ];
+		$this->buildMessageCalls[] = [ $messageKey, ...array_values( $arguments ) ];
 
 		return $messageKey;
 	}

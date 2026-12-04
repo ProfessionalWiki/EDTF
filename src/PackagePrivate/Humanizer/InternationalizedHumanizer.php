@@ -289,11 +289,11 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * @param string[] $parts
+	 * @param list<string> $parts
 	 */
 	private function humanSeparator( array $parts ) : string {
-		if ( count( $parts ) === 1 ) {
-			return current( $parts );
+		if ( count( $parts ) < 2 ) {
+			return $parts[0] ?? '';
 		}
 
 		$parts[] = $this->message( 'edtf-and-prefix',  array_pop( $parts ) );
@@ -416,7 +416,7 @@ class InternationalizedHumanizer implements Humanizer {
 	 * @param string[] $names
 	 */
 	private function humanizeOneOf( string $messageKey, array $names ): string {
-		$lastName = array_pop( $names );
+		$lastName = array_pop( $names ) ?? '';
 
 		return $this->message( $messageKey, implode( ', ', $names ), $lastName );
 	}

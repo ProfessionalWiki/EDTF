@@ -238,6 +238,9 @@ class EnglishHumanizationTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return string[]
+	 */
 	private function getStructuredHumanization( string $edtf ): array {
 		return $this->humanize( $edtf )->getStructuredHumanization();
 	}

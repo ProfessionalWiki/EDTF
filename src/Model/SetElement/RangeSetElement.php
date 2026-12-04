@@ -21,6 +21,16 @@ class RangeSetElement implements SetElement {
 	private readonly ExtDate $start;
 	private readonly ExtDate $end;
 
+	/**
+	 * @var array{int, int, int} The year, month and day of the first day in the range
+	 */
+	private readonly array $first;
+
+	/**
+	 * @var array{int, int, int} The year, month and day of the last day in the range
+	 */
+	private readonly array $last;
+
 	public function __construct( ExtDate $start, ExtDate $end ) {
 		$this->assertIsNotQualified( $start );
 		$this->assertIsNotQualified( $end );
@@ -33,17 +43,29 @@ class RangeSetElement implements SetElement {
 			throw new InvalidArgumentException( 'The precision of dates in a set range needs to be the same' );
 		}
 
-		if ( $start->getYear() === null || $end->getYear() === null ) {
+		$startYear = $start->getYear();
+		$endYear = $end->getYear();
+
+		if ( $startYear === null || $endYear === null ) {
 			throw new InvalidArgumentException( 'Dates in a set range need a known year' );
 		}
 
-		// TODO: refactor to earlierThan/laterThan methods on ExtDate
-		if ( self::yearMonthAndDay( $start ) > self::yearMonthAndDay( $end ) ) {
+		if ( self::hasDayWithoutMonth( $start ) || self::hasDayWithoutMonth( $end ) ) {
+			throw new InvalidArgumentException( 'Days in a set range need a known month' );
+		}
+
+		$endMonth = $end->getMonth() ?? 12;
+		$first = [ $startYear, $start->getMonth() ?? 1, $start->getDay() ?? 1 ];
+		$last = [ $endYear, $endMonth, $end->getDay() ?? Calendar::daysInMonth( $endYear, $endMonth ) ];
+
+		if ( $first > $last ) {
 			throw new InvalidArgumentException( 'The start date of a set range cannot be after its end date' );
 		}
 
 		$this->start = $start;
 		$this->end = $end;
+		$this->first = $first;
+		$this->last = $last;
 	}
 
 	private function assertIsNotQualified( ExtDate $date ): void {
@@ -56,11 +78,8 @@ class RangeSetElement implements SetElement {
 		}
 	}
 
-	/**
-	 * @return array<int, int|null>
-	 */
-	private static function yearMonthAndDay( ExtDate $date ): array {
-		return [ $date->getYear(), $date->getMonth(), $date->getDay() ];
+	private static function hasDayWithoutMonth( ExtDate $date ): bool {
+		return $date->getDay() !== null && $date->getMonth() === null;
 	}
 
 	public function getStart(): ExtDate {
@@ -115,10 +134,10 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, int>
 	 */
 	private function yearNumbers(): Generator {
-		$year = $this->start->getYear();
+		$year = $this->first[0];
 		yield $year;
 
-		while ( $year < $this->end->getYear() ) {
+		while ( $year < $this->last[0] ) {
 			yield ++$year;
 		}
 	}
@@ -127,12 +146,24 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function months(): Generator {
-		foreach ( $this->yearNumbers() as $year ) {
-			$firstMonth = $year === $this->start->getYear() ? $this->start->getMonth() : 1;
-			$lastMonth = $year === $this->end->getYear() ? $this->end->getMonth() : 12;
+		foreach ( $this->yearsAndMonths() as $year => $month ) {
+			yield new ExtDate( $year, $month );
+		}
+	}
 
-			for ( $month = $firstMonth; $month <= $lastMonth; $month++ ) {
-				yield new ExtDate( $year, $month );
+	/**
+	 * @return Generator<int, int> The months of the range, keyed by their year
+	 */
+	private function yearsAndMonths(): Generator {
+		[ $firstYear, $firstMonth ] = $this->first;
+		[ $lastYear, $lastMonth ] = $this->last;
+
+		foreach ( $this->yearNumbers() as $year ) {
+			$fromMonth = $year === $firstYear ? $firstMonth : 1;
+			$toMonth = $year === $lastYear ? $lastMonth : 12;
+
+			for ( $month = $fromMonth; $month <= $toMonth; $month++ ) {
+				yield $year => $month;
 			}
 		}
 	}
@@ -141,22 +172,17 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function days(): Generator {
-		foreach ( $this->months() as $month ) {
-			$firstDay = $this->isMonthOf( $month, $this->start ) ? $this->start->getDay() : 1;
-			$lastDay = $this->isMonthOf( $month, $this->end ) ? $this->end->getDay() : $this->daysIn( $month );
+		[ $firstYear, $firstMonth, $firstDay ] = $this->first;
+		[ $lastYear, $lastMonth, $lastDay ] = $this->last;
 
-			for ( $day = $firstDay; $day <= $lastDay; $day++ ) {
-				yield new ExtDate( $month->getYear(), $month->getMonth(), $day );
+		foreach ( $this->yearsAndMonths() as $year => $month ) {
+			$fromDay = $year === $firstYear && $month === $firstMonth ? $firstDay : 1;
+			$toDay = $year === $lastYear && $month === $lastMonth ? $lastDay : Calendar::daysInMonth( $year, $month );
+
+			for ( $day = $fromDay; $day <= $toDay; $day++ ) {
+				yield new ExtDate( $year, $month, $day );
 			}
 		}
-	}
-
-	private function isMonthOf( ExtDate $month, ExtDate $date ): bool {
-		return $month->getYear() === $date->getYear() && $month->getMonth() === $date->getMonth();
-	}
-
-	private function daysIn( ExtDate $month ): int {
-		return Calendar::daysInMonth( $month->getYear(), $month->getMonth() );
 	}
 
 	public function getMinAsUnixTimestamp(): int {

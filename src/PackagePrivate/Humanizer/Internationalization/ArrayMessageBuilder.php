@@ -4,6 +4,8 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Humanizer\Internationalization;
 
+use RuntimeException;
+
 class ArrayMessageBuilder implements MessageBuilder {
 
 	/**
@@ -27,11 +29,14 @@ class ArrayMessageBuilder implements MessageBuilder {
 			throw new UnknownMessageKey( "Translation for key '$messageKey' was not found" );
 		}
 
-		return $this->replaceVariables( $this->messages[$messageKey], ...$arguments );
+		return $this->replaceVariables( $this->messages[$messageKey], array_values( $arguments ) );
 	}
 
-	private function replaceVariables( string $messageTemplate, string ...$arguments ): string {
-		$messageTemplate = $this->convertPlural( $messageTemplate, ...$arguments );
+	/**
+	 * @param list<string> $arguments
+	 */
+	private function replaceVariables( string $messageTemplate, array $arguments ): string {
+		$messageTemplate = $this->convertPlural( $messageTemplate, $arguments );
 
 		return str_replace(
 			array_map(
@@ -43,7 +48,10 @@ class ArrayMessageBuilder implements MessageBuilder {
 		);
 	}
 
-	private function convertPlural( string $messageTemplate, string ...$arguments ): string {
+	/**
+	 * @param list<string> $arguments
+	 */
+	private function convertPlural( string $messageTemplate, array $arguments ): string {
 		return preg_replace_callback(
 			'/{{PLURAL:(.*?)\|(.*?)}}/i',
 			static function ( array $matches ) use ( $arguments ) {
@@ -59,6 +67,6 @@ class ArrayMessageBuilder implements MessageBuilder {
 				return $forms[(int)( $count > 1 )];
 			},
 			$messageTemplate
-		);
+		) ?? throw new RuntimeException( preg_last_error_msg() );
 	}
 }

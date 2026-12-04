@@ -63,6 +63,9 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $invalidOpenMiddleSet );
 	}
 
+	/**
+	 * @return array<array{string}>
+	 */
 	public static function setOpenMiddlePrecisionMismatch(): array {
 		return [
 			[ '{1990..1991-02}' ],
@@ -82,6 +85,9 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $invalidOpenMiddleSet );
 	}
 
+	/**
+	 * @return array<array{string, string}>
+	 */
 	public static function setOpenMiddleNonExtDateValues(): array {
 		return [
 			[ "{1980-25..1981}", "Ranges in sets can only contain dates" ],
@@ -100,6 +106,9 @@ class ParserTest extends TestCase {
 		$parser->createEdtf( $combinedUncertainAndApproximate );
 	}
 
+	/**
+	 * @return array<array{string}>
+	 */
 	public static function provideCombinedUncertainAndApproximateQualifiers(): array {
 		return [
 			[ '1990?~' ],

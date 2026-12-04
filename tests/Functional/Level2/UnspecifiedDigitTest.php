@@ -100,6 +100,9 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( UtcTimestamp::of( $lastDay . 'T23:59:59' ), $d->getMax() );
 	}
 
+	/**
+	 * @return iterable<array{string, string, string}>
+	 */
 	public static function unspecifiedMonthOrDayDigitProvider(): iterable {
 		yield 'month that can be January or November' => [ '1985-X1', '1985-01-01', '1985-11-30' ];
 		yield 'month that can be February or December' => [ '2000-X2', '2000-02-01', '2000-12-31' ];
@@ -146,6 +149,9 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $precision, $this->createExtDate( $edtf )->precisionAsString() );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function precisionProvider(): iterable {
 		yield 'month with an unspecified first digit' => [ '2000-X0', 'month' ];
 		yield 'fully unspecified month' => [ '1985-XX', 'year' ];

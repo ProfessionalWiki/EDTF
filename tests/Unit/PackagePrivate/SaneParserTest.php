@@ -24,6 +24,9 @@ class SaneParserTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function errorMessageProvider(): iterable {
 		yield [ '', "Can't create EDTF from empty string" ];
 		yield [ "2000\n", 'EDTF cannot contain line breaks or tabs' ];

@@ -41,6 +41,9 @@ class ExtDateTimeTest extends TestCase {
 		new ExtDateTime( $date, 12, 0, 0 );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate}>
+	 */
 	public static function incompleteDateProvider(): iterable {
 		yield 'year only' => [ new ExtDate( 1985 ) ];
 		yield 'no day' => [ new ExtDate( 1985, 4 ) ];
@@ -89,6 +92,9 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( $expectedIso8601, $this->createExtDateTime( $edtf )->iso8601() );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function iso8601Provider(): iterable {
 		yield 'afternoon' => [ '1985-04-12T23:20:30', '1985-04-12T23:20:30' ];
 		yield 'midnight' => [ '1985-04-12T00:00:00', '1985-04-12T00:00:00' ];
@@ -105,6 +111,9 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( $expectedIso8601, $this->iso8601WithDefaultTimeZone( $edtf, 'Europe/Berlin' ) );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function defaultTimeZoneIndependenceProvider(): iterable {
 		yield 'offset' => [ '1985-04-12T23:20:30+04:30', '1985-04-12T23:20:30+04:30' ];
 		yield 'local time skipped by a daylight saving change' => [ '1985-03-31T02:30:00', '1985-03-31T02:30:00' ];

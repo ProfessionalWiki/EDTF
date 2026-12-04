@@ -27,6 +27,9 @@ class ParserValidatorTest extends TestCase {
 		$this->assertSame( [], $this->messagesFor( $date ) );
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function validDateProvider(): iterable {
 		yield 'date' => [ '1985-04-12' ];
 		yield 'last season' => [ '2001-41' ];
@@ -41,6 +44,9 @@ class ParserValidatorTest extends TestCase {
 		$this->assertSame( [ $message ], $this->messagesFor( $date ) );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function problemProvider(): iterable {
 		yield 'no year' => [ '?', 'In ?, the date needs a year such as 1985 or XXXX' ];
 		yield 'plus sign' => [ '+1985', 'In +1985, a year cannot have a plus sign' ];

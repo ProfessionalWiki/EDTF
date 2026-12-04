@@ -50,6 +50,9 @@ class RangeSetElementTest extends TestCase {
 		new RangeSetElement( $start, $end );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate, ExtDate}>
+	 */
 	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2000, 6 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 2001, 5 ), new ExtDate( 2001, 4 ) ];
@@ -60,10 +63,19 @@ class RangeSetElementTest extends TestCase {
 		];
 	}
 
-	public function testRangeFromADateToItselfListsThatDate(): void {
-		$range = new RangeSetElement( new ExtDate( 2001, 5 ), new ExtDate( 2001, 5 ) );
+	#[DataProvider( 'singleDateProvider' )]
+	public function testRangeFromADateToItselfListsThatDate( ExtDate $date ): void {
+		$range = new RangeSetElement( $date, $date );
 
-		$this->assertEquals( [ new ExtDate( 2001, 5 ) ], $range->getAllDates() );
+		$this->assertEquals( [ $date ], $range->getAllDates() );
+	}
+
+	/**
+	 * @return iterable<array{ExtDate}>
+	 */
+	public static function singleDateProvider(): iterable {
+		yield 'month' => [ new ExtDate( 2001, 5 ) ];
+		yield 'day' => [ new ExtDate( 2001, 5, 2 ) ];
 	}
 
 	#[DataProvider( 'rangeEndingInTheLatestYearProvider' )]
@@ -73,6 +85,9 @@ class RangeSetElementTest extends TestCase {
 		$this->assertEquals( [ $start, $end ], $range->getAllDates() );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate, ExtDate}>
+	 */
 	public static function rangeEndingInTheLatestYearProvider(): iterable {
 		yield 'years' => [ new ExtDate( PHP_INT_MAX - 1 ), new ExtDate( PHP_INT_MAX ) ];
 		yield 'months' => [ new ExtDate( PHP_INT_MAX, 11 ), new ExtDate( PHP_INT_MAX, 12 ) ];
@@ -115,6 +130,22 @@ class RangeSetElementTest extends TestCase {
 	public function testEndNeedsAYear(): void {
 		$start = new ExtDate( 1960, 1, 1 );
 		$end = new ExtDate( null, 12, 31 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testStartDayNeedsAMonth(): void {
+		$start = new ExtDate( 2000, null, 5 );
+		$end = new ExtDate( 2000, 3, 7 );
+
+		$this->expectException( InvalidArgumentException::class );
+		new RangeSetElement( $start, $end );
+	}
+
+	public function testEndDayNeedsAMonth(): void {
+		$start = new ExtDate( 2000, 3, 5 );
+		$end = new ExtDate( 2001, null, 7 );
 
 		$this->expectException( InvalidArgumentException::class );
 		new RangeSetElement( $start, $end );

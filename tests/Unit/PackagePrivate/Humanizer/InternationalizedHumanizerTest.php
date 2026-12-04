@@ -255,6 +255,9 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
 	}
 
+	/**
+	 * @param string[]|null $expectedArguments
+	 */
 	private function assertBuilderCalledOnceWith( string $messageKey, ?array $expectedArguments = null ): void {
 		$this->assertCount( 1, $this->messageBuilderSpy->getBuildMessageCalls() );
 		$this->assertEquals(

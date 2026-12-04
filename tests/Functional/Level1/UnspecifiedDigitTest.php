@@ -87,6 +87,9 @@ class UnspecifiedDigitTest extends TestCase {
 
 	// TODO: check more cases
 
+	/**
+	 * @return array<array{string, int, int, int}>
+	 */
 	public static function unspecifiedYear(): array {
 		return [
 			[
@@ -110,6 +113,9 @@ class UnspecifiedDigitTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @return array<array{string, int, int, int|null, int, int}>
+	 */
 	public static function unspecifiedDay(): array {
 		return [
 			[

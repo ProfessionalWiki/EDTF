@@ -140,7 +140,9 @@ class ParserValidator {
 		$yearWithZeros = (int)str_replace( 'X', '0', $date->yearNum );
 		$yearWithNines = (int)str_replace( 'X', '9', $date->yearNum );
 
-		if ( !PossibleDates::someMonthHasDay( $months, min( $days ), $yearWithZeros, $yearWithNines ) ) {
+		if ( $days === []
+			|| !PossibleDates::someMonthHasDay( $months, min( $days ), $yearWithZeros, $yearWithNines )
+		) {
 			return "Day in $date->input is not in any month and year its digits allow";
 		}
 

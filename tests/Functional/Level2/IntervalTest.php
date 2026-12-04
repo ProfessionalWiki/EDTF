@@ -4,6 +4,7 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level2;
 
+use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
 use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
@@ -24,6 +25,9 @@ class IntervalTest extends TestCase {
 		$start = $i->getStartDate();
 		$end = $i->getEndDate();
 
+		$this->assertInstanceOf( ExtDate::class, $start );
+		$this->assertInstanceOf( ExtDate::class, $end );
+
 		$this->assertTrue( $start->isApproximate() );
 		$this->assertTrue( $end->isApproximate() );
 		$this->assertTrue( $start->getQualification()->dayIsApproximate() );
@@ -34,6 +38,9 @@ class IntervalTest extends TestCase {
 		$i = $this->createInterval( '2004-06-XX/2004-07-03' );
 		$start = $i->getStartDate();
 		$end = $i->getEndDate();
+
+		$this->assertInstanceOf( ExtDate::class, $start );
+		$this->assertInstanceOf( ExtDate::class, $end );
 
 		$this->assertTrue( $start->unspecified() );
 		$this->assertFalse( $end->unspecified() );

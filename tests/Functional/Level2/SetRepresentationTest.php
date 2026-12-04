@@ -334,6 +334,9 @@ class SetRepresentationTest extends TestCase {
 		$set->getDates();
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function rangeOfMoreThanTheMaximumNumberOfDatesProvider(): iterable {
 		yield 'years' => [ '{0001..Y999999999}' ];
 		yield 'months' => [ '{0001-01..9999-12}' ];

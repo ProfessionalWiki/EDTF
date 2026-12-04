@@ -24,112 +24,62 @@ class IntervalTest extends TestCase {
 	public function testWithYearPrecision(): void {
 		$interval = $this->createInterval( '1964/2008' );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
-
-		$this->assertSame( 1964, $interval->getStartDate()->getYear() );
-		$this->assertSame( 2008, $interval->getEndDate()->getYear() );
+		$this->assertDateIs( '1964', $interval->getStartDate() );
+		$this->assertDateIs( '2008', $interval->getEndDate() );
 	}
 
 	public function testWithMonthPrecision(): void {
 		$interval = $this->createInterval( "2004-06/2006-08" );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
-
-		// lower tests
-		$this->assertSame( 2004, $interval->getStartDate()->getYear() );
-		$this->assertSame( 6, $interval->getStartDate()->getMonth() );
-
-		// upper tests
-		$this->assertSame( 2006, $interval->getEndDate()->getYear() );
-		$this->assertSame( 8, $interval->getEndDate()->getMonth() );
+		$this->assertDateIs( '2004-06', $interval->getStartDate() );
+		$this->assertDateIs( '2006-08', $interval->getEndDate() );
 	}
 
 	public function testWithSeasonPrecision(): void {
 		$interval = $this->createInterval( '2010-21/2012-26' );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( Season::class, $interval->getStartDate() );
-		$this->assertInstanceOf( Season::class, $interval->getEndDate() );
+		$start = $interval->getStartDate();
+		$end = $interval->getEndDate();
 
-		$this->assertSame( 2010, $interval->getStartDate()->getYear() );
-		$this->assertSame( 21, $interval->getStartDate()->getSeason() );
-		$this->assertSame( 2012, $interval->getEndDate()->getYear() );
-		$this->assertSame( 26, $interval->getEndDate()->getSeason() );
+		$this->assertInstanceOf( Season::class, $start );
+		$this->assertInstanceOf( Season::class, $end );
+
+		$this->assertSame( 2010, $start->getYear() );
+		$this->assertSame( 21, $start->getSeason() );
+		$this->assertSame( 2012, $end->getYear() );
+		$this->assertSame( 26, $end->getSeason() );
 	}
 
 	public function testWithDayPrecision(): void {
 		$interval = $this->createInterval( "2004-02-01/2005-02-08" );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
-
-		// lower tests
-		$this->assertSame( 2004, $interval->getStartDate()->getYear() );
-		$this->assertSame( 2, $interval->getStartDate()->getMonth() );
-		$this->assertSame( 1, $interval->getStartDate()->getDay() );
-
-		// upper tests
-		$this->assertSame( 2005, $interval->getEndDate()->getYear() );
-		$this->assertSame( 2, $interval->getEndDate()->getMonth() );
-		$this->assertSame( 8, $interval->getEndDate()->getDay() );
+		$this->assertDateIs( '2004-02-01', $interval->getStartDate() );
+		$this->assertDateIs( '2005-02-08', $interval->getEndDate() );
 	}
 
 	public function testStartWithDayPrecisionAndEndWithMonthPrecision(): void {
 		$interval = $this->createInterval( "2004-02-01/2005-02" );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
-
-		// lower tests
-		$this->assertSame( 2004, $interval->getStartDate()->getYear() );
-		$this->assertSame( 2, $interval->getStartDate()->getMonth() );
-		$this->assertSame( 1, $interval->getStartDate()->getDay() );
-
-		// upper tests
-		$this->assertSame( 2005, $interval->getEndDate()->getYear() );
-		$this->assertSame( 2, $interval->getEndDate()->getMonth() );
-		$this->assertNull( $interval->getEndDate()->getDay() );
+		$this->assertDateIs( '2004-02-01', $interval->getStartDate() );
+		$this->assertDateIs( '2005-02', $interval->getEndDate() );
 	}
 
 	public function testStartWithDayPrecisionAndEndWithYearPrecision(): void {
 		$interval = $this->createInterval( "2004-02-01/2005" );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
-
-		// lower tests
-		$this->assertSame( 2004, $interval->getStartDate()->getYear() );
-		$this->assertSame( 2, $interval->getStartDate()->getMonth() );
-		$this->assertSame( 1, $interval->getStartDate()->getDay() );
-
-		// upper tests
-		$this->assertSame( 2005, $interval->getEndDate()->getYear() );
-		$this->assertNull( $interval->getEndDate()->getMonth() );
-		$this->assertNull( $interval->getEndDate()->getDay() );
+		$this->assertDateIs( '2004-02-01', $interval->getStartDate() );
+		$this->assertDateIs( '2005', $interval->getEndDate() );
 	}
 
 	public function testStartWithYearPrecisionEndWithMonthPrecision(): void {
 		$interval = $this->createInterval( "2005/2006-02" );
 
-		$this->assertInstanceOf( Interval::class, $interval );
-		$this->assertInstanceOf( ExtDate::class, $interval->getEndDate() );
-		$this->assertInstanceOf( ExtDate::class, $interval->getStartDate() );
+		$this->assertDateIs( '2005', $interval->getStartDate() );
+		$this->assertDateIs( '2006-02', $interval->getEndDate() );
+	}
 
-		// lower tests
-		$this->assertSame( 2005, $interval->getStartDate()->getYear() );
-		$this->assertNull( $interval->getStartDate()->getMonth() );
-		$this->assertNull( $interval->getStartDate()->getDay() );
-
-		// upper tests
-		$this->assertSame( 2006, $interval->getEndDate()->getYear() );
-		$this->assertSame( 2, $interval->getEndDate()->getMonth() );
-		$this->assertNull( $interval->getEndDate()->getDay() );
+	private function assertDateIs( string $iso8601, ExtDate|Season $date ): void {
+		$this->assertInstanceOf( ExtDate::class, $date );
+		$this->assertSame( $iso8601, $date->iso8601() );
 	}
 }

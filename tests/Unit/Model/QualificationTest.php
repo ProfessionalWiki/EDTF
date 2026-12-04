@@ -57,6 +57,9 @@ class QualificationTest extends TestCase {
 		$this->assertFalse( $qualification->isFullyKnown() );
 	}
 
+	/**
+	 * @return iterable<array{Qualification}>
+	 */
 	public static function notFullyKnownProvider(): iterable {
 		yield [
 			new Qualification(

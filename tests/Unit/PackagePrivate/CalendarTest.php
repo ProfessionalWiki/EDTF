@@ -18,6 +18,9 @@ class CalendarTest extends TestCase {
 		$this->assertSame( 29, Calendar::daysInMonth( $year, 2 ) );
 	}
 
+	/**
+	 * @return iterable<array{int}>
+	 */
 	public static function leapYearProvider(): iterable {
 		yield 'multiple of 4' => [ 1984 ];
 		yield 'multiple of 400' => [ 2000 ];
@@ -31,6 +34,9 @@ class CalendarTest extends TestCase {
 		$this->assertSame( 28, Calendar::daysInMonth( $year, 2 ) );
 	}
 
+	/**
+	 * @return iterable<array{int}>
+	 */
 	public static function commonYearProvider(): iterable {
 		yield 'not a multiple of 4' => [ 1985 ];
 		yield 'multiple of 100 but not of 400' => [ 1900 ];
@@ -43,6 +49,9 @@ class CalendarTest extends TestCase {
 		$this->assertSame( $days, Calendar::daysInMonth( 1984, $month ) );
 	}
 
+	/**
+	 * @return iterable<array{int, int}>
+	 */
 	public static function monthLengthProvider(): iterable {
 		yield 'January' => [ 1, 31 ];
 		yield 'April' => [ 4, 30 ];
@@ -58,6 +67,9 @@ class CalendarTest extends TestCase {
 		$this->assertSame( UtcTimestamp::of( $date . 'T23:59:59' ), Calendar::endOfDay( $year, $month, $day ) );
 	}
 
+	/**
+	 * @return iterable<array{int, int, int, string}>
+	 */
 	public static function dayProvider(): iterable {
 		yield 'Unix epoch' => [ 1970, 1, 1, '1970-01-01' ];
 		yield 'day before the Unix epoch' => [ 1969, 12, 31, '1969-12-31' ];
@@ -83,6 +95,9 @@ class CalendarTest extends TestCase {
 		$this->assertSame( $limit, Calendar::endOfDay( $year, $month, $day ) );
 	}
 
+	/**
+	 * @return iterable<array{int, int, int, int}>
+	 */
 	public static function dayBeyondTheIntRangeProvider(): iterable {
 		yield 'day of PHP_INT_MAX' => [ 292277026596, 12, 4, PHP_INT_MAX ];
 		yield 'last day of the latest year an int holds' => [ PHP_INT_MAX, 12, 31, PHP_INT_MAX ];

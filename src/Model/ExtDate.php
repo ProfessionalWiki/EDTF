@@ -251,25 +251,19 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	public function iso8601(): string {
-		if ( $this->hasUnknownYear() ) {
+		// A fully unspecified year, such as XXXX, is stored as 0 when the date has no month or day
+		if ( $this->year === null || $this->unspecifiedDigit->fullyUnspecifiedYear() ) {
 			return '';
 		}
 
 		$iso = sprintf( '%s%04d', $this->year < 0 ? '-' : '', abs( $this->year ) );
-		if ( $this->month ) {
+		if ( $this->month !== null ) {
 			$iso .= '-' . sprintf( "%02s", $this->month );
-			if ( $this->day ) {
+			if ( $this->day !== null ) {
 				$iso .= '-' . sprintf( "%02s", $this->day );
 			}
 		}
 
 		return $iso;
-	}
-
-	/**
-	 * A fully unspecified year, such as XXXX, is stored as 0 when the date has no month or day
-	 */
-	private function hasUnknownYear(): bool {
-		return $this->year === null || $this->unspecifiedDigit->fullyUnspecifiedYear();
 	}
 }
