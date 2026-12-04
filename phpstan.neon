@@ -1,9 +1,12 @@
 includes:
-	- phpstan-baseline.neon
+	- vendor/phpstan/phpstan-strict-rules/rules.neon
 
 parameters:
-	level: 5
+	level: 10
+	phpVersion: 80200
 	paths:
 		- src
 		- tests
-
+	checkMissingOverrideMethodAttribute: true
+	strictRules:
+		dynamicCallOnStaticMethod: false

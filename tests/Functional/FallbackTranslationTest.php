@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types = 1 );
+
 namespace EDTF\Tests\Functional;
 
 use EDTF\EdtfFactory;
@@ -39,6 +41,9 @@ class FallbackTranslationTest extends TestCase {
 		$this->assertSame( "Januar 1980", $this->humanizeJanuary1980( $languageCode, 'de' ) );
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function codeThatIsNotAPlainLanguageCodeProvider(): iterable {
 		yield 'path to a translation file' => [ '../i18n/fr' ];
 		yield 'NUL byte' => [ "fr\0" ];
@@ -69,8 +74,13 @@ class FallbackTranslationTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function shippedLanguageCodeProvider(): iterable {
-		foreach ( glob( __DIR__ . '/../../i18n/*.json' ) as $file ) {
+		$files = glob( __DIR__ . '/../../i18n/*.json' );
+
+		foreach ( $files === false ? [] : $files as $file ) {
 			yield [ basename( $file, '.json' ) ];
 		}
 	}

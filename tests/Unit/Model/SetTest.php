@@ -11,6 +11,7 @@ use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use InvalidArgumentException;
 use OverflowException;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\TestCase;
 
@@ -69,14 +70,17 @@ class SetTest extends TestCase {
 			public function __construct( private readonly int $count ) {
 			}
 
+			#[Override]
 			public function getAllDates(): array {
 				return array_fill( 0, $this->count, new ExtDate( 2000 ) );
 			}
 
+			#[Override]
 			public function getMinAsUnixTimestamp(): int {
 				return 0;
 			}
 
+			#[Override]
 			public function getMaxAsUnixTimestamp(): int {
 				return 0;
 			}

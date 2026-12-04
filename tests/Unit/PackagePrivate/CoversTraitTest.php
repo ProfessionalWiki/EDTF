@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types = 1 );
+
 namespace EDTF\Tests\Unit\PackagePrivate;
 
 use EDTF\Model\ExtDate;

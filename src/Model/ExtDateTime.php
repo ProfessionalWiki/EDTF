@@ -6,13 +6,21 @@ namespace EDTF\Model;
 
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
+use InvalidArgumentException;
+use Override;
 
 class ExtDateTime implements EdtfValue {
 	use CoversTrait;
 
+	private readonly int $year;
+	private readonly int $month;
+	private readonly int $day;
 	private readonly ?int $timezoneOffset;
 
 	// TODO: replace 3 time zone fields with 1 required one: int offset or null for local time
+	/**
+	 * @throws InvalidArgumentException
+	 */
 	public function __construct(
 		private readonly ExtDate $date,
 		private readonly int $hour,
@@ -22,6 +30,17 @@ class ExtDateTime implements EdtfValue {
 		private readonly ?int $tzHour = null,
 		private readonly ?int $tzMinute = null
 	) {
+		$year = $date->getYear();
+		$month = $date->getMonth();
+		$day = $date->getDay();
+
+		if ( $year === null || $month === null || $day === null ) {
+			throw new InvalidArgumentException( 'A date-time needs a date with a year, month and day' );
+		}
+
+		$this->year = $year;
+		$this->month = $month;
+		$this->day = $day;
 		$this->timezoneOffset = $this->calculateTimeZoneOffset( $tzSign, $tzHour, $tzMinute );
 	}
 
@@ -74,26 +93,28 @@ class ExtDateTime implements EdtfValue {
 		return $this->timezoneOffset;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		// FIXME: this is not correct
 		return $this->date->getMax();
 	}
 
+	#[Override]
 	public function getMin(): int {
 		// FIXME: this is not correct
 		return $this->date->getMin();
 	}
 
 	public function getYear(): int {
-		return $this->date->getYear();
+		return $this->year;
 	}
 
 	public function getMonth(): int {
-		return $this->date->getMonth();
+		return $this->month;
 	}
 
 	public function getDay(): int {
-		return $this->date->getDay();
+		return $this->day;
 	}
 
 	public function getDate(): ExtDate {

@@ -27,6 +27,9 @@ class ParserValidatorTest extends TestCase {
 		$this->assertSame( [], $this->messagesFor( $date ) );
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function validDateProvider(): iterable {
 		yield 'date' => [ '1985-04-12' ];
 		yield 'last season' => [ '2001-41' ];
@@ -41,6 +44,9 @@ class ParserValidatorTest extends TestCase {
 		$this->assertSame( [ $message ], $this->messagesFor( $date ) );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function problemProvider(): iterable {
 		yield 'no year' => [ '?', 'In ?, the date needs a year such as 1985 or XXXX' ];
 		yield 'plus sign' => [ '+1985', 'In +1985, a year cannot have a plus sign' ];
@@ -98,6 +104,10 @@ class ParserValidatorTest extends TestCase {
 			'1950S0',
 			'In 1950S0, the number of significant digits needs to be at least 1'
 		];
+		yield 'no significant digit, written with two digits' => [
+			'1950S00',
+			'In 1950S00, the number of significant digits needs to be at least 1'
+		];
 		yield 'significant digits starting with 0' => [
 			'1950S02',
 			'In 1950S02, the number of significant digits cannot start with 0'
@@ -109,6 +119,12 @@ class ParserValidatorTest extends TestCase {
 		yield 'more significant digits than the exponential year has' => [
 			'Y12E3S6',
 			'In Y12E3S6, the number of significant digits needs to be at most 5, the number of digits in the year'
+		];
+		$significantDigitsAs309Nines = '1950S' . str_repeat( '9', 309 );
+		yield 'number of significant digits written with 309 nines' => [
+			$significantDigitsAs309Nines,
+			"In $significantDigitsAs309Nines, the number of significant digits needs to be at most 4, "
+				. 'the number of digits in the year'
 		];
 		yield 'significant digits allowing years out of range' => [
 			'Y9E18S1',

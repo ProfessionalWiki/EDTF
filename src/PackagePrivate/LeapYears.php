@@ -7,7 +7,7 @@ namespace EDTF\PackagePrivate;
 /**
  * @internal
  */
-class LeapYears {
+final class LeapYears {
 
 	/**
 	 * Whether a year is a leap year depends only on its last four digits, since 10000 is a multiple of 400

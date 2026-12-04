@@ -84,8 +84,5 @@ jobs:
       - name: Composer install
         run: composer install --no-progress --no-interaction --prefer-dist --optimize-autoloader
 
-      - name: Psalm
-        run: php vendor/bin/psalm --threads=2 --output-format=github --shepherd --stats
-
       - name: PHPStan
         run: php vendor/bin/phpstan analyse --error-format=checkstyle --no-progress src/ tests/ | cs2pr

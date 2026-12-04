@@ -17,6 +17,8 @@ class ValidEdtfStrings {
 
 	/**
 	 * Values taken from https://www.loc.gov/standards/datetime/
+	 *
+	 * @return Generator<int, string>
 	 */
 	public static function allFromStandard(): Generator {
 		yield from self::level0();
@@ -24,11 +26,17 @@ class ValidEdtfStrings {
 		yield from self::level2();
 	}
 
+	/**
+	 * @return Generator<int, string>
+	 */
 	public static function all(): Generator {
 		yield from self::allFromStandard();
 		yield from self::luxSample();
 	}
 
+	/**
+	 * @return Generator<int, string>
+	 */
 	public static function level0(): Generator {
 		yield '1985-04-12';
 		yield '1904-02-29';
@@ -48,6 +56,9 @@ class ValidEdtfStrings {
 		yield '2005/2006-02';
 	}
 
+	/**
+	 * @return Generator<int, string>
+	 */
 	public static function level1(): Generator {
 		yield 'Y170000002';
 		yield 'Y-170000002';
@@ -83,6 +94,9 @@ class ValidEdtfStrings {
 		yield '-1985';
 	}
 
+	/**
+	 * @return Generator<int, string>
+	 */
 	public static function level2(): Generator {
 		yield 'Y-17E7';
 
@@ -124,6 +138,9 @@ class ValidEdtfStrings {
 		yield '2004-06-XX/2004-07-03';
 	}
 
+	/**
+	 * @return Generator<int, string>
+	 */
 	public static function luxSample(): Generator {
 		yield '-0044';
 		yield '-0100';

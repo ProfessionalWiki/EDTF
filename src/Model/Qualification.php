@@ -53,7 +53,7 @@ class Qualification {
 	}
 
 	private function assertIsQualification( int $i ): void {
-		if ( !in_array( $i, [ self::UNDEFINED, self::UNCERTAIN, self::APPROXIMATE, self::UNCERTAIN_AND_APPROXIMATE ] ) ) {
+		if ( !in_array( $i, [ self::UNDEFINED, self::UNCERTAIN, self::APPROXIMATE, self::UNCERTAIN_AND_APPROXIMATE ], true ) ) {
 			throw new \InvalidArgumentException( 'Invalid qualification' );
 		}
 	}

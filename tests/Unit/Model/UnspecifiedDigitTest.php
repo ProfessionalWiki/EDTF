@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types = 1 );
+
 namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\UnspecifiedDigit;
@@ -73,6 +75,9 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( 'X1', ( new UnspecifiedDigit( '1985', $rawMonth ) )->monthDigits() );
 	}
 
+	/**
+	 * @return iterable<array{string}>
+	 */
 	public static function qualifiedMonthProvider(): iterable {
 		yield 'qualifier before' => [ '?X1' ];
 		yield 'qualifier after' => [ 'X1~' ];

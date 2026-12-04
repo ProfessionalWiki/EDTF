@@ -25,6 +25,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $season, $this->parse( $date )->season() );
 	}
 
+	/**
+	 * @return iterable<array{string, int|null}>
+	 */
 	public static function seasonProvider(): iterable {
 		yield 'season' => [ '2001-21', 21 ];
 		yield 'number above 12 that is no season' => [ '2001-13', 13 ];
@@ -39,6 +42,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $year, $this->parse( $date )->yearWithUnspecifiedDigitsAsZero() );
 	}
 
+	/**
+	 * @return iterable<array{string, int|null}>
+	 */
 	public static function yearProvider(): iterable {
 		yield 'X digits' => [ '19XX', 1900 ];
 		yield 'negative' => [ '-0044', -44 ];
@@ -51,6 +57,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $month, $this->parse( $date )->monthWithUnspecifiedDigitsAsZero() );
 	}
 
+	/**
+	 * @return iterable<array{string, int|null}>
+	 */
 	public static function monthProvider(): iterable {
 		yield 'month' => [ '1985-04', 4 ];
 		yield 'X digit' => [ '1985-1X', 10 ];
@@ -63,6 +72,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $day, $this->parse( $date )->dayWithUnspecifiedDigitsAsZero() );
 	}
 
+	/**
+	 * @return iterable<array{string, int|null}>
+	 */
 	public static function dayProvider(): iterable {
 		yield 'day' => [ '1985-04-12', 12 ];
 		yield 'X digit' => [ '1985-04-X1', 1 ];
@@ -75,6 +87,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $digits, $this->parse( $date )->yearDigits() );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function yearDigitsProvider(): iterable {
 		yield 'leading zeros' => [ '-0045', '0045' ];
 		yield 'X digits' => [ '19XX', '19XX' ];
@@ -90,6 +105,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $hasInsignificantDigits, $this->parse( $date )->yearHasInsignificantDigits() );
 	}
 
+	/**
+	 * @return iterable<array{string, bool}>
+	 */
 	public static function insignificantDigitsProvider(): iterable {
 		yield 'fewer significant digits' => [ '1950S2', true ];
 		yield 'as many significant digits' => [ '1950S4', false ];
@@ -104,6 +122,9 @@ class ParsedDateTest extends TestCase {
 		$this->assertSame( $mask, $this->parse( $date )->significantDigitMask() );
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function significantDigitMaskProvider(): iterable {
 		yield 'year' => [ '1950S2', '19XX' ];
 		yield 'negative year' => [ '-1950S3', '-195X' ];

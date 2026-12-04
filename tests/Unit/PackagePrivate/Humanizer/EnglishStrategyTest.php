@@ -20,6 +20,9 @@ class EnglishStrategyTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return iterable<array{int, string}>
+	 */
 	public static function ordinalProvider(): iterable {
 		yield [ 0, '0th' ];
 		yield [ 1, '1st' ];

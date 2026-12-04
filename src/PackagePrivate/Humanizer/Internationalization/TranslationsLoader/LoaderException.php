@@ -6,6 +6,6 @@ namespace EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader;
 
 use Exception;
 
-class LoaderException extends Exception {
+final class LoaderException extends Exception {
 
 }

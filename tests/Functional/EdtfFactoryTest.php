@@ -49,6 +49,9 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function englishHumanizationProvider(): iterable {
 		yield 'English in capitals' => [ 'EN', 'en' ];
 		yield 'English with a region, which has no translations' => [ 'en-gb', 'en' ];
@@ -65,6 +68,9 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
+	/**
+	 * @return iterable<array{string, string}>
+	 */
 	public static function frenchHumanizationProvider(): iterable {
 		yield 'French with an English fallback' => [ 'fr', 'en' ];
 		yield 'language without translations with a French fallback' => [ 'en-gb', 'fr' ];

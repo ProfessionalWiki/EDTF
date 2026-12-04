@@ -8,6 +8,7 @@ use EDTF\Contracts\HasPrecision;
 use EDTF\EdtfValue;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
+use Override;
 
 class Season implements EdtfValue, HasPrecision {
 	use CoversTrait;
@@ -38,6 +39,8 @@ class Season implements EdtfValue, HasPrecision {
 
 	private readonly UnspecifiedDigit $unspecifiedDigit;
 
+	private readonly int $startYear;
+	private readonly int $endYear;
 	private readonly ExtDate $start;
 	private readonly ExtDate $end;
 
@@ -62,8 +65,10 @@ class Season implements EdtfValue, HasPrecision {
 		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
 		$latestYear = max( $year, $yearWithNines );
 
-		$this->start = new ExtDate( min( $year, $yearWithNines ), $startMonth );
-		$this->end = new ExtDate( $endMonth < $startMonth ? self::yearAfter( $latestYear ) : $latestYear, $endMonth );
+		$this->startYear = min( $year, $yearWithNines );
+		$this->endYear = $endMonth < $startMonth ? self::yearAfter( $latestYear ) : $latestYear;
+		$this->start = new ExtDate( $this->startYear, $startMonth );
+		$this->end = new ExtDate( $this->endYear, $endMonth );
 	}
 
 	private static function yearAfter( int $year ): int {
@@ -74,10 +79,12 @@ class Season implements EdtfValue, HasPrecision {
 		return $year + 1;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		return $this->end->getMax();
 	}
 
+	#[Override]
 	public function getMin(): int {
 		return $this->start->getMin();
 	}
@@ -108,25 +115,29 @@ class Season implements EdtfValue, HasPrecision {
 	}
 
 	public function getStartMonth(): int {
-		return $this->start->getMonth();
+		return $this->getMonths()[0];
 	}
 
 	public function getEndMonth(): int {
-		return $this->end->getMonth();
+		$months = $this->getMonths();
+
+		return $months[count( $months ) - 1];
 	}
 
 	public function getStartYear(): int {
-		return $this->start->getYear();
+		return $this->startYear;
 	}
 
 	public function getEndYear(): int {
-		return $this->end->getYear();
+		return $this->endYear;
 	}
 
+	#[Override]
 	public function precision(): int {
 		return self::PRECISION_SEASON;
 	}
 
+	#[Override]
 	public function precisionAsString(): string {
 		return 'season';
 	}

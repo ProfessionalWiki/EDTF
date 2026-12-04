@@ -17,6 +17,7 @@ use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\Tests\TestDoubles\MessageBuilderSpy;
 use Generator;
+use Override;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,6 +29,7 @@ class InternationalizedHumanizerTest extends TestCase {
 
 	private InternationalizedHumanizer $humanizer;
 
+	#[Override]
 	protected function setUp(): void {
 		parent::setUp();
 		$this->messageBuilderSpy = new MessageBuilderSpy();
@@ -255,6 +257,9 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
 	}
 
+	/**
+	 * @param string[]|null $expectedArguments
+	 */
 	private function assertBuilderCalledOnceWith( string $messageKey, ?array $expectedArguments = null ): void {
 		$this->assertCount( 1, $this->messageBuilderSpy->getBuildMessageCalls() );
 		$this->assertEquals(

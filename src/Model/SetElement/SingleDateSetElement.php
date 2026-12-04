@@ -7,6 +7,7 @@ namespace EDTF\Model\SetElement;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Season;
 use EDTF\Model\SetElement;
+use Override;
 
 class SingleDateSetElement implements SetElement {
 
@@ -20,14 +21,17 @@ class SingleDateSetElement implements SetElement {
 	/**
 	 * @return array<int, ExtDate|Season>
 	 */
+	#[Override]
 	public function getAllDates(): array {
 		return [ $this->edtf ];
 	}
 
+	#[Override]
 	public function getMinAsUnixTimestamp(): int {
 		return $this->edtf->getMin();
 	}
 
+	#[Override]
 	public function getMaxAsUnixTimestamp(): int {
 		return $this->edtf->getMax();
 	}

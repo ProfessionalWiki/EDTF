@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types = 1 );
+
 namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\ExtDate;
@@ -132,6 +134,9 @@ class IntervalTest extends TestCase {
 		$this->assertSame( PHP_INT_MAX, $interval->getMax() );
 	}
 
+	/**
+	 * @return iterable<array{IntervalSide}>
+	 */
 	public static function sideWithoutDateProvider(): iterable {
 		yield 'open' => [ IntervalSide::newOpenInterval() ];
 		yield 'unknown' => [ IntervalSide::newUnknownInterval() ];
@@ -143,6 +148,9 @@ class IntervalTest extends TestCase {
 		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate, ExtDate}>
+	 */
 	public static function endBeforeStartProvider(): iterable {
 		yield 'in an earlier year' => [ new ExtDate( 2021, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'earlier in the same year' => [ new ExtDate( 1985, 6 ), new ExtDate( 1985, 4 ) ];
@@ -162,6 +170,9 @@ class IntervalTest extends TestCase {
 		new Interval( IntervalSide::newFromDate( $start ), IntervalSide::newFromDate( $end ) );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate, ExtDate}>
+	 */
 	public static function overlappingSidesProvider(): iterable {
 		yield 'the same date' => [ new ExtDate( 2020, 1, 1 ), new ExtDate( 2020, 1, 1 ) ];
 		yield 'a month to the year it is in' => [ new ExtDate( 1985, 4 ), new ExtDate( 1985 ) ];

@@ -52,7 +52,6 @@ class EdtfFactory {
 	}
 
 	/**
-	 * FIXME: catch LoaderException and fall back
 	 * @throws LoaderException
 	 * @return array<string, array<string, string>> Messages by language code, in lookup order, of the languages that
 	 * have translations

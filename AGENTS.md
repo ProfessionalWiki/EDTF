@@ -6,6 +6,7 @@
 - Classes under `src/PackagePrivate/` are internal; everything else in `src/` is public API. Put a new class under
   `src/PackagePrivate/` unless it is meant as public API, and keep public API working within a major version:
   deprecate rather than remove.
+- Make classes under `src/PackagePrivate/` final.
 - Add or change humanization messages in `i18n/en.json` and document them in `i18n/qqq.json`. Leave the other
   languages to translatewiki.net.
 - When a change adds an EDTF feature or removes a limit, update the list under "EDTF support and limits" in

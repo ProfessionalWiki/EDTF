@@ -14,8 +14,9 @@ use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
+use Override;
 
-class InternationalizedHumanizer implements Humanizer {
+final class InternationalizedHumanizer implements Humanizer {
 
 	private const SEASON_MAP = [
 		21 => 'edtf-spring',
@@ -68,6 +69,7 @@ class InternationalizedHumanizer implements Humanizer {
 	) {
 	}
 
+	#[Override]
 	public function humanize( EdtfValue $edtf ): string {
 		if ( $edtf instanceof ExtDate && $this->isUnqualifiedYearInPeriod( $edtf ) ) {
 			return $this->message(
@@ -289,11 +291,11 @@ class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * @param string[] $parts
+	 * @param list<string> $parts
 	 */
 	private function humanSeparator( array $parts ) : string {
-		if ( count( $parts ) === 1 ) {
-			return current( $parts );
+		if ( count( $parts ) < 2 ) {
+			return $parts[0] ?? '';
 		}
 
 		$parts[] = $this->message( 'edtf-and-prefix',  array_pop( $parts ) );
@@ -416,7 +418,7 @@ class InternationalizedHumanizer implements Humanizer {
 	 * @param string[] $names
 	 */
 	private function humanizeOneOf( string $messageKey, array $names ): string {
-		$lastName = array_pop( $names );
+		$lastName = array_pop( $names ) ?? '';
 
 		return $this->message( $messageKey, implode( ', ', $names ), $lastName );
 	}

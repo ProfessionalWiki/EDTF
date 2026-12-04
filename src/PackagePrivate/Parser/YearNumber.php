@@ -9,7 +9,7 @@ namespace EDTF\PackagePrivate\Parser;
  *
  * @internal
  */
-class YearNumber {
+final class YearNumber {
 
 	private const LATEST_YEAR = PHP_INT_MAX . '';
 
@@ -19,7 +19,11 @@ class YearNumber {
 	public static function isInAcceptedRange( string $year ): bool {
 		$digits = ltrim( self::withoutExponent( $year ), '-0' );
 
-		return ( strlen( $digits ) <=> strlen( self::LATEST_YEAR ) ?: strcmp( $digits, self::LATEST_YEAR ) ) <= 0;
+		if ( strlen( $digits ) === strlen( self::LATEST_YEAR ) ) {
+			return strcmp( $digits, self::LATEST_YEAR ) <= 0;
+		}
+
+		return strlen( $digits ) < strlen( self::LATEST_YEAR );
 	}
 
 	/**

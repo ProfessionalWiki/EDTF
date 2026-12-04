@@ -4,13 +4,17 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
+use RuntimeException;
+
 /**
  * A date that matches config/regex.txt, with the named groups of the match: null for a group the date does not have,
  * and an empty string for a qualifier it does not have
  *
  * @internal
  */
-class ParsedDate {
+final class ParsedDate {
+
+	private const REGEX_FILE = __DIR__ . '/../../../config/regex.txt';
 
 	private static string $pattern = '';
 
@@ -74,7 +78,13 @@ class ParsedDate {
 
 	private static function pattern(): string {
 		if ( self::$pattern === '' ) {
-			self::$pattern = '/' . file_get_contents( __DIR__ . '/../../../config/regex.txt' ) . '/';
+			$regex = file_get_contents( self::REGEX_FILE );
+
+			if ( $regex === false ) {
+				throw new RuntimeException( 'Cannot read ' . self::REGEX_FILE );
+			}
+
+			self::$pattern = '/' . $regex . '/';
 		}
 
 		return self::$pattern;
@@ -119,7 +129,9 @@ class ParsedDate {
 	}
 
 	private static function withUnspecifiedDigitsAsZero( ?string $digits ): ?int {
-		return (int)str_replace( 'X', '0', (string)$digits ) ?: null;
+		$number = (int)str_replace( 'X', '0', (string)$digits );
+
+		return $number === 0 ? null : $number;
 	}
 
 	public function yearHasInsignificantDigits(): bool {

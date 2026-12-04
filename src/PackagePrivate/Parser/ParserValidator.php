@@ -9,7 +9,7 @@ use EDTF\PackagePrivate\PossibleDates;
 /**
  * @internal
  */
-class ParserValidator {
+final class ParserValidator {
 
 	private const VALID_SEASON_MIN = 21;
 	private const VALID_SEASON_MAX = 41;
@@ -42,11 +42,12 @@ class ParserValidator {
 			$this->timeMessage( $date ),
 			$this->significantDigitPlacementMessage( $date ),
 			$this->significantDigitCountMessage( $date ),
-		] ) );
+		], is_string( ... ) ) );
 
 		// One message is enough, and for a season, date-time or significant digits the % hint would mislead
 		if ( $messages === [] ) {
-			$messages = array_filter( [ $this->qualifierMessage( $date ) ] );
+			$qualifierMessage = $this->qualifierMessage( $date );
+			$messages = $qualifierMessage === null ? [] : [ $qualifierMessage ];
 		}
 
 		return $messages;
@@ -140,7 +141,9 @@ class ParserValidator {
 		$yearWithZeros = (int)str_replace( 'X', '0', $date->yearNum );
 		$yearWithNines = (int)str_replace( 'X', '9', $date->yearNum );
 
-		if ( !PossibleDates::someMonthHasDay( $months, min( $days ), $yearWithZeros, $yearWithNines ) ) {
+		if ( $days === []
+			|| !PossibleDates::someMonthHasDay( $months, min( $days ), $yearWithZeros, $yearWithNines )
+		) {
 			return "Day in $date->input is not in any month and year its digits allow";
 		}
 
@@ -197,7 +200,10 @@ class ParserValidator {
 		$input = $date->input;
 		$yearDigitCount = strlen( $date->yearDigits() );
 
-		if ( (int)$significantDigits === 0 ) {
+		// An int cast would read a count beyond the float range as 0
+		$count = (float)$significantDigits;
+
+		if ( $count === 0.0 ) {
 			return "In $input, the number of significant digits needs to be at least 1";
 		}
 
@@ -205,7 +211,7 @@ class ParserValidator {
 			return "In $input, the number of significant digits cannot start with 0";
 		}
 
-		if ( (int)$significantDigits > $yearDigitCount ) {
+		if ( $count > $yearDigitCount ) {
 			return "In $input, the number of significant digits needs to be at most $yearDigitCount, "
 				. 'the number of digits in the year';
 		}

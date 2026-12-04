@@ -9,6 +9,7 @@ use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\CoversTrait;
 use InvalidArgumentException;
 use OverflowException;
+use Override;
 
 class Set implements EdtfValue {
 	use CoversTrait;
@@ -16,9 +17,9 @@ class Set implements EdtfValue {
 	public const MAX_DATES = 50000;
 
 	/**
-	 * @var array<int, SetElement>
+	 * @var non-empty-list<SetElement>
 	 */
-	private array $elements = [];
+	private readonly array $elements;
 
 	/**
 	 * @param array<int, SetElement|ExtDate|Season> $setElements
@@ -46,9 +47,7 @@ class Set implements EdtfValue {
 			throw new InvalidArgumentException( 'A set needs at least one member' );
 		}
 
-		foreach ( $setElements as $element ) {
-			$this->elements[] = $this->datesToSetElements( $element );
-		}
+		$this->elements = array_values( array_map( $this->datesToSetElements( ... ), $setElements ) );
 	}
 
 	private function datesToSetElements( SetElement|ExtDate|Season $elementOrDate ): SetElement {
@@ -74,7 +73,7 @@ class Set implements EdtfValue {
 	 * @deprecated A set always has a member
 	 */
 	public function isEmpty(): bool {
-		return $this->elements === [];
+		return false;
 	}
 
 	/**
@@ -98,6 +97,7 @@ class Set implements EdtfValue {
 		return $dates;
 	}
 
+	#[Override]
 	public function getMax(): int {
 		return max(
 			array_map(
@@ -107,6 +107,7 @@ class Set implements EdtfValue {
 		);
 	}
 
+	#[Override]
 	public function getMin(): int {
 		return min(
 			array_map(

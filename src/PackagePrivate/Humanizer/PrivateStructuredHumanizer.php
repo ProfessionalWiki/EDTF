@@ -13,8 +13,9 @@ use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\StructuredHumanizer;
+use Override;
 
-class PrivateStructuredHumanizer implements StructuredHumanizer {
+final class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 	public function __construct(
 		private readonly InternationalizedHumanizer $humanizer,
@@ -22,6 +23,7 @@ class PrivateStructuredHumanizer implements StructuredHumanizer {
 	) {
 	}
 
+	#[Override]
 	public function humanize( EdtfValue $edtf ): HumanizationResult {
 		if ( $edtf instanceof Set ) {
 			return $this->humanizeSet( $edtf );

@@ -1,5 +1,7 @@
 <?php
 
+declare( strict_types = 1 );
+
 namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\ExtDate;
@@ -38,6 +40,9 @@ class ExtDateTest extends TestCase {
 		$this->assertSpansDays( $firstDay, $lastDay, $date );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate, string, string}>
+	 */
 	public static function boundsProvider(): iterable {
 		yield 'day' => [ new ExtDate( 1985, 4, 12 ), '1985-04-12', '1985-04-12' ];
 		yield 'month of 30 days' => [ new ExtDate( 1985, 4 ), '1985-04-01', '1985-04-30' ];
@@ -72,6 +77,9 @@ class ExtDateTest extends TestCase {
 		new ExtDate( 1985, $month );
 	}
 
+	/**
+	 * @return iterable<array{int}>
+	 */
 	public static function monthOutOfRangeProvider(): iterable {
 		yield 'zero' => [ 0 ];
 		yield 'thirteen' => [ 13 ];
@@ -84,6 +92,9 @@ class ExtDateTest extends TestCase {
 		new ExtDate( 1985, 6, $day );
 	}
 
+	/**
+	 * @return iterable<array{int}>
+	 */
 	public static function dayOutOfRangeProvider(): iterable {
 		yield 'zero' => [ 0 ];
 		yield 'thirty-two' => [ 32 ];
@@ -96,6 +107,9 @@ class ExtDateTest extends TestCase {
 		new ExtDate( $year, $month, $day );
 	}
 
+	/**
+	 * @return iterable<array{int, int, int}>
+	 */
 	public static function dayAfterTheEndOfItsMonthProvider(): iterable {
 		yield '31 April' => [ 2001, 4, 31 ];
 		yield '29 February of a common year' => [ 2001, 2, 29 ];
@@ -115,6 +129,9 @@ class ExtDateTest extends TestCase {
 		new ExtDate( $year, 2, $day, null, $unspecifiedDigit );
 	}
 
+	/**
+	 * @return iterable<array{int, string, int}>
+	 */
 	public static function dayInNoYearTheDigitsAllowProvider(): iterable {
 		yield '29th, in years that are none of them leap years' => [ 1901, '19X1', 29 ];
 		yield '30th, in years that include a leap year' => [ 2000, '200X', 30 ];
@@ -223,6 +240,9 @@ class ExtDateTest extends TestCase {
 		$this->assertSame( $expectedIsoString, $edtf->iso8601() );
 	}
 
+	/**
+	 * @return array<array{ExtDate, int, string}>
+	 */
 	public static function datePrecisionProvider(): array {
 		return [
 			[ new ExtDate( 2000 ), ExtDate::PRECISION_YEAR, 'year' ],
@@ -232,6 +252,9 @@ class ExtDateTest extends TestCase {
 		];
 	}
 
+	/**
+	 * @return array<array{ExtDate, string}>
+	 */
 	public static function isoDateProvider(): array {
 		return [
 			[
@@ -285,6 +308,9 @@ class ExtDateTest extends TestCase {
 		$this->assertTrue( $date->isUniformlyQualified() );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate}>
+	 */
 	public static function uniformQualificationProvider(): iterable {
 		yield [
 			new ExtDate( 1987, 10, 1 )
@@ -324,6 +350,9 @@ class ExtDateTest extends TestCase {
 		$this->assertFalse( $date->isUniformlyQualified() );
 	}
 
+	/**
+	 * @return iterable<array{ExtDate}>
+	 */
 	public static function mixedQualificationProvider(): iterable {
 		yield [
 			new ExtDate(
