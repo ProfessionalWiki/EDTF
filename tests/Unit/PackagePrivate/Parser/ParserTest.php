@@ -30,36 +30,36 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Timezone::class )]
 class ParserTest extends TestCase {
 
-	private function createParser( $data ): Parser {
+	private function createParser( string $data ): Parser {
 		$parser = new Parser();
 		$parser->parse( $data );
 		return $parser;
 	}
 
-	public function testCreatingEdtfObjects() {
+	public function testCreatingEdtfObjects(): void {
 		$parser = new Parser();
 		$this->assertInstanceOf( ExtDate::class, $parser->createEdtf( '2016-03-01' ) );
 		$this->assertInstanceOf( Interval::class, $parser->createEdtf( '2016/2019' ) );
 	}
 
-	public function testThrowExceptionWhenCreatingEdtfFromEmptyString() {
+	public function testThrowExceptionWhenCreatingEdtfFromEmptyString(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->createParser( "" );
 	}
 
-	public function testThrowExceptionOnInvalidDataFormat() {
+	public function testThrowExceptionOnInvalidDataFormat(): void {
 		$this->expectException( InvalidArgumentException::class );
 
 		$parser = new Parser();
 		$parser->createEdtf( 'foo' );
 	}
 
-	public function testShouldStoreInput() {
+	public function testShouldStoreInput(): void {
 		$parser = $this->createParser( '1984' );
 		$this->assertSame( '1984', $parser->getInput() );
 	}
 
-	public function testShouldParseCompleteDate() {
+	public function testShouldParseCompleteDate(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-02' );
 
@@ -69,7 +69,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( 2, $data->getDate()->getDayNum() );
 	}
 
-	public function testShouldParseCompleteDateTime() {
+	public function testShouldParseCompleteDateTime(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-02T23:59:59Z' );
 
@@ -82,7 +82,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( 59, $data->getTime()->getSecond() );
 	}
 
-	public function testShouldParseUTCTimezone() {
+	public function testShouldParseUTCTimezone(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-01T10:10:10Z' );
 
@@ -96,7 +96,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( "Z", $data->getTimezone()->getTzUtc() );
 	}
 
-	public function testShouldParseTimezoneValue() {
+	public function testShouldParseTimezoneValue(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-01T10:10:10+05:30' );
 
@@ -112,7 +112,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( '+', $data->getTimezone()->getTzSign() );
 	}
 
-	public function testShouldParseDateTimeWithZeroTime() {
+	public function testShouldParseDateTimeWithZeroTime(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-01T00:00:00Z' );
 
@@ -127,7 +127,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
 	}
 
-	public function testShouldParseDateTimeWithZeroMinutes() {
+	public function testShouldParseDateTimeWithZeroMinutes(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-01T01:00:20Z' );
 
@@ -142,7 +142,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
 	}
 
-	public function testShouldParseDateTimeWithZeroSeconds() {
+	public function testShouldParseDateTimeWithZeroSeconds(): void {
 		$parser = new Parser();
 		$parser->createEdtf( '2004-01-01T01:21:00Z' );
 
@@ -157,7 +157,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( 'Z', $data->getTimezone()->getTzUtc() );
 	}
 
-	public function testShouldParseLetterPrefixedCalendarYear() {
+	public function testShouldParseLetterPrefixedCalendarYear(): void {
 		$parser = $this->createParser( 'Y170000002' );
 		$data = $parser->getParsedData();
 		$this->assertSame( 170000002, $data->getDate()->getYearNum() );
@@ -167,19 +167,19 @@ class ParserTest extends TestCase {
 		$this->assertSame( -170000002, $data->getDate()->getYearNum() );
 	}
 
-	public function testShouldParseSeason() {
+	public function testShouldParseSeason(): void {
 		$parser = $this->createParser( '2001-21' );
 		$data = $parser->getParsedData();
 		$this->assertNull( $data->getDate()->getMonthNum() );
 		$this->assertSame( 21, $data->getDate()->getSeason() );
 	}
 
-	public function testThrowExceptionOnInvalidSeasonNumber() {
+	public function testThrowExceptionOnInvalidSeasonNumber(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->createParser( '2001-99' );
 	}
 
-	public function testShouldParseQualificationWithinYear() {
+	public function testShouldParseQualificationWithinYear(): void {
 		$parser = $this->createParser( '?1984' );
 		$data = $parser->getParsedData();
 		$this->assertSame( 1984, $data->getDate()->getYearNum() );
@@ -191,7 +191,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( "?", $data->getQualification()->getYearCloseFlag() );
 	}
 
-	public function testShouldParseQualificationWithinMonth() {
+	public function testShouldParseQualificationWithinMonth(): void {
 		$parser = $this->createParser( "1984-02%" );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2, $data->getDate()->getMonthNum() );
@@ -203,7 +203,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( "~", $data->getQualification()->getMonthCloseFlag() );
 	}
 
-	public function testShouldParseQualificationWithinDay() {
+	public function testShouldParseQualificationWithinDay(): void {
 		$parser = $this->createParser( "1984-02-01~" );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2, $data->getDate()->getMonthNum() );
@@ -217,7 +217,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( "%", $data->getQualification()->getDayCloseFlag() );
 	}
 
-	public function testShouldParseQualificationInDatePart() {
+	public function testShouldParseQualificationInDatePart(): void {
 		$parser = $this->createParser( '~1984-%02-?01' );
 		$data = $parser->getParsedData();
 		$this->assertSame( "~", $data->getQualification()->getYearOpenFlag() );
@@ -225,7 +225,7 @@ class ParserTest extends TestCase {
 		$this->assertSame( "?", $data->getQualification()->getDayOpenFlag() );
 	}
 
-	public function testParseUnspecifiedDigitWithYearPrecision() {
+	public function testParseUnspecifiedDigitWithYearPrecision(): void {
 		$parser = $this->createParser( '201X' );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2010, $data->getDate()->getYearNum() );
@@ -237,14 +237,14 @@ class ParserTest extends TestCase {
 		$this->assertSame( "20XX", $data->getDate()->getRawYear() );
 	}
 
-	public function testParseUnspecifiedDigitWithMonthPrecision() {
+	public function testParseUnspecifiedDigitWithMonthPrecision(): void {
 		$parser = $this->createParser( '2010-XX' );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2010, $data->getDate()->getYearNum() );
 		$this->assertNull( $data->getDate()->getMonthNum() );
 	}
 
-	public function testParseUnspecifiedDigitWithDayPrecision() {
+	public function testParseUnspecifiedDigitWithDayPrecision(): void {
 		$parser = $this->createParser( '2010-12-XX' );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2010, $data->getDate()->getYearNum() );
@@ -252,7 +252,7 @@ class ParserTest extends TestCase {
 		$this->assertNull( $data->getDate()->getDayNum() );
 	}
 
-	public function testParseUnspecifiedDigitWithMixedPrecision() {
+	public function testParseUnspecifiedDigitWithMixedPrecision(): void {
 		$parser = $this->createParser( "20XX-XX-XX" );
 		$data = $parser->getParsedData();
 		$this->assertSame( 2000, $data->getDate()->getYearNum() );

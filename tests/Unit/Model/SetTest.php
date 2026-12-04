@@ -64,10 +64,7 @@ class SetTest extends TestCase {
 	private function newElementWithDates( int $count ): SetElement {
 		return new class( $count ) implements SetElement {
 
-			private int $count;
-
-			public function __construct( int $count ) {
-				$this->count = $count;
+			public function __construct( private readonly int $count ) {
 			}
 
 			public function getAllDates(): array {

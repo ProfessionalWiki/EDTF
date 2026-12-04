@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Qualification::class )]
 class QualificationTest extends TestCase {
 
-	public function testCreateQualification() {
+	public function testCreateQualification(): void {
 		$yearOpenFlag = '?';
 		$monthOpenFlag = null;
 		$dayOpenFlag = '~';

@@ -15,12 +15,12 @@ class ExponentialYearTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testWithNegativeExponential() {
+	public function testWithNegativeExponential(): void {
 		$d = $this->createExtDate( 'Y-17E7' );
 		$this->assertSame( -170000000, $d->getYear() );
 	}
 
-	public function testWithPositiveExponential() {
+	public function testWithPositiveExponential(): void {
 		$d = $this->createExtDate( 'Y17E4' );
 		$this->assertSame( 170000, $d->getYear() );
 	}

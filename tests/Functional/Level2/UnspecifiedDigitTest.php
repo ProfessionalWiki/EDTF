@@ -26,7 +26,7 @@ class UnspecifiedDigitTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testWithOneDigitYearOnly() {
+	public function testWithOneDigitYearOnly(): void {
 		$d = $this->createExtDate( '156X-12-25' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -43,7 +43,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithTwoDigitYear() {
+	public function testWithTwoDigitYear(): void {
 		$d = $this->createExtDate( '15XX-12-25' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -60,40 +60,40 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testUnspecifiedDigitBeforeASpecifiedOneSpansEveryYearItAllows() {
+	public function testUnspecifiedDigitBeforeASpecifiedOneSpansEveryYearItAllows(): void {
 		$d = $this->createExtDate( '19X5' );
 
 		$this->assertSame( Carbon::create( 1905, 1, 1 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( 1995, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testNegativeYearWithUnspecifiedDigitsSpansEveryYearItAllows() {
+	public function testNegativeYearWithUnspecifiedDigitsSpansEveryYearItAllows(): void {
 		$d = $this->createExtDate( '-19XX' );
 
 		$this->assertSame( Carbon::create( -1999, 1, 1 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( -1900, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testLeapDayWithUnspecifiedYearDigitEndsInTheLatestLeapYearItAllows() {
+	public function testLeapDayWithUnspecifiedYearDigitEndsInTheLatestLeapYearItAllows(): void {
 		$d = $this->createExtDate( '19X4-02-29' );
 
 		$this->assertSame( Carbon::create( 1984, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testNegativeLeapDayWithUnspecifiedYearDigitStartsInTheEarliestLeapYearItAllows() {
+	public function testNegativeLeapDayWithUnspecifiedYearDigitStartsInTheEarliestLeapYearItAllows(): void {
 		$d = $this->createExtDate( '-19X4-02-29' );
 
 		$this->assertSame( Carbon::create( -1984, 2, 29 )->getTimestamp(), $d->getMin() );
 	}
 
-	public function testTwentyNinthOfFebruaryOrDecemberStartsInDecemberOfAnEarliestYearThatIsNoLeapYear() {
+	public function testTwentyNinthOfFebruaryOrDecemberStartsInDecemberOfAnEarliestYearThatIsNoLeapYear(): void {
 		$d = $this->createExtDate( '-200X-X2-29' );
 
 		$this->assertSame( Carbon::create( -2009, 12, 29 )->getTimestamp(), $d->getMin() );
 	}
 
 	#[DataProvider( 'unspecifiedMonthOrDayDigitProvider' )]
-	public function testUnspecifiedMonthOrDayDigitSpansTheRealDatesItAllows( string $edtf, string $firstDay, string $lastDay ) {
+	public function testUnspecifiedMonthOrDayDigitSpansTheRealDatesItAllows( string $edtf, string $firstDay, string $lastDay ): void {
 		$d = $this->createExtDate( $edtf );
 
 		$this->assertSame( Carbon::parse( $firstDay )->getTimestamp(), $d->getMin() );
@@ -111,7 +111,7 @@ class UnspecifiedDigitTest extends TestCase {
 		yield '31st of a month with an unspecified last digit' => [ '2000-0X-31', '2000-01-31', '2000-08-31' ];
 	}
 
-	public function testBoundsOfAYearWhoseManyUnspecifiedDigitsAllowNoLeapYearTakeLessThanASecond() {
+	public function testBoundsOfAYearWhoseManyUnspecifiedDigitsAllowNoLeapYearTakeLessThanASecond(): void {
 		$d = new ExtDate( 1000000001, null, null, null, new UnspecifiedDigit( '1XXXXXXXX1' ) );
 		$start = microtime( true );
 
@@ -121,28 +121,28 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertLessThan( 1, microtime( true ) - $start );
 	}
 
-	public function testPossibleMonthsLeaveOutMonthsWithoutTheDay() {
+	public function testPossibleMonthsLeaveOutMonthsWithoutTheDay(): void {
 		$this->assertSame( [ 1, 3, 5, 7, 8 ], $this->createExtDate( '2000-0X-31' )->getPossibleMonths() );
 	}
 
-	public function testPossibleMonthsAreEarliestFirstWhenOnlyTheLeapDayMakesFebruaryPossible() {
+	public function testPossibleMonthsAreEarliestFirstWhenOnlyTheLeapDayMakesFebruaryPossible(): void {
 		$this->assertSame( [ 2, 12 ], $this->createExtDate( '2000-X2-29' )->getPossibleMonths() );
 	}
 
-	public function testPossibleDaysLeaveOutDaysThatNoPossibleMonthHas() {
+	public function testPossibleDaysLeaveOutDaysThatNoPossibleMonthHas(): void {
 		$this->assertSame( [ 1, 11, 21 ], $this->createExtDate( '1985-04-X1' )->getPossibleDays() );
 	}
 
-	public function testPossibleDaysOfAMonthLeaveOutDaysThatMonthLacks() {
+	public function testPossibleDaysOfAMonthLeaveOutDaysThatMonthLacks(): void {
 		$this->assertSame( [ 30 ], $this->createExtDate( '1985-1X-3X' )->getPossibleDaysOfMonth( 11 ) );
 	}
 
-	public function testPossibleDaysOfAMonthTheDateCannotBeInAreNone() {
+	public function testPossibleDaysOfAMonthTheDateCannotBeInAreNone(): void {
 		$this->assertSame( [], $this->createExtDate( '2000-0X-31' )->getPossibleDaysOfMonth( 2 ) );
 	}
 
 	#[DataProvider( 'precisionProvider' )]
-	public function testPrecisionCountsAMonthOrDayWithOneUnspecifiedDigit( string $edtf, string $precision ) {
+	public function testPrecisionCountsAMonthOrDayWithOneUnspecifiedDigit( string $edtf, string $precision ): void {
 		$this->assertSame( $precision, $this->createExtDate( $edtf )->precisionAsString() );
 	}
 
@@ -153,27 +153,27 @@ class UnspecifiedDigitTest extends TestCase {
 		yield 'fully unspecified day' => [ '1985-04-XX', 'month' ];
 	}
 
-	public function testLeapDayOfMillenniumWhoseEarliestYearIsNotALeapYearSpansItsLeapYears() {
+	public function testLeapDayOfMillenniumWhoseEarliestYearIsNotALeapYearSpansItsLeapYears(): void {
 		$d = $this->createExtDate( '1XXX-02-29' );
 
 		$this->assertSame( Carbon::create( 1004, 2, 29 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( 1996, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testNegativeLeapDayOfCenturyWhoseLatestYearIsNotALeapYearSpansItsLeapYears() {
+	public function testNegativeLeapDayOfCenturyWhoseLatestYearIsNotALeapYearSpansItsLeapYears(): void {
 		$d = $this->createExtDate( '-19XX-02-29' );
 
 		$this->assertSame( Carbon::create( -1996, 2, 29 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( -1904, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testDayBeforeLeapDayOfCenturyStartsInItsEarliestYear() {
+	public function testDayBeforeLeapDayOfCenturyStartsInItsEarliestYear(): void {
 		$d = $this->createExtDate( '19XX-02-28' );
 
 		$this->assertSame( Carbon::create( 1900, 2, 28 )->getTimestamp(), $d->getMin() );
 	}
 
-	public function testWithUnspecifiedYearAndDay() {
+	public function testWithUnspecifiedYearAndDay(): void {
 		$d = $this->createExtDate( 'XXXX-12-XX' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -184,34 +184,34 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertNull( $d->getYear() );
 	}
 
-	public function testMonthOfFullyUnspecifiedYearSpansThatMonthInEveryYear() {
+	public function testMonthOfFullyUnspecifiedYearSpansThatMonthInEveryYear(): void {
 		$d = $this->createExtDate( 'XXXX-12' );
 
 		$this->assertSame( Carbon::create( 0, 12, 1 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( 9999, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testMonthOfNegativeFullyUnspecifiedYearSpansThatMonthInEveryYearItAllows() {
+	public function testMonthOfNegativeFullyUnspecifiedYearSpansThatMonthInEveryYearItAllows(): void {
 		$d = $this->createExtDate( '-XXXX-12' );
 
 		$this->assertSame( Carbon::create( -9999, 12, 1 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( 0, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testLeapDayOfFullyUnspecifiedYearSpansEveryLeapYearItAllows() {
+	public function testLeapDayOfFullyUnspecifiedYearSpansEveryLeapYearItAllows(): void {
 		$d = $this->createExtDate( 'XXXX-02-29' );
 
 		$this->assertSame( Carbon::create( 0, 2, 29 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( 9996, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
-	public function testLeapDayOfNegativeFullyUnspecifiedYearStartsInTheEarliestLeapYearItAllows() {
+	public function testLeapDayOfNegativeFullyUnspecifiedYearStartsInTheEarliestLeapYearItAllows(): void {
 		$d = $this->createExtDate( '-XXXX-02-29' );
 
 		$this->assertSame( Carbon::create( -9996, 2, 29 )->getTimestamp(), $d->getMin() );
 	}
 
-	public function testWithThreeDigitYearAndTwoDigitMonth() {
+	public function testWithThreeDigitYearAndTwoDigitMonth(): void {
 		$d = $this->createExtDate( '1XXX-XX' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -229,7 +229,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithThreeDigitYearOnly() {
+	public function testWithThreeDigitYearOnly(): void {
 		$d = $this->createExtDate( '1XXX-12' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -247,7 +247,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithOneDigitMonth() {
+	public function testWithOneDigitMonth(): void {
 		$d = $this->createExtDate( '1984-1X' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -265,7 +265,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithThreeDigitYearAndOneDigitMonthLessThan10() {
+	public function testWithThreeDigitYearAndOneDigitMonthLessThan10(): void {
 		$d = $this->createExtDate( '1XXX-0X' );
 		$this->assertTrue( $d->unspecified() );
 		$this->assertTrue( $d->unspecified( 'year' ) );

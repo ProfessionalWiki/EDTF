@@ -40,7 +40,7 @@ trait FactoryTrait {
 		return $this->parse( $data );
 	}
 
-	private function parse( $data ): object {
+	private function parse( string $data ): object {
 		$parser = new Parser();
 		return $parser->createEdtf( $data );
 	}

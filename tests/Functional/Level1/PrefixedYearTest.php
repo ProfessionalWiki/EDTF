@@ -21,13 +21,13 @@ class PrefixedYearTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testPositiveYear() {
+	public function testPositiveYear(): void {
 		$dateTime = $this->createExtDate( 'Y170000002' );
 
 		$this->assertSame( 170000002, $dateTime->getYear() );
 	}
 
-	public function testNegativeYear() {
+	public function testNegativeYear(): void {
 		$dateTime = $this->createExtDate( 'Y-170000002' );
 
 		$this->assertSame( -170000002, $dateTime->getYear() );

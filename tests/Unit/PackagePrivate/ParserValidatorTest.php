@@ -22,10 +22,7 @@ class ParserValidatorTest extends TestCase {
 
 	private ParserValidator $validator;
 
-	/**
-	 * @var MockObject|Parser
-	 */
-	private $parser;
+	private MockObject&Parser $parser;
 
 	public function setUp(): void {
 		$this->parser = $this->createMock( Parser::class );
@@ -35,7 +32,7 @@ class ParserValidatorTest extends TestCase {
 		$this->validator = new ParserValidator( $this->parser );
 	}
 
-	public function testSuccessValidation() {
+	public function testSuccessValidation(): void {
 		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '1987', 'monthNum' => '12' ] );
 
@@ -59,13 +56,8 @@ class ParserValidatorTest extends TestCase {
 		$this->assertEquals( "", $this->validator->getMessages() );
 	}
 
-	/**
-	 * @param mixed $yearNum
-	 * @param mixed $monthNum
-	 * @param string $wrongKeyNames
-	 */
 	#[DataProvider( 'invalidDataTypeProvider' )]
-	public function testDataTypeFailsInputValidation( $yearNum, $monthNum, string $wrongKeyNames ) {
+	public function testDataTypeFailsInputValidation( mixed $yearNum, mixed $monthNum, string $wrongKeyNames ): void {
 		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => $yearNum, 'monthNum' => $monthNum ] );
 
@@ -76,7 +68,7 @@ class ParserValidatorTest extends TestCase {
 		);
 	}
 
-	public function testEmptyStringsFailInputValidation() {
+	public function testEmptyStringsFailInputValidation(): void {
 		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '', 'monthNum' => '' ] );
 
@@ -84,7 +76,7 @@ class ParserValidatorTest extends TestCase {
 		$this->assertEquals( "Invalid edtf format input", $this->validator->getMessages() );
 	}
 
-	public function testInvalidSeasonValueFailsSeasonValidation() {
+	public function testInvalidSeasonValueFailsSeasonValidation(): void {
 		$this->parser->method( 'getMatches' )
 			->willReturn( [ 'yearNum' => '1987', 'monthNum' => '10' ] );
 
@@ -110,7 +102,7 @@ class ParserValidatorTest extends TestCase {
 		);
 	}
 
-	public static function invalidDataTypeProvider() {
+	public static function invalidDataTypeProvider(): array {
 		return [
 			[ 1987, '10', 'yearNum' ],
 			[ '1987', 10, 'monthNum' ],

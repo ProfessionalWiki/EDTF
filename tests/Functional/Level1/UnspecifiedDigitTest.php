@@ -26,7 +26,7 @@ class UnspecifiedDigitTest extends TestCase {
 	 * @throws RuntimeException
 	 */
 	#[DataProvider( 'unspecifiedYear' )]
-	public function testWithUnspecifiedYear( string $input, int $expectedYear, int $expectedMin, int $expectedMax ) {
+	public function testWithUnspecifiedYear( string $input, int $expectedYear, int $expectedMin, int $expectedMax ): void {
 		$d = $this->createExtDate( $input );
 		$this->assertTrue( $d->unspecified() );
 		$this->assertTrue( $d->unspecified( 'year' ) );
@@ -38,7 +38,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithUnspecifiedMonth() {
+	public function testWithUnspecifiedMonth(): void {
 		$d = $this->createExtDate( '2004-XX' );
 		$this->assertTrue( $d->unspecified() );
 		$this->assertFalse( $d->unspecified( 'year' ) );
@@ -58,7 +58,7 @@ class UnspecifiedDigitTest extends TestCase {
 	 * @throws RuntimeException
 	 */
 	#[DataProvider( 'unspecifiedDay' )]
-	public function testWithUnspecifiedDay( string $input, int $expectedYear, int $expectedMonth, $expectedDay, int $expectedMin, int $expectedMax ) {
+	public function testWithUnspecifiedDay( string $input, int $expectedYear, int $expectedMonth, ?int $expectedDay, int $expectedMin, int $expectedMax ): void {
 		$d = $this->createExtDate( $input );
 		$this->assertTrue( $d->unspecified() );
 		$this->assertFalse( $d->unspecified( 'year' ) );
@@ -73,7 +73,7 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( $expectedMax, $d->getMax() );
 	}
 
-	public function testWithUnspecifiedMonthAndDay() {
+	public function testWithUnspecifiedMonthAndDay(): void {
 		$d = $this->createExtDate( '1985-XX-XX' );
 
 		$this->assertTrue( $d->unspecified() );
@@ -94,7 +94,7 @@ class UnspecifiedDigitTest extends TestCase {
 
 	// TODO: check more cases
 
-	public static function unspecifiedYear() {
+	public static function unspecifiedYear(): array {
 		return [
 			[
 				'201X',
@@ -117,7 +117,7 @@ class UnspecifiedDigitTest extends TestCase {
 		];
 	}
 
-	public static function unspecifiedDay() {
+	public static function unspecifiedDay(): array {
 		return [
 			[
 				'1985-04-XX',

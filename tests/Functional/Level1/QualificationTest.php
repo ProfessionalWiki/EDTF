@@ -20,12 +20,12 @@ class QualificationTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testUncertainYear() {
+	public function testUncertainYear(): void {
 		$date = $this->createExtDate( '1984?' );
 		$this->assertTrue( $date->getQualification()->yearIsUncertain() );
 	}
 
-	public function testApproximateYearAndMonth() {
+	public function testApproximateYearAndMonth(): void {
 		$date = $this->createExtDate( "2004-06~" );
 
 		$this->assertTrue( $date->getQualification()->yearIsApproximate() );
@@ -35,7 +35,7 @@ class QualificationTest extends TestCase {
 		$this->assertSame( 6, $date->getMonth() );
 	}
 
-	public function testApproximateAndUncertainYearMonthDay() {
+	public function testApproximateAndUncertainYearMonthDay(): void {
 		$date = $this->createExtDate( "2004-06-11%" );
 
 		$this->assertTrue( $date->isUncertain() );
