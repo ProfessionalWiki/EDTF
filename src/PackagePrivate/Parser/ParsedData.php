@@ -4,19 +4,12 @@ namespace EDTF\PackagePrivate\Parser;
 
 class ParsedData {
 
-	private Date $date;
-
-	private Time $time;
-
-	private Qualification $qualification;
-
-	private Timezone $timezone;
-
-	public function __construct( Date $date, Time $time, Qualification $qualification, Timezone $timezone ) {
-		$this->date = $date;
-		$this->time = $time;
-		$this->qualification = $qualification;
-		$this->timezone = $timezone;
+	public function __construct(
+		private Date $date,
+		private Time $time,
+		private Qualification $qualification,
+		private Timezone $timezone
+	) {
 	}
 
 	public function getDate(): Date {

@@ -16,12 +16,10 @@ use EDTF\StructuredHumanizer;
 
 class PrivateStructuredHumanizer implements StructuredHumanizer {
 
-	private InternationalizedHumanizer $humanizer;
-	private MessageBuilder $messageBuilder;
-
-	public function __construct( InternationalizedHumanizer $humanizer, MessageBuilder $messageBuilder ) {
-		$this->humanizer = $humanizer;
-		$this->messageBuilder = $messageBuilder;
+	public function __construct(
+		private InternationalizedHumanizer $humanizer,
+		private MessageBuilder $messageBuilder
+	) {
 	}
 
 	public function humanize( EdtfValue $edtf ): HumanizationResult {

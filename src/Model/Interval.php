@@ -15,25 +15,15 @@ class Interval implements EdtfValue {
 	public const OPEN = 1;
 	public const UNKNOWN = 2;
 
-	private IntervalSide $start;
-	private IntervalSide $end;
-	private ?int $significantDigit;
-	private ?int $estimated;
-
 	/**
 	 * @throws InvalidArgumentException
 	 */
 	public function __construct(
-		IntervalSide $start,
-		IntervalSide $end,
-		?int $significantDigit = null,
-		?int $estimated = null
+		private IntervalSide $start,
+		private IntervalSide $end,
+		private ?int $significantDigit = null,
+		private ?int $estimated = null
 	) {
-		$this->start = $start;
-		$this->end = $end;
-		$this->significantDigit = $significantDigit;
-		$this->estimated = $estimated;
-
 		$this->assertAtLeastOneSideIsNormal();
 		$this->assertStartIsNotAfterEnd();
 	}

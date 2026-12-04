@@ -26,14 +26,12 @@ class HumanizationResult {
 		return $instance;
 	}
 
-	private bool $wasHumanized;
 	private ?string $simpleHumanization = null;
 	private ?string $contextMessage = null;
 	/** @var string[] */
 	private array $structuredHumanization = [];
 
-	private function __construct( bool $wasHumanized ) {
-		$this->wasHumanized = $wasHumanized;
+	private function __construct( private bool $wasHumanized ) {
 	}
 
 	public function wasHumanized(): bool {

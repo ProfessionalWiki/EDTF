@@ -11,15 +11,6 @@ use EDTF\PackagePrivate\CoversTrait;
 class Season implements EdtfValue, HasPrecision {
 	use CoversTrait;
 
-	/**
-	 * The initial year.
-	 * A Season could span into a next one.
-	 * @var int
-	 */
-	private int $year;
-
-	private int $season;
-
 	private UnspecifiedDigit $unspecifiedDigit;
 
 	private ExtDate $start;
@@ -28,9 +19,11 @@ class Season implements EdtfValue, HasPrecision {
 	/**
 	 * @param int $year The year, with its unspecified digits read as 0
 	 */
-	public function __construct( int $year, int $season, ?UnspecifiedDigit $unspecifiedDigit = null ) {
-		$this->year = $year;
-		$this->season = $season;
+	public function __construct(
+		private int $year,
+		private int $season,
+		?UnspecifiedDigit $unspecifiedDigit = null
+	) {
 		$this->unspecifiedDigit = $unspecifiedDigit ?? new UnspecifiedDigit();
 
 		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;

@@ -17,8 +17,6 @@ class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
 
 	private ?int $year;
-	private ?int $month;
-	private ?int $day;
 
 	// level 1 props
 	private Qualification $qualification;
@@ -29,13 +27,11 @@ class ExtDate implements EdtfValue, HasPrecision {
 	// TODO: why are these fields optional?
 	// TODO: this is especially weird since ExtDateTime contains an ExtDate, but AFAIK only the first 3 fields make sense there
 	public function __construct( ?int $year = null,
-		?int $month = null,
-		?int $day = null,
+		private ?int $month = null,
+		private ?int $day = null,
 		?Qualification $qualification = null,
 		?UnspecifiedDigit $unspecified = null
 	) {
-		$this->month = $month;
-		$this->day = $day;
 		$this->year = $this->fixedYear( $year );
 		$this->qualification = $qualification ?? Qualification::newFullyKnown();
 		$this->unspecifiedDigit = $unspecified ?? $this->newUnspecifiedDigit( $year, $month, $day );

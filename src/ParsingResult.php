@@ -6,12 +6,10 @@ namespace EDTF;
 
 class ParsingResult {
 
-	private string $inputValue;
 	private ?EdtfValue $edtf = null;
 	private string $errorMessage = '';
 
-	private function __construct( string $inputValue ) {
-		$this->inputValue = $inputValue;
+	private function __construct( private string $inputValue ) {
 	}
 
 	public static function newError( string $inputValue, string $errorMessage ): self {

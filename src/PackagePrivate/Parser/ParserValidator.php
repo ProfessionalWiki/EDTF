@@ -35,12 +35,9 @@ class ParserValidator {
 
 	private const YEAR_ZERO_WITH_MINUS_SIGN = '/^-0+(E\d+)?$/';
 
-	private Parser $parser;
-
 	private array $messages = [];
 
-	public function __construct( Parser $parser ) {
-		$this->parser = $parser;
+	public function __construct( private Parser $parser ) {
 	}
 
 	public function isValid(): bool {

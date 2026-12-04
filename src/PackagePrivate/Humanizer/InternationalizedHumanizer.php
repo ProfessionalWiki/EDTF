@@ -62,12 +62,10 @@ class InternationalizedHumanizer implements Humanizer {
 		3 => 'edtf-year-in-millennium',
 	];
 
-	private MessageBuilder $messageBuilder;
-	private LanguageStrategy $languageStrategy;
-
-	public function __construct( MessageBuilder $messageBuilder, LanguageStrategy $languageStrategy ) {
-		$this->messageBuilder = $messageBuilder;
-		$this->languageStrategy = $languageStrategy;
+	public function __construct(
+		private MessageBuilder $messageBuilder,
+		private LanguageStrategy $languageStrategy
+	) {
 	}
 
 	public function humanize( EdtfValue $edtf ): string {

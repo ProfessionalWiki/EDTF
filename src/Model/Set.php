@@ -18,7 +18,6 @@ class Set implements EdtfValue {
 	 * @var array<int, SetElement>
 	 */
 	private array $elements = [];
-	private bool $isAllMembers;
 
 	/**
 	 * @param array<int, SetElement|ExtDate|Season> $setElements
@@ -40,13 +39,11 @@ class Set implements EdtfValue {
 	 */
 	public function __construct(
 		array $setElements,
-		bool $isAllMembers
+		private bool $isAllMembers
 	) {
 		foreach ( $setElements as $element ) {
 			$this->elements[] = $this->datesToSetElements( $element );
 		}
-
-		$this->isAllMembers = $isAllMembers;
 	}
 
 	/**
