@@ -53,6 +53,8 @@ class SaneParserTest extends TestCase {
 		yield [ '{1985/1986..1990}', 'Ranges in sets can only contain dates' ];
 		yield [ '{2000..2001..2002}', 'Set members can contain .. only once' ];
 		yield [ '{..2000..}', 'Set members can contain .. only once' ];
+		yield [ '[1000,..2000]', 'Only the first member of a set can have .. at its start' ];
+		yield [ '[1985..,1990]', 'Only the last member of a set can have .. at its end' ];
 		yield [ '[2000}', 'In [2000}, a set that starts with [ needs to end with ]' ];
 		yield [ '{2000', 'In {2000, a set that starts with { needs to end with }' ];
 		yield [ '1950S2/2000', 'Interval sides cannot have significant digits' ];
