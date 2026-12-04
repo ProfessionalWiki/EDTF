@@ -197,7 +197,10 @@ class ParserValidator {
 		$input = $date->input;
 		$yearDigitCount = strlen( $date->yearDigits() );
 
-		if ( (int)$significantDigits === 0 ) {
+		// An int cast would read a count beyond the float range as 0
+		$count = (float)$significantDigits;
+
+		if ( $count === 0.0 ) {
 			return "In $input, the number of significant digits needs to be at least 1";
 		}
 
@@ -205,7 +208,7 @@ class ParserValidator {
 			return "In $input, the number of significant digits cannot start with 0";
 		}
 
-		if ( (int)$significantDigits > $yearDigitCount ) {
+		if ( $count > $yearDigitCount ) {
 			return "In $input, the number of significant digits needs to be at most $yearDigitCount, "
 				. 'the number of digits in the year';
 		}
