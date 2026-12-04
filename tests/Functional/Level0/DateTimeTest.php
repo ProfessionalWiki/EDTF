@@ -29,6 +29,7 @@ class DateTimeTest extends TestCase {
 		$this->assertSame( 20, $t->getMinute() );
 		$this->assertSame( 30, $t->getSecond() );
 		$this->assertNull( $t->getTzSign() );
+		$this->assertNull( $t->getTzHour() );
 	}
 
 	public function testCompleteRepresentationsForDateAndUtcTime(): void {

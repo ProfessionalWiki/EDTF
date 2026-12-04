@@ -20,8 +20,7 @@ use EDTF\Model\UnspecifiedDigit;
 use InvalidArgumentException;
 
 /**
- * TODO: there might be cohesive sets of code to extract, for instance QualificationParser
- * TODO: remove public getters if they are not needed (likely most are not)
+ * TODO: there might be cohesive sets of code to extract
  *
  * @internal
  */
@@ -29,51 +28,10 @@ class Parser {
 
 	private const LINE_BREAKS_AND_TABS = "\t\n\v\f\r";
 
-	private static string $regexPattern = '';
-
-	private string $input = "";
-	private array $matches = [];
-	private readonly RegexMatchesMapper $mapper;
-	private ParsedData $parsedData;
+	private readonly ParserValidator $validator;
 
 	public function __construct() {
-		$this->mapper = new RegexMatchesMapper();
-	}
-
-	public function parse( string $input ): self {
-		if ( $input === '' ) {
-			throw new InvalidArgumentException( "Can't create EDTF from empty string" );
-		}
-
-		$this->input = $input;
-
-		preg_match( $this->getRegexPattern(), $input, $matches );
-
-		if ( $matches === [] && preg_match( $this->getRegexPattern(), strtoupper( $input ) ) === 1 ) {
-			throw new InvalidArgumentException( "In $input, letters need to be upper case" );
-		}
-
-		$this->parsedData = $this->mapper->mapMatchesToObject( $matches );
-
-		$this->matches = $matches;
-
-		$validator = new ParserValidator( $this );
-		if ( !$validator->isValid() ) {
-			throw new InvalidArgumentException( $validator->getMessages() );
-		}
-		return $this;
-	}
-
-	private function getRegexPattern(): string {
-		if ( self::$regexPattern === '' ) {
-			self::$regexPattern = '/' . file_get_contents( __DIR__ . '/../../../config/regex.txt' ) . '/';
-		}
-
-		return self::$regexPattern;
-	}
-
-	public function getParsedData(): ParsedData {
-		return $this->parsedData;
+		$this->validator = new ParserValidator();
 	}
 
 	/**
@@ -96,137 +54,110 @@ class Parser {
 			return $this->buildSet( $input );
 		}
 
-		$this->parse( $input );
+		$date = $this->parseDate( $input );
 
-		$date = $this->parsedData->getDate();
-		$time = $this->parsedData->getTime();
-
-		if ( $time->getHour() !== null ) {
-			return $this->buildDateTime();
-		} elseif ( $this->yearHasInsignificantDigits() ) {
-			return $this->createSignificantDigitInterval();
-		} elseif ( $date->getSeason() !== 0 ) {
-			return $this->buildSeason();
+		if ( $date->hasTime() ) {
+			return $this->buildDateTime( $date );
+		} elseif ( $date->yearHasInsignificantDigits() ) {
+			return $this->buildSignificantDigitInterval( $date );
+		} elseif ( $date->season() !== null ) {
+			return $this->buildSeason( $date );
 		}
-		return $this->buildDate();
+		return $this->buildDate( $date );
 	}
 
 	private static function isOneBracketedList( string $input ): bool {
 		return preg_match( '/^[\[{][^\]}]*[\]}]$/', $input ) === 1;
 	}
 
-	private function buildDate(): ExtDate {
-		$date = $this->parsedData->getDate();
+	/**
+	 * @throws InvalidArgumentException
+	 */
+	private function parseDate( string $input ): ParsedDate {
+		if ( $input === '' ) {
+			throw new InvalidArgumentException( "Can't create EDTF from empty string" );
+		}
 
+		$date = ParsedDate::fromString( $input );
+
+		if ( $date === null ) {
+			throw new InvalidArgumentException(
+				ParsedDate::fromString( strtoupper( $input ) ) === null
+					? "Invalid edtf format $input"
+					: "In $input, letters need to be upper case"
+			);
+		}
+
+		$messages = $this->validator->getMessages( $date );
+
+		if ( $messages !== [] ) {
+			throw new InvalidArgumentException( implode( "\n", $messages ) );
+		}
+
+		return $date;
+	}
+
+	private function buildDate( ParsedDate $date ): ExtDate {
 		return new ExtDate(
-			$date->getYearNum(),
-			$date->getMonthNum(),
-			$date->getDayNum(),
-			$this->buildQualification(),
-			$this->buildUnspecifiedDigit()
+			$date->yearWithUnspecifiedDigitsAsZero(),
+			$date->monthWithUnspecifiedDigitsAsZero(),
+			$date->dayWithUnspecifiedDigitsAsZero(),
+			$this->buildQualification( $date ),
+			$this->buildUnspecifiedDigit( $date )
 		);
 	}
 
-	private function buildUnspecifiedDigit(): UnspecifiedDigit {
-		$date = $this->parsedData->getDate();
-
-		return new UnspecifiedDigit(
-			$date->getRawYear(),
-			$date->getRawMonth(),
-			$date->getRawDay()
-		);
+	private function buildUnspecifiedDigit( ParsedDate $date ): UnspecifiedDigit {
+		return new UnspecifiedDigit( $date->year, $date->month, $date->day );
 	}
 
-	private function buildDateTime(): ExtDateTime {
-		$timezone = $this->parsedData->getTimezone();
-		$date = $this->parsedData->getDate();
-		$time = $this->parsedData->getTime();
-
-		$tzSign = "Z" == $timezone->getTzUtc() ? "Z" : $timezone->getTzSign();
-
+	private function buildDateTime( ParsedDate $date ): ExtDateTime {
 		return new ExtDateTime(
 			new ExtDate(
-				$date->getYearNum(),
-				$date->getMonthNum(),
-				$date->getDayNum()
+				$date->yearWithUnspecifiedDigitsAsZero(),
+				$date->monthWithUnspecifiedDigitsAsZero(),
+				$date->dayWithUnspecifiedDigitsAsZero()
 			),
-			$time->getHour(),
-			$time->getMinute(),
-			$time->getSecond(),
-			$tzSign,
-			$timezone->getTzHour(),
-			$timezone->getTzMinute()
+			(int)$date->hour,
+			(int)$date->minute,
+			(int)$date->second,
+			$date->tzUtc ?? $date->tzSign,
+			$date->tzHour === null ? null : (int)$date->tzHour,
+			$date->tzMinute === null ? null : (int)$date->tzMinute
 		);
 	}
 
-	private function buildSeason(): Season {
-		$date = $this->parsedData->getDate();
-		return new Season( $date->getYearNum() ?? 0, $date->getSeason(), $this->buildUnspecifiedDigit() );
+	private function buildSeason( ParsedDate $date ): Season {
+		return new Season(
+			$date->yearWithUnspecifiedDigitsAsZero() ?? 0,
+			(int)$date->season(),
+			$this->buildUnspecifiedDigit( $date )
+		);
 	}
 
-	private function buildQualification(): Qualification {
-		// TODO: use fields directly
-
-		$qualification = $this->parsedData->getQualification();
-
-		$year = Qualification::UNDEFINED;
-		$month = Qualification::UNDEFINED;
-		$day = Qualification::UNDEFINED;
-
-		if ( !is_null( $qualification->getYearCloseFlag() )
-			|| !is_null( $qualification->getMonthCloseFlag() )
-			|| !is_null( $qualification->getDayCloseFlag() )
-		) {
-			$includeYear = false;
-			$includeMonth = false;
-			$includeDay = false;
-			$q = Qualification::UNDEFINED;
-
-			if ( !is_null( $qualification->getYearCloseFlag() ) ) {
-				// applied only to year
-				$includeYear = true;
-				$q = self::genQualificationValue( $qualification->getYearCloseFlag() );
-			} elseif ( !is_null( $qualification->getMonthCloseFlag() ) ) {
-				// applied only to year, and month
-				$includeYear = true;
-				$includeMonth = true;
-				$q = self::genQualificationValue( $qualification->getMonthCloseFlag() );
-			} elseif ( !is_null( $qualification->getDayCloseFlag() ) ) {
-				// applied to year, month, and day
-				$includeYear = true;
-				$includeMonth = true;
-				$includeDay = true;
-				$q = self::genQualificationValue( $qualification->getDayCloseFlag() );
-			}
-
-			$year = $includeYear ? $q : $year;
-			$month = $includeMonth ? $q : $month;
-			$day = $includeDay ? $q : $day;
-		}
-
-		// handle level 2 qualification
-		if ( !is_null( $qualification->getYearOpenFlag() ) ) {
-			$year = self::genQualificationValue( $qualification->getYearOpenFlag() );
-		}
-		if ( !is_null( $qualification->getMonthOpenFlag() ) ) {
-			$month = self::genQualificationValue( $qualification->getMonthOpenFlag() );
-		}
-		if ( !is_null( $qualification->getDayOpenFlag() ) ) {
-			$day = self::genQualificationValue( $qualification->getDayOpenFlag() );
-		}
-		return new Qualification( $year, $month, $day );
+	/**
+	 * A qualifier before a component applies to it, and one after a component also to the components before it
+	 */
+	private function buildQualification( ParsedDate $date ): Qualification {
+		return new Qualification(
+			self::qualificationOf(
+				$date->yearOpenFlag . $date->yearCloseFlag . $date->monthCloseFlag . $date->dayCloseFlag
+			),
+			self::qualificationOf( $date->monthOpenFlag . $date->monthCloseFlag . $date->dayCloseFlag ),
+			self::qualificationOf( $date->dayOpenFlag . $date->dayCloseFlag )
+		);
 	}
 
-	// TODO
-	private static array $map = [
-		'%' => Qualification::UNCERTAIN_AND_APPROXIMATE,
-		'?' => Qualification::UNCERTAIN,
-		'~' => Qualification::APPROXIMATE,
-	];
-
-	// TODO
-	private static function genQualificationValue( string $flag ): int {
-		return (int)self::$map[$flag];
+	/**
+	 * @param string $qualifiers Those that apply to one component, of which ParserValidator allows at most one
+	 */
+	private static function qualificationOf( string $qualifiers ): int {
+		return match ( $qualifiers ) {
+			'?' => Qualification::UNCERTAIN,
+			'~' => Qualification::APPROXIMATE,
+			'%' => Qualification::UNCERTAIN_AND_APPROXIMATE,
+			default => Qualification::UNDEFINED,
+		};
 	}
 
 	private function buildSet( string $input ): Set {
@@ -333,7 +264,7 @@ class Parser {
 	}
 
 	private function parseSetRangeValue( string $setValue ): ExtDate {
-		$date = ( new Parser() )->createEdtf( $setValue);
+		$date = $this->createEdtf( $setValue );
 
 		if ( $date instanceof ExtDate ) {
 			return $date;
@@ -347,7 +278,7 @@ class Parser {
 	}
 
 	private function parseSetValue( string $setValue ): ExtDate|Season {
-		$date = ( new Parser() )->createEdtf( $setValue );
+		$date = $this->createEdtf( $setValue );
 
 		if ( $date instanceof ExtDate || $date instanceof Season ) {
 			return $date;
@@ -378,87 +309,33 @@ class Parser {
 			return IntervalSide::newUnknownInterval();
 		}
 
-		$parser = new Parser();
-		$parser->parse( $dateString );
+		$date = $this->parseDate( $dateString );
 
-		if ( $parser->getParsedData()->getTime()->getHour() !== null ) {
+		if ( $date->hasTime() ) {
 			throw new InvalidArgumentException( 'Interval sides cannot have a time' );
 		}
 
-		if ( $parser->yearHasInsignificantDigits() ) {
+		if ( $date->yearHasInsignificantDigits() ) {
 			throw new InvalidArgumentException( 'Interval sides cannot have significant digits' );
 		}
 
-		$date = $parser->getParsedData()->getDate();
-
-		if ( $date->getSeason() !== 0 ) {
-			return IntervalSide::newFromDate( $parser->buildSeason() );
+		if ( $date->season() !== null ) {
+			return IntervalSide::newFromDate( $this->buildSeason( $date ) );
 		}
 
-		return IntervalSide::newFromDate( $parser->buildDate() );
+		return IntervalSide::newFromDate( $this->buildDate( $date ) );
 	}
 
-	private function yearHasInsignificantDigits(): bool {
-		$significantDigits = $this->parsedData->getDate()->getYearSignificantDigit();
-
-		return $significantDigits !== null && $significantDigits < strlen( $this->getYearDigits() );
-	}
-
-	/**
-	 * The digits of the year without its sign, X and leading zeros included; for a year in exponential form, the digits
-	 * of the year it stands for
-	 */
-	public function getYearDigits(): string {
-		if ( str_contains( $this->yearNum(), 'E' ) ) {
-			return ltrim( (string)$this->parsedData->getDate()->getYearNum(), '-' );
-		}
-
-		return ltrim( $this->yearNum(), '-' );
-	}
-
-	private function yearNum(): string {
-		return (string)( $this->matches['yearNum'] ?? '' );
-	}
-
-	private function createSignificantDigitInterval(): Interval {
-		$date = $this->parsedData->getDate();
-		$mask = $this->significantDigitMask();
+	private function buildSignificantDigitInterval( ParsedDate $date ): Interval {
+		$mask = $date->significantDigitMask();
 		$years = [ (int)str_replace( 'X', '0', $mask ), (int)str_replace( 'X', '9', $mask ) ];
 
 		return new Interval(
 			IntervalSide::newFromDate( new ExtDate( min( $years ) ) ),
 			IntervalSide::newFromDate( new ExtDate( max( $years ) ) ),
-			(int)$date->getYearSignificantDigit(),
-			$date->getYearNum()
+			(int)$date->yearSignificantDigit,
+			$date->yearWithUnspecifiedDigitsAsZero()
 		);
 	}
 
-	/**
-	 * The sign and digits of the year, or the year in exponential form, with its unspecified digits, and those after
-	 * its significant digits, read as 9
-	 */
-	public function getYearWithNines(): string {
-		$year = $this->yearHasInsignificantDigits() ? $this->significantDigitMask() : $this->yearNum();
-
-		return str_replace( 'X', '9', $year );
-	}
-
-	/**
-	 * The sign and digits of the year, with the digits after the significant ones as X
-	 */
-	private function significantDigitMask(): string {
-		$significantDigits = (int)$this->parsedData->getDate()->getYearSignificantDigit();
-		$digits = $this->getYearDigits();
-		$sign = str_starts_with( $this->yearNum(), '-' ) ? '-' : '';
-
-		return $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
-	}
-
-	public function getMatches(): array {
-		return $this->matches;
-	}
-
-	public function getInput(): string {
-		return $this->input;
-	}
 }
