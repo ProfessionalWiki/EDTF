@@ -43,7 +43,7 @@ class ExtDateTest extends TestCase {
 	 * @throws RuntimeException
 	 */
 	#[DataProvider( 'minDataProvider' )]
-	public function testGetMin( ExtDate $extDate, int $expectedMin ) {
+	public function testGetMin( ExtDate $extDate, int $expectedMin ): void {
 		$this->assertSame( $expectedMin, $extDate->getMin() );
 	}
 
@@ -52,7 +52,7 @@ class ExtDateTest extends TestCase {
 	 * @param int $expectedMax
 	 */
 	#[DataProvider( 'maxDataProvider' )]
-	public function testGetMax( ExtDate $extDate, int $expectedMax ) {
+	public function testGetMax( ExtDate $extDate, int $expectedMax ): void {
 		$this->assertSame( $expectedMax, $extDate->getMax() );
 	}
 

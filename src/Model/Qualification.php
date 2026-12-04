@@ -30,9 +30,9 @@ class Qualification {
 	 */
 	public const UNCERTAIN_AND_APPROXIMATE = 3;
 
-	private int $year;
-	private int $month;
-	private int $day;
+	private readonly int $year;
+	private readonly int $month;
+	private readonly int $day;
 
 	public static function newFullyKnown(): self {
 		return new self(

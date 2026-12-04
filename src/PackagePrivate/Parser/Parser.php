@@ -33,7 +33,7 @@ class Parser {
 
 	private string $input = "";
 	private array $matches = [];
-	private RegexMatchesMapper $mapper;
+	private readonly RegexMatchesMapper $mapper;
 	private ParsedData $parsedData;
 
 	public function __construct() {
@@ -90,9 +90,9 @@ class Parser {
 
 		if ( self::isOneBracketedList( $input ) ) {
 			return $this->buildSet( $input );
-		} elseif ( false !== strpos( $input, '/' ) ) {
+		} elseif ( str_contains( $input, '/' ) ) {
 			return $this->buildInterval( $input );
-		} elseif ( false !== strpos( $input, '{' ) || false !== strpos( $input, '[' ) ) {
+		} elseif ( str_contains( $input, '{' ) || str_contains( $input, '[' ) ) {
 			return $this->buildSet( $input );
 		}
 
@@ -263,7 +263,7 @@ class Parser {
 		}
 
 		$elements = array_map(
-			fn ( string $value ) =>  $this->setValueToElement( $value ),
+			$this->setValueToElement( ... ),
 			explode( ',', $matches['value'] )
 		);
 
@@ -347,10 +347,7 @@ class Parser {
 		throw new InvalidArgumentException( 'Ranges in sets can only contain dates' );
 	}
 
-	/**
-	 * @return ExtDate|Season
-	 */
-	private function parseSetValue( string $setValue ) {
+	private function parseSetValue( string $setValue ): ExtDate|Season {
 		$date = ( new Parser() )->createEdtf( $setValue );
 
 		if ( $date instanceof ExtDate || $date instanceof Season ) {
@@ -413,7 +410,7 @@ class Parser {
 	 * of the year it stands for
 	 */
 	public function getYearDigits(): string {
-		if ( strpos( $this->yearNum(), 'E' ) !== false ) {
+		if ( str_contains( $this->yearNum(), 'E' ) ) {
 			return ltrim( (string)$this->parsedData->getDate()->getYearNum(), '-' );
 		}
 
@@ -453,7 +450,7 @@ class Parser {
 	private function significantDigitMask(): string {
 		$significantDigits = (int)$this->parsedData->getDate()->getYearSignificantDigit();
 		$digits = $this->getYearDigits();
-		$sign = strpos( $this->yearNum(), '-' ) === 0 ? '-' : '';
+		$sign = str_starts_with( $this->yearNum(), '-' ) ? '-' : '';
 
 		return $sign . str_pad( substr( $digits, 0, $significantDigits ), strlen( $digits ), 'X' );
 	}

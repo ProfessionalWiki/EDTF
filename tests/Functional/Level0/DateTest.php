@@ -20,7 +20,7 @@ class DateTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testCompleteRepresentation() {
+	public function testCompleteRepresentation(): void {
 		$date = $this->createExtDate( '1985-04-12' );
 
 		$this->assertInstanceOf( ExtDate::class, $date );
@@ -29,13 +29,13 @@ class DateTest extends TestCase {
 		$this->assertSame( 12, $date->getDay() );
 	}
 
-	public function testYearZeroIsKeptWhenMonthIsGiven() {
+	public function testYearZeroIsKeptWhenMonthIsGiven(): void {
 		$date = $this->createExtDate( '0000-12' );
 
 		$this->assertSame( 0, $date->getYear() );
 	}
 
-	public function testReducedPrecisionForYearAndMonth() {
+	public function testReducedPrecisionForYearAndMonth(): void {
 		$date = $this->createExtDate( '1985-04' );
 
 		$this->assertInstanceOf( ExtDate::class, $date );
@@ -44,7 +44,7 @@ class DateTest extends TestCase {
 		$this->assertNull( $date->getDay() );
 	}
 
-	public function testReducedPrecisionForYear() {
+	public function testReducedPrecisionForYear(): void {
 		$date = $this->createExtDate( '1985' );
 
 		$this->assertInstanceOf( ExtDate::class, $date );
@@ -53,12 +53,12 @@ class DateTest extends TestCase {
 		$this->assertNull( $date->getDay() );
 	}
 
-	public function testErrorForNonLeapYear() {
+	public function testErrorForNonLeapYear(): void {
 		$this->expectException( InvalidArgumentException::class );
 		$this->createExtDate( '1900-02-29' );
 	}
 
-	public function testCorrectDateForLeapYear() {
+	public function testCorrectDateForLeapYear(): void {
 		$date = $this->createExtDate( '1904-02-29' );
 
 		$this->assertInstanceOf( ExtDate::class, $date );

@@ -16,7 +16,7 @@ class SeasonTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testCreatingSeason() {
+	public function testCreatingSeason(): void {
 		$season = $this->createSeason( '2001-33' );
 
 		$this->assertSame( 2001, $season->getYear() );

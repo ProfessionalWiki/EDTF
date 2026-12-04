@@ -16,26 +16,22 @@ use RuntimeException;
 class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
 
-	private ?int $year;
-	private ?int $month;
-	private ?int $day;
+	private readonly ?int $year;
 
 	// level 1 props
-	private Qualification $qualification;
-	private UnspecifiedDigit $unspecifiedDigit;
+	private readonly Qualification $qualification;
+	private readonly UnspecifiedDigit $unspecifiedDigit;
 
 	private DatetimeFactoryInterface $datetimeFactory;
 
 	// TODO: why are these fields optional?
 	// TODO: this is especially weird since ExtDateTime contains an ExtDate, but AFAIK only the first 3 fields make sense there
 	public function __construct( ?int $year = null,
-		?int $month = null,
-		?int $day = null,
+		private readonly ?int $month = null,
+		private readonly ?int $day = null,
 		?Qualification $qualification = null,
 		?UnspecifiedDigit $unspecified = null
 	) {
-		$this->month = $month;
-		$this->day = $day;
 		$this->year = $this->fixedYear( $year );
 		$this->qualification = $qualification ?? Qualification::newFullyKnown();
 		$this->unspecifiedDigit = $unspecified ?? $this->newUnspecifiedDigit( $year, $month, $day );
@@ -87,7 +83,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 			$c = $this->datetimeFactory->create( $year, $month, $day );
 			return $c->startOfDay()->getTimestamp();
 		}
-		catch ( DatetimeFactoryException $e ) {
+		catch ( DatetimeFactoryException ) {
 			throw new RuntimeException( "Can't generate minimum date." );
 		}
 	}
@@ -106,7 +102,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 			$c = $this->datetimeFactory->create( $year, $month, $day );
 			return $c->endOfDay()->getTimestamp();
 		}
-		catch ( DatetimeFactoryException $e ) {
+		catch ( DatetimeFactoryException ) {
 			throw new RuntimeException( "Can't generate max value" );
 		}
 	}
@@ -158,12 +154,12 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * number, as for no month or month 00, every number from 1 to $last
 	 */
 	private static function readings( ?int $number, ?string $digits, int $last ): array {
-		if ( $digits !== null && strpos( $digits, 'X' ) !== false ) {
+		if ( $digits !== null && str_contains( $digits, 'X' ) ) {
 			$pattern = '/^' . str_replace( 'X', '\d', $digits ) . '$/';
 
 			return array_values( array_filter(
 				range( 1, $last ),
-				fn ( int $reading ): bool => preg_match( $pattern, sprintf( '%02d', $reading ) ) === 1
+				static fn ( int $reading ): bool => preg_match( $pattern, sprintf( '%02d', $reading ) ) === 1
 			) );
 		}
 

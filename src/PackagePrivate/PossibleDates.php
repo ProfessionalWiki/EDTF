@@ -18,9 +18,6 @@ class PossibleDates {
 		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
 	];
 
-	private int $yearWithZeros;
-	private int $yearWithNines;
-
 	/**
 	 * @var int[] Year, month and day
 	 */
@@ -42,10 +39,12 @@ class PossibleDates {
 	 * @param int[] $months
 	 * @param int[] $days Earliest first
 	 */
-	public function __construct( int $yearWithZeros, int $yearWithNines, array $months, array $days ) {
-		$this->yearWithZeros = $yearWithZeros;
-		$this->yearWithNines = $yearWithNines;
-
+	public function __construct(
+		private readonly int $yearWithZeros,
+		private readonly int $yearWithNines,
+		array $months,
+		array $days
+	) {
 		$years = $this->years();
 
 		foreach ( $months as $month ) {

@@ -7,16 +7,9 @@ namespace EDTF\PackagePrivate\Humanizer;
 class HumanizedSetDates {
 
 	/**
-	 * @readonly
-	 * @var string[]
-	 */
-	public array $humanizedDates;
-
-	/**
 	 * @param string[] $humanizedDates
 	 */
-	public function __construct( array $humanizedDates ) {
-		$this->humanizedDates = $humanizedDates;
+	public function __construct( public readonly array $humanizedDates ) {
 	}
 
 	public function shouldUseList(): bool {

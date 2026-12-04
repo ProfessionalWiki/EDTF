@@ -19,7 +19,7 @@ class IntervalTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testApproximatelyInStartAndEnd() {
+	public function testApproximatelyInStartAndEnd(): void {
 		$i = $this->createInterval( '2004-06-~01/2004-06-~20' );
 		$start = $i->getStartDate();
 		$end = $i->getEndDate();
@@ -30,7 +30,7 @@ class IntervalTest extends TestCase {
 		$this->assertTrue( $end->getQualification()->dayIsApproximate() );
 	}
 
-	public function testUsingUnspecifiedPart() {
+	public function testUsingUnspecifiedPart(): void {
 		$i = $this->createInterval( '2004-06-XX/2004-07-03' );
 		$start = $i->getStartDate();
 		$end = $i->getEndDate();

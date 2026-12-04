@@ -4,14 +4,11 @@ namespace EDTF\PackagePrivate\Parser;
 
 class Time {
 
-	private ?int $hour;
-	private ?int $minute;
-	private ?int $second;
-
-	public function __construct( ?int $hour, ?int $minute, ?int $second ) {
-		$this->hour = $hour;
-		$this->minute = $minute;
-		$this->second = $second;
+	public function __construct(
+		private readonly ?int $hour,
+		private readonly ?int $minute,
+		private readonly ?int $second
+	) {
 	}
 
 	public function getHour(): ?int {

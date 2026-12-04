@@ -4,17 +4,12 @@ namespace EDTF\PackagePrivate\Parser;
 
 class Timezone {
 
-	private ?int $tzMinute;
-	private ?int $tzHour;
-
-	private ?string $tzUtc;
-	private ?string $tzSign;
-
-	public function __construct( ?int $tzHour, ?int $tzMinute, ?string $tzSign, ?string $tzUtc ) {
-		$this->tzHour = $tzHour;
-		$this->tzMinute = $tzMinute;
-		$this->tzSign = $tzSign;
-		$this->tzUtc = $tzUtc;
+	public function __construct(
+		private readonly ?int $tzHour,
+		private readonly ?int $tzMinute,
+		private readonly ?string $tzSign,
+		private readonly ?string $tzUtc
+	) {
 	}
 
 	public function getTzSign(): ?string {

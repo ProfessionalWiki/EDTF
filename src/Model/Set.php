@@ -18,7 +18,6 @@ class Set implements EdtfValue {
 	 * @var array<int, SetElement>
 	 */
 	private array $elements = [];
-	private bool $isAllMembers;
 
 	/**
 	 * @param array<int, SetElement|ExtDate|Season> $setElements
@@ -40,13 +39,11 @@ class Set implements EdtfValue {
 	 */
 	public function __construct(
 		array $setElements,
-		bool $isAllMembers
+		private readonly bool $isAllMembers
 	) {
 		foreach ( $setElements as $element ) {
 			$this->elements[] = $this->datesToSetElements( $element );
 		}
-
-		$this->isAllMembers = $isAllMembers;
 	}
 
 	/**
@@ -99,7 +96,7 @@ class Set implements EdtfValue {
 	public function getMax(): int {
 		return max(
 			array_map(
-				fn ( SetElement $element ) => $element->getMaxAsUnixTimestamp(),
+				static fn ( SetElement $element ): int => $element->getMaxAsUnixTimestamp(),
 				$this->elements
 			)
 		);
@@ -108,7 +105,7 @@ class Set implements EdtfValue {
 	public function getMin(): int {
 		return min(
 			array_map(
-				fn ( SetElement $element ) => $element->getMinAsUnixTimestamp(),
+				static fn ( SetElement $element ): int => $element->getMinAsUnixTimestamp(),
 				$this->elements
 			)
 		);

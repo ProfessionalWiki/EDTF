@@ -4,36 +4,20 @@ namespace EDTF\PackagePrivate\Parser;
 
 class Date {
 
-	private ?int $yearNum;
 	private ?int $monthNum;
-	private ?int $dayNum;
-
-	private ?string $year;
-	private ?string $month;
-	private ?string $day;
 
 	private int $season = 0;
 
-	private ?int $yearSignificantDigit;
-
 	public function __construct(
-		?string $year,
-		?string $month,
-		?string $day,
-		?int $yearNum,
+		private readonly ?string $year,
+		private readonly ?string $month,
+		private readonly ?string $day,
+		private readonly ?int $yearNum,
 		?int $monthNum,
-		?int $dayNum,
-		?int $yearSignificantDigit
+		private readonly ?int $dayNum,
+		private readonly ?int $yearSignificantDigit
 	) {
-		$this->year = $year;
-		$this->month = $month;
-		$this->day = $day;
-
-		$this->yearNum = $yearNum;
 		$this->monthNum = $monthNum;
-		$this->dayNum = $dayNum;
-
-		$this->yearSignificantDigit = $yearSignificantDigit;
 
 		if ( $this->monthNum > 12 && $this->day === null ) {
 			$this->season = $this->monthNum;

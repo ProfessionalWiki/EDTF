@@ -4,27 +4,14 @@ namespace EDTF\PackagePrivate\Parser;
 
 class Qualification {
 
-	private ?string $yearOpenFlag;
-	private ?string $monthOpenFlag;
-	private ?string $dayOpenFlag;
-	private ?string $yearCloseFlag;
-	private ?string $monthCloseFlag;
-	private ?string $dayCloseFlag;
-
 	public function __construct(
-		?string $yearOpenFlag,
-		?string $monthOpenFlag,
-		?string $dayOpenFlag,
-		?string $yearCloseFlag,
-		?string $monthCloseFlag,
-		?string $dayCloseFlag
+		private readonly ?string $yearOpenFlag,
+		private readonly ?string $monthOpenFlag,
+		private readonly ?string $dayOpenFlag,
+		private readonly ?string $yearCloseFlag,
+		private readonly ?string $monthCloseFlag,
+		private readonly ?string $dayCloseFlag
 	) {
-		$this->yearOpenFlag = $yearOpenFlag;
-		$this->monthOpenFlag = $monthOpenFlag;
-		$this->dayOpenFlag = $dayOpenFlag;
-		$this->yearCloseFlag = $yearCloseFlag;
-		$this->monthCloseFlag = $monthCloseFlag;
-		$this->dayCloseFlag = $dayCloseFlag;
 	}
 
 	public function getYearOpenFlag(): ?string {

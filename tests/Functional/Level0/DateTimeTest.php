@@ -19,7 +19,7 @@ class DateTimeTest extends TestCase {
 
 	use FactoryTrait;
 
-	public function testCompleteRepresentationsForDateAndLocalTime() {
+	public function testCompleteRepresentationsForDateAndLocalTime(): void {
 		$t = $this->createExtDateTime( '1985-04-12T23:20:30' );
 
 		$this->assertSame( 1985, $t->getYear() );
@@ -31,7 +31,7 @@ class DateTimeTest extends TestCase {
 		$this->assertNull( $t->getTzSign() );
 	}
 
-	public function testCompleteRepresentationsForDateAndUtcTime() {
+	public function testCompleteRepresentationsForDateAndUtcTime(): void {
 		$t = $this->createExtDateTime( '1985-04-12T23:20:30Z' );
 
 		$this->assertSame( 1985, $t->getYear() );
@@ -43,7 +43,7 @@ class DateTimeTest extends TestCase {
 		$this->assertSame( "Z", $t->getTzSign() );
 	}
 
-	public function testWithTimeShiftInHoursOnly() {
+	public function testWithTimeShiftInHoursOnly(): void {
 		$t = $this->createExtDateTime( '1985-04-12T23:20:30-04' );
 
 		$this->assertSame( 1985, $t->getYear() );
@@ -60,7 +60,7 @@ class DateTimeTest extends TestCase {
 		$this->assertSame( -240, $t->getTimezoneOffset() );
 	}
 
-	public function testWithTimeShiftInHoursAndMinutes() {
+	public function testWithTimeShiftInHoursAndMinutes(): void {
 		$t = $this->createExtDateTime( '1985-04-12T23:20:30+04:30' );
 
 		$this->assertSame( 1985, $t->getYear() );

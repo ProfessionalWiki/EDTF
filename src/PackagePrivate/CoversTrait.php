@@ -14,7 +14,7 @@ trait CoversTrait {
 	public function covers( EdtfValue $edtf ): bool {
 		$min = $this->getMin();
 		$max = $this->getMax();
-		$isWithin = fn ( int $timestamp ): bool => $timestamp >= $min && $timestamp <= $max;
+		$isWithin = static fn ( int $timestamp ): bool => $timestamp >= $min && $timestamp <= $max;
 
 		$edtfMin = $edtf->getMin();
 		$edtfMax = $edtf->getMax();

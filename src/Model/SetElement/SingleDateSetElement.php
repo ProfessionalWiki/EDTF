@@ -11,15 +11,9 @@ use EDTF\Model\SetElement;
 class SingleDateSetElement implements SetElement {
 
 	/**
-	 * @var ExtDate|Season
-	 */
-	private $edtf;
-
-	/**
 	 * @param ExtDate|Season $edtf
 	 */
-	public function __construct( $edtf ) {
-		$this->edtf = $edtf;
+	public function __construct( private $edtf ) {
 	}
 
 	/**

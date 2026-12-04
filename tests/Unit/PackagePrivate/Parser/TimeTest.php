@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Time::class )]
 class TimeTest extends TestCase {
 
-	public function testCreateZeroTime() {
+	public function testCreateZeroTime(): void {
 		$time = new Time( 0, 0, 0 );
 
 		$this->assertSame( 0, $time->getHour() );
@@ -17,7 +17,7 @@ class TimeTest extends TestCase {
 		$this->assertSame( 0, $time->getSecond() );
 	}
 
-	public function testCreateSpecifiedTime() {
+	public function testCreateSpecifiedTime(): void {
 		$time = new Time( 23, 14, 50 );
 
 		$this->assertSame( 23, $time->getHour() );

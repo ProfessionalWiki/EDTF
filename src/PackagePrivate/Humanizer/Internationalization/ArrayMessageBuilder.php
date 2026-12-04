@@ -7,15 +7,9 @@ namespace EDTF\PackagePrivate\Humanizer\Internationalization;
 class ArrayMessageBuilder implements MessageBuilder {
 
 	/**
-	 * @var array<string, string>
-	 */
-	private array $messages;
-
-	/**
 	 * @param array<string, string> $messages
 	 */
-	public function __construct( array $messages ) {
-		$this->messages = $messages;
+	public function __construct( private readonly array $messages ) {
 	}
 
 	/**
@@ -41,7 +35,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 
 		return str_replace(
 			array_map(
-				fn( int $key ) => '$' . (string)( $key + 1 ),
+				static fn( int $key ): string => '$' . (string)( $key + 1 ),
 				array_keys( $arguments )
 			),
 			$arguments,
@@ -52,7 +46,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 	private function convertPlural( string $messageTemplate, string ...$arguments ): string {
 		return preg_replace_callback(
 			'/{{PLURAL:(.*?)\|(.*?)}}/i',
-			function ( array $matches ) use ( $arguments ) {
+			static function ( array $matches ) use ( $arguments ) {
 				$argumentKey = intval( str_replace( '$', '', $matches[1] ) ) -1;
 
 				if ( !array_key_exists( $argumentKey, $arguments ) ) {

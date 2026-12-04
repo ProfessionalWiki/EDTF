@@ -18,8 +18,8 @@ use OverflowException;
  */
 class RangeSetElement implements SetElement {
 
-	private ExtDate $start;
-	private ExtDate $end;
+	private readonly ExtDate $start;
+	private readonly ExtDate $end;
 
 	public function __construct( ExtDate $start, ExtDate $end ) {
 		$this->assertIsNotQualified( $start );
@@ -85,16 +85,12 @@ class RangeSetElement implements SetElement {
 	 * @return Generator<int, ExtDate>
 	 */
 	private function datesByPrecision(): Generator {
-		switch ( $this->start->precision() ) {
-			case ExtDate::PRECISION_YEAR:
-				return $this->years();
-			case ExtDate::PRECISION_MONTH:
-				return $this->months();
-			case ExtDate::PRECISION_DAY:
-				return $this->days();
-			default:
-				throw new LogicException();
-		}
+		return match ( $this->start->precision() ) {
+			ExtDate::PRECISION_YEAR => $this->years(),
+			ExtDate::PRECISION_MONTH => $this->months(),
+			ExtDate::PRECISION_DAY => $this->days(),
+			default => throw new LogicException(),
+		};
 	}
 
 	/**

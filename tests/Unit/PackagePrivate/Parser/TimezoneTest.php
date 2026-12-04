@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Time::class )]
 class TimezoneTest extends TestCase {
 
-	public function testCreateTimezoneWithTime() {
+	public function testCreateTimezoneWithTime(): void {
 		$timezone = new Timezone( 12, 0, '+', null );
 
 		$this->assertNull( $timezone->getTzUtc() );
@@ -19,7 +19,7 @@ class TimezoneTest extends TestCase {
 		$this->assertSame( '+', $timezone->getTzSign() );
 	}
 
-	public function testCreateTimezoneWithUtc() {
+	public function testCreateTimezoneWithUtc(): void {
 		$timezone = new Timezone( null, null, null, 'Z' );
 
 		$this->assertNull( $timezone->getTzHour() );

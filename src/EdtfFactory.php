@@ -96,12 +96,10 @@ class EdtfFactory {
 	}
 
 	private static function getLanguageStrategy( string $languageCode ): LanguageStrategy {
-		switch ( self::baseLanguageCode( $languageCode ) ) {
-			case 'en':
-				return new EnglishStrategy();
-			default:
-				return new DefaultStrategy();
-		}
+		return match ( self::baseLanguageCode( $languageCode ) ) {
+			'en' => new EnglishStrategy(),
+			default => new DefaultStrategy(),
+		};
 	}
 
 	private static function baseLanguageCode( string $languageCode ): string {

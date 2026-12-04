@@ -14,18 +14,13 @@ use EDTF\Model\SetElement;
 class OpenSetElement implements SetElement {
 
 	/**
-	 * @var ExtDate|Season
-	 */
-	private $edtf;
-	private bool $isOpenEnd;
-
-	/**
 	 * @param ExtDate|Season $edtf
 	 * @param bool $isOpenEnd
 	 */
-	public function __construct( $edtf, bool $isOpenEnd ) {
-		$this->edtf = $edtf;
-		$this->isOpenEnd = $isOpenEnd;
+	public function __construct(
+		private $edtf,
+		private readonly bool $isOpenEnd
+	) {
 	}
 
 	/**

@@ -62,12 +62,10 @@ class InternationalizedHumanizer implements Humanizer {
 		3 => 'edtf-year-in-millennium',
 	];
 
-	private MessageBuilder $messageBuilder;
-	private LanguageStrategy $languageStrategy;
-
-	public function __construct( MessageBuilder $messageBuilder, LanguageStrategy $languageStrategy ) {
-		$this->messageBuilder = $messageBuilder;
-		$this->languageStrategy = $languageStrategy;
+	public function __construct(
+		private readonly MessageBuilder $messageBuilder,
+		private readonly LanguageStrategy $languageStrategy
+	) {
 	}
 
 	public function humanize( EdtfValue $edtf ): string {
@@ -409,7 +407,7 @@ class InternationalizedHumanizer implements Humanizer {
 
 		return $this->humanizeOneOf(
 			'edtf-one-of-months',
-			array_map( fn ( int $month ): string => $this->monthName( $month ), $months )
+			array_map( $this->monthName( ... ), $months )
 		);
 	}
 
@@ -556,7 +554,7 @@ class InternationalizedHumanizer implements Humanizer {
 	private function humanizeOneOfDays( array $days ): string {
 		return $this->humanizeOneOf(
 			'edtf-one-of-days',
-			array_map( fn ( int $day ): string => $this->languageStrategy->applyOrdinalEnding( $day ), $days )
+			array_map( $this->languageStrategy->applyOrdinalEnding( ... ), $days )
 		);
 	}
 
@@ -606,7 +604,7 @@ class InternationalizedHumanizer implements Humanizer {
 
 		return implode(
 			' ',
-			array_filter( [ $month, $this->humanizeDayText( $days ), $year ], 'is_string' )
+			array_filter( [ $month, $this->humanizeDayText( $days ), $year ], is_string( ... ) )
 		);
 	}
 

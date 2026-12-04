@@ -10,33 +10,18 @@ use EDTF\PackagePrivate\CoversTrait;
 class ExtDateTime implements EdtfValue {
 	use CoversTrait;
 
-	private ExtDate $date;
-	private int $hour;
-	private int $minute;
-	private int $second;
-	private ?string $tzSign;
-	private ?int $tzMinute;
-	private ?int $tzHour;
-	private ?int $timezoneOffset = null;
+	private readonly ?int $timezoneOffset;
 
 	// TODO: replace 3 time zone fields with 1 required one: int offset or null for local time
 	public function __construct(
-		ExtDate $date,
-		int $hour,
-		int $minute,
-		int $second,
-		?string $tzSign = null,
-		?int $tzHour = null,
-		?int $tzMinute = null
+		private readonly ExtDate $date,
+		private readonly int $hour,
+		private readonly int $minute,
+		private readonly int $second,
+		private readonly ?string $tzSign = null,
+		private readonly ?int $tzHour = null,
+		private readonly ?int $tzMinute = null
 	) {
-		$this->date = $date;
-		$this->hour = $hour;
-		$this->minute = $minute;
-		$this->second = $second;
-		$this->tzSign = $tzSign;
-		$this->tzMinute = $tzMinute;
-		$this->tzHour = $tzHour;
-
 		$this->timezoneOffset = $this->calculateTimeZoneOffset( $tzSign, $tzHour, $tzMinute );
 	}
 
