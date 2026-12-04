@@ -27,9 +27,13 @@ class ParserValidator {
 		1 => 31, 2 => 28, 3 => 31, 4 => 30, 5 => 31, 6 => 30, 7 => 31, 8 => 31, 9 => 30, 10 => 31, 11 => 30, 12 => 31
 	];
 
-	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?[+-]?\d+(E\d+)?S\d+$/';
+	private const PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS = '/^Y?-?\d+(E\d+)?S\d+$/';
 
-	private const FOUR_DIGIT_YEAR = '/^[+-]?[\dX]{4}$/';
+	private const FOUR_DIGIT_YEAR = '/^-?[\dX]{4}$/';
+
+	private const LEADING_ZERO = '/^-?0\d/';
+
+	private const YEAR_ZERO_WITH_MINUS_SIGN = '/^-0+(E\d+)?$/';
 
 	private Parser $parser;
 
@@ -41,7 +45,7 @@ class ParserValidator {
 
 	public function isValid(): bool {
 		$this->validateInput();
-		$this->validateYearDigits();
+		$this->validateYearForm();
 
 		if ( $this->messages !== [] ) {
 			return false;
@@ -83,7 +87,7 @@ class ParserValidator {
 		}
 	}
 
-	private function validateYearDigits(): void {
+	private function validateYearForm(): void {
 		if ( $this->messages !== [] ) {
 			return;
 		}
@@ -92,16 +96,23 @@ class ParserValidator {
 		$yearNum = (string)( $matches['yearNum'] ?? '' );
 		$hasY = strpos( (string)( $matches['year'] ?? '' ), 'Y' ) !== false;
 		$hasMonth = (string)( $matches['monthNum'] ?? '' ) !== '';
-
-		if ( self::yearDigitsAreValid( $yearNum, $hasY, $hasMonth ) ) {
-			return;
-		}
-
 		$input = $this->parser->getInput();
 
-		$this->messages[] = $hasMonth
-			? "In $input, a year before a month or season needs four digits and no Y"
-			: "In $input, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999";
+		if ( strpos( $yearNum, '+' ) === 0 ) {
+			$this->messages[] = "In $input, a year cannot have a plus sign";
+		} elseif ( !self::yearDigitsAreValid( $yearNum, $hasY, $hasMonth ) ) {
+			$this->messages[] = $hasMonth
+				? "In $input, a year before a month or season needs four digits and no Y"
+				: "In $input, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999";
+		} elseif ( $hasY && strpos( $yearNum, 'X' ) !== false ) {
+			$this->messages[] = "In $input, a year with Y cannot have X digits";
+		} elseif ( $hasY && preg_match( self::LEADING_ZERO, $yearNum ) === 1 ) {
+			$this->messages[] = "In $input, a year with Y cannot have a leading zero";
+		} elseif ( strpos( $yearNum, 'E0' ) !== false ) {
+			$this->messages[] = "In $input, the exponent after E cannot start with 0";
+		} elseif ( preg_match( self::YEAR_ZERO_WITH_MINUS_SIGN, $yearNum ) === 1 ) {
+			$this->messages[] = "In $input, year 0 cannot have a minus sign";
+		}
 	}
 
 	/**
@@ -110,7 +121,7 @@ class ParserValidator {
 	private static function yearDigitsAreValid( string $yearNum, bool $hasY, bool $hasMonth ): bool {
 		if ( $hasY ) {
 			return !$hasMonth
-				&& ( strpos( $yearNum, 'E' ) !== false || abs( (float)str_replace( 'X', '0', $yearNum ) ) > 9999 );
+				&& ( strpos( $yearNum, 'E' ) !== false || abs( (float)str_replace( 'X', '9', $yearNum ) ) > 9999 );
 		}
 
 		return preg_match( self::FOUR_DIGIT_YEAR, $yearNum ) === 1;
@@ -224,6 +235,7 @@ class ParserValidator {
 		}
 
 		$input = $this->parser->getInput();
+		$yearDigitCount = strlen( $this->parser->getYearDigits() );
 
 		if ( preg_match( self::PLAIN_YEAR_WITH_SIGNIFICANT_DIGITS, $input ) !== 1 ) {
 			$this->messages[] = "In $input, only a plain year such as 1950 can have significant digits";
@@ -231,6 +243,11 @@ class ParserValidator {
 
 		if ( $significantDigits === 0 ) {
 			$this->messages[] = "In $input, the number of significant digits needs to be at least 1";
+		} elseif ( strpos( (string)( $this->parser->getMatches()['yearSignificantDigit'] ?? '' ), '0' ) === 0 ) {
+			$this->messages[] = "In $input, the number of significant digits cannot start with 0";
+		} elseif ( $significantDigits > $yearDigitCount ) {
+			$this->messages[] = "In $input, the number of significant digits needs to be at most $yearDigitCount, "
+				. 'the number of digits in the year';
 		}
 	}
 

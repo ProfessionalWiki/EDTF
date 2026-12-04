@@ -73,24 +73,11 @@ class SignificantDigitsTest extends TestCase {
 		$this->assertSame( 171999999, $i->getEndDate()->getYear() );
 	}
 
-	public function testMoreSignificantDigitsThanTheYearHasIsThatYear() {
-		$date = $this->createExtDate( '1950S5' );
-
-		$this->assertSame( 1950, $date->getYear() );
-	}
-
 	public function testNegativeExponentialYearSpansTheYearsItsDigitsAllow() {
 		$i = $this->createInterval( 'Y-3388E2S3' );
 
 		$this->assertSame( -338999, $i->getStartDate()->getYear() );
 		$this->assertSame( -338000, $i->getEndDate()->getYear() );
-	}
-
-	public function testPlusSignIsNotADigit() {
-		$i = $this->createInterval( '+1950S2' );
-
-		$this->assertSame( 1900, $i->getStartDate()->getYear() );
-		$this->assertSame( 1999, $i->getEndDate()->getYear() );
 	}
 
 	public function testWithExponentialYear() {

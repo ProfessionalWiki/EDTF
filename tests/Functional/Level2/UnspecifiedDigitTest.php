@@ -6,6 +6,7 @@ namespace EDTF\Tests\Functional\Level2;
 
 use Carbon\Carbon;
 use EDTF\Model\ExtDate;
+use EDTF\Model\UnspecifiedDigit;
 use EDTF\Tests\Unit\FactoryTrait;
 use PHPUnit\Framework\TestCase;
 
@@ -119,7 +120,7 @@ class UnspecifiedDigitTest extends TestCase {
 	}
 
 	public function testBoundsOfAYearWhoseManyUnspecifiedDigitsAllowNoLeapYearTakeLessThanASecond() {
-		$d = $this->createExtDate( 'Y1XXXXXXXX1' );
+		$d = new ExtDate( 1000000001, null, null, null, new UnspecifiedDigit( '1XXXXXXXX1' ) );
 		$start = microtime( true );
 
 		$d->getMin();
@@ -174,13 +175,6 @@ class UnspecifiedDigitTest extends TestCase {
 
 		$this->assertSame( Carbon::create( -1996, 2, 29 )->getTimestamp(), $d->getMin() );
 		$this->assertSame( Carbon::create( -1904, 2, 29, 23, 59, 59 )->getTimestamp(), $d->getMax() );
-	}
-
-	public function testNegativeFiveDigitYearWithUnspecifiedDigitsSpansItsYears() {
-		$d = $this->createExtDate( 'Y-1XXXX' );
-
-		$this->assertSame( Carbon::create( -19999, 1, 1 )->getTimestamp(), $d->getMin() );
-		$this->assertSame( Carbon::create( -10000, 12, 31, 23, 59, 59 )->getTimestamp(), $d->getMax() );
 	}
 
 	public function testDayBeforeLeapDayOfCenturyStartsInItsEarliestYear() {
