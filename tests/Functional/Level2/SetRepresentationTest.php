@@ -4,7 +4,6 @@ declare( strict_types = 1 );
 
 namespace EDTF\Tests\Functional\Level2;
 
-use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement\OpenSetElement;
@@ -12,6 +11,7 @@ use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\PackagePrivate\Parser\Parser;
 use EDTF\Tests\Unit\FactoryTrait;
+use EDTF\Tests\UtcTimestamp;
 use OverflowException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,10 +45,10 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$expectedMin = Carbon::create( 1667 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1667-01-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1672, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1672-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -66,7 +66,7 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1760, 12, 3, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1760-12-03T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -82,7 +82,7 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$expectedMin = Carbon::create( 1760, 12, 1 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1760-12-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
 		$this->assertSame( PHP_INT_MAX, $set->getMax() );
@@ -102,7 +102,7 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$expectedMin = Carbon::create( 1760 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1760-01-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
 		$this->assertSame( PHP_INT_MAX, $set->getMax() );
@@ -121,10 +121,10 @@ class SetRepresentationTest extends TestCase {
 			$set->getDates()
 		);
 
-		$expectedMin = Carbon::create( 1667 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1667-01-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1760, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1760-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -142,7 +142,7 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1984, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1984-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -154,10 +154,10 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertCount( 5, $lists );
 
-		$expectedMin = Carbon::create( 1667 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1667-01-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1672, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1672-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -169,10 +169,10 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertCount( 2, $lists );
 
-		$expectedMin = Carbon::create( 1960 )->getTimestamp();
+		$expectedMin = UtcTimestamp::of( '1960-01-01' );
 		$this->assertSame( $expectedMin, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1961, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1961-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 
@@ -186,7 +186,7 @@ class SetRepresentationTest extends TestCase {
 
 		$this->assertSame( PHP_INT_MIN, $set->getMin() );
 
-		$expectedMax = Carbon::create( 1984, 12, 31, 23, 59, 59 )->getTimestamp();
+		$expectedMax = UtcTimestamp::of( '1984-12-31T23:59:59' );
 		$this->assertSame( $expectedMax, $set->getMax() );
 	}
 

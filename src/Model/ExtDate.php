@@ -6,12 +6,10 @@ namespace EDTF\Model;
 
 use EDTF\Contracts\HasPrecision;
 use EDTF\EdtfValue;
-use EDTF\PackagePrivate\Carbon\CarbonFactory;
-use EDTF\PackagePrivate\Carbon\DatetimeFactoryException;
-use EDTF\PackagePrivate\Carbon\DatetimeFactoryInterface;
+use EDTF\PackagePrivate\Calendar;
 use EDTF\PackagePrivate\CoversTrait;
 use EDTF\PackagePrivate\PossibleDates;
-use RuntimeException;
+use InvalidArgumentException;
 
 class ExtDate implements EdtfValue, HasPrecision {
 	use CoversTrait;
@@ -22,21 +20,29 @@ class ExtDate implements EdtfValue, HasPrecision {
 	private readonly Qualification $qualification;
 	private readonly UnspecifiedDigit $unspecifiedDigit;
 
-	private DatetimeFactoryInterface $datetimeFactory;
-
 	// TODO: why are these fields optional?
 	// TODO: this is especially weird since ExtDateTime contains an ExtDate, but AFAIK only the first 3 fields make sense there
+	/**
+	 * @throws InvalidArgumentException
+	 */
 	public function __construct( ?int $year = null,
 		private readonly ?int $month = null,
 		private readonly ?int $day = null,
 		?Qualification $qualification = null,
 		?UnspecifiedDigit $unspecified = null
 	) {
+		self::assertIsInRange( $month, 12, 'month' );
+		self::assertIsInRange( $day, 31, 'day' );
+
 		$this->year = $this->fixedYear( $year );
 		$this->qualification = $qualification ?? Qualification::newFullyKnown();
 		$this->unspecifiedDigit = $unspecified ?? $this->newUnspecifiedDigit( $year, $month, $day );
+	}
 
-		$this->datetimeFactory = new CarbonFactory();
+	private static function assertIsInRange( ?int $number, int $last, string $name ): void {
+		if ( $number !== null && ( $number < 1 || $number > $last ) ) {
+			throw new InvalidArgumentException( "The $name needs to be from 1 to $last, not $number" );
+		}
 	}
 
 	private function newUnspecifiedDigit( ?int $year, ?int $month, ?int $day ): UnspecifiedDigit {
@@ -55,23 +61,14 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $this->month === null && $this->day === null ? 0 : null;
 	}
 
-	/**
-	 * @throws RuntimeException
-	 */
 	public function getMin(): int {
 		return $this->calculateMin();
 	}
 
-	/**
-	 * @throws RuntimeException
-	 */
 	public function getMax(): int {
 		return $this->calculateMax();
 	}
 
-	/**
-	 * @throws RuntimeException
-	 */
 	private function calculateMin(): int {
 		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
 			return 0; // FIXME: this is not correct
@@ -79,18 +76,9 @@ class ExtDate implements EdtfValue, HasPrecision {
 
 		[ $year, $month, $day ] = $this->possibleDates()->earliest();
 
-		try {
-			$c = $this->datetimeFactory->create( $year, $month, $day );
-			return $c->startOfDay()->getTimestamp();
-		}
-		catch ( DatetimeFactoryException ) {
-			throw new RuntimeException( "Can't generate minimum date." );
-		}
+		return Calendar::startOfDay( $year, $month, $day );
 	}
 
-	/**
-	 * @throws RuntimeException
-	 */
 	private function calculateMax(): int {
 		if ( null === $this->yearWithUnspecifiedDigitsAsZero() ) {
 			return 0; // FIXME: this is not correct
@@ -98,13 +86,7 @@ class ExtDate implements EdtfValue, HasPrecision {
 
 		[ $year, $month, $day ] = $this->possibleDates()->latest();
 
-		try {
-			$c = $this->datetimeFactory->create( $year, $month, $day );
-			return $c->endOfDay()->getTimestamp();
-		}
-		catch ( DatetimeFactoryException ) {
-			throw new RuntimeException( "Can't generate max value" );
-		}
+		return Calendar::endOfDay( $year, $month, $day );
 	}
 
 	/**
@@ -227,10 +209,6 @@ class ExtDate implements EdtfValue, HasPrecision {
 
 	public function getDay(): ?int {
 		return $this->day;
-	}
-
-	public function setDatetimeFactory( DatetimeFactoryInterface $factory ): void {
-		$this->datetimeFactory = $factory;
 	}
 
 	public function precision(): int {

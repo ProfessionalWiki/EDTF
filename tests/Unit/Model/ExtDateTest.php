@@ -2,23 +2,20 @@
 
 namespace EDTF\Tests\Unit\Model;
 
-use Carbon\Carbon;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Qualification;
 use EDTF\Model\UnspecifiedDigit;
-use EDTF\PackagePrivate\Carbon\CarbonFactory;
-use EDTF\PackagePrivate\Carbon\DatetimeFactoryException;
 use EDTF\Tests\Unit\FactoryTrait;
+use EDTF\Tests\UtcTimestamp;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
-use RuntimeException;
 
 /**
  * @package EDTF\Tests\Unit
  */
 #[CoversClass( ExtDate::class )]
-#[CoversClass( CarbonFactory::class )]
 class ExtDateTest extends TestCase {
 
 	use FactoryTrait;
@@ -36,62 +33,52 @@ class ExtDateTest extends TestCase {
 		$this->assertSame( $u, $d->getUnspecifiedDigit() );
 	}
 
-	/**
-	 * @param ExtDate $extDate
-	 * @param int $expectedMin
-	 *
-	 * @throws RuntimeException
-	 */
 	#[DataProvider( 'minDataProvider' )]
 	public function testGetMin( ExtDate $extDate, int $expectedMin ): void {
 		$this->assertSame( $expectedMin, $extDate->getMin() );
 	}
 
-	/**
-	 * @param ExtDate $extDate
-	 * @param int $expectedMax
-	 */
 	#[DataProvider( 'maxDataProvider' )]
 	public function testGetMax( ExtDate $extDate, int $expectedMax ): void {
 		$this->assertSame( $expectedMax, $extDate->getMax() );
 	}
 
-	public function testGetMinThrowsException(): void {
-		$year = 1987;
-		$month = 12;
-		$day = 100;
+	public function testBoundsAreInUtcWhateverTheDefaultTimeZone(): void {
+		$date = new ExtDate( 1985, 4, 12 );
+		$originalTimeZone = date_default_timezone_get();
+		date_default_timezone_set( 'Europe/Berlin' );
 
-		$date = new ExtDate( $year, $month, $day );
+		try {
+			$bounds = [ $date->getMin(), $date->getMax() ];
+		} finally {
+			date_default_timezone_set( $originalTimeZone );
+		}
 
-		$dateTimeFactoryMock = $this->createMock( CarbonFactory::class );
-		$dateTimeFactoryMock->method( 'create' )
-			->with( $year, $month, $day )
-			->willThrowException( new DatetimeFactoryException() );
-
-		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( "Can't generate minimum date." );
-
-		$date->setDatetimeFactory( $dateTimeFactoryMock );
-		$date->getMin();
+		$this->assertSame( [ UtcTimestamp::of( '1985-04-12' ), UtcTimestamp::of( '1985-04-12T23:59:59' ) ], $bounds );
 	}
 
-	public function testGetMaxThrowsException(): void {
-		$year = 1987;
-		$month = 100;
+	#[DataProvider( 'monthOutOfRangeProvider' )]
+	public function testMonthOutsideOneToTwelveIsRejected( int $month ): void {
+		$this->expectException( InvalidArgumentException::class );
 
-		$date = new ExtDate( $year, $month );
+		new ExtDate( 1985, $month );
+	}
 
-		$dateTimeFactoryMock = $this->createMock( CarbonFactory::class );
-		$dateTimeFactoryMock->expects( $this->once() )
-			->method( 'create' )
-			->with( $year, $month )
-			->willThrowException( new DatetimeFactoryException() );
+	public static function monthOutOfRangeProvider(): iterable {
+		yield 'zero' => [ 0 ];
+		yield 'thirteen' => [ 13 ];
+	}
 
-		$date->setDatetimeFactory( $dateTimeFactoryMock );
+	#[DataProvider( 'dayOutOfRangeProvider' )]
+	public function testDayOutsideOneToThirtyOneIsRejected( int $day ): void {
+		$this->expectException( InvalidArgumentException::class );
 
-		$this->expectException( RuntimeException::class );
-		$this->expectExceptionMessage( "Can't generate max value" );
-		$date->getMax();
+		new ExtDate( 1985, 6, $day );
+	}
+
+	public static function dayOutOfRangeProvider(): iterable {
+		yield 'zero' => [ 0 ];
+		yield 'thirty-two' => [ 32 ];
 	}
 
 	public function testShouldProvideUncertainInfo(): void {
@@ -176,15 +163,15 @@ class ExtDateTest extends TestCase {
 		return [
 			[
 				new ExtDate( 1987, 10, 1 ),
-				Carbon::create( 1987, 10 )->timestamp
+				UtcTimestamp::of( '1987-10-01' )
 			],
 			[
 				new ExtDate( 1987 ),
-				Carbon::create( 1987 )->timestamp
+				UtcTimestamp::of( '1987-01-01' )
 			],
 			[
 				new ExtDate( 1987, 12 ),
-				Carbon::create( 1987, 12 )->timestamp
+				UtcTimestamp::of( '1987-12-01' )
 			]
 		];
 	}
@@ -193,15 +180,15 @@ class ExtDateTest extends TestCase {
 		return [
 			[
 				new ExtDate( 1987, 10, 1 ),
-				Carbon::create( 1987, 10, 1, 23, 59, 59 )->timestamp
+				UtcTimestamp::of( '1987-10-01T23:59:59' )
 			],
 			[
 				new ExtDate( 1988 ),
-				Carbon::create( 1988, 12, 31, 23, 59, 59 )->timestamp
+				UtcTimestamp::of( '1988-12-31T23:59:59' )
 			],
 			[
 				new ExtDate( 1987, 2 ),
-				$daysInMonth = Carbon::create( 1987, 2 )->lastOfMonth()->endOfDay()->timestamp
+				UtcTimestamp::of( '1987-02-28T23:59:59' )
 			]
 		];
 	}
