@@ -312,25 +312,24 @@ class Parser {
 			throw new InvalidArgumentException( 'Set members can contain .. only once' );
 		}
 
-		// ..1760-12-03
-		if ( preg_match( '/^\.\.(.+)/', $value, $matches ) ) {
-			return new OpenSetElement( $this->parseSetValue( $matches[1] ), false );
+		if ( $value === '..' ) {
+			throw new InvalidArgumentException( 'Invalid set element' );
 		}
 
-		// 1760-12-03..
-		if ( preg_match( '/(.+)\.\.$/', $value, $matches ) ) {
-			return new OpenSetElement( $this->parseSetValue( $matches[1] ), true );
+		if ( str_starts_with( $value, '..' ) ) {
+			return new OpenSetElement( $this->parseSetValue( substr( $value, 2 ) ), false );
 		}
 
-		// 2000..2021
-		if ( preg_match( '/(.+)\.\.(.+)/', $value, $matches ) ) {
-			return new RangeSetElement(
-				$this->parseSetRangeValue( $matches[1] ),
-				$this->parseSetRangeValue( $matches[2] )
-			);
+		if ( str_ends_with( $value, '..' ) ) {
+			return new OpenSetElement( $this->parseSetValue( substr( $value, 0, -2 ) ), true );
 		}
 
-		throw new InvalidArgumentException( 'Invalid set element' );
+		$position = (int)strrpos( $value, '..' );
+
+		return new RangeSetElement(
+			$this->parseSetRangeValue( substr( $value, 0, $position ) ),
+			$this->parseSetRangeValue( substr( $value, $position + 2 ) )
+		);
 	}
 
 	private function parseSetRangeValue( string $setValue ): ExtDate {
