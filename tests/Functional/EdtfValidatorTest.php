@@ -40,6 +40,7 @@ class EdtfValidatorTest extends TestCase {
 		yield 'interval from a fully unspecified year before Christ' => [ '-XXXX/2000' ];
 		yield 'interval from a leap day of a year with an unspecified digit' => [ '19X4-02-29/1990' ];
 		yield 'interval from a year to the same year' => [ '1985/1985' ];
+		yield 'interval from a southern winter to the southern summer of the same year' => [ '2001-32/2001-30' ];
 		yield 'interval from a year with an unspecified digit to a year in its range' => [ '19X5/1950' ];
 		yield 'set with a member with an unspecified digit' => [ '[1985-1X,1990]' ];
 		yield 'set range from a year whose digits are all significant' => [ '{1950S4..1990}' ];
@@ -209,6 +210,7 @@ class EdtfValidatorTest extends TestCase {
 		yield 'set closed by a vertical bar' => [ '{2000|' ];
 
 		yield 'later start than end in interval' => [ '2002/2001' ];
+		yield 'interval from a southern spring to the southern autumn of the same year' => [ '2001-29/2001-31' ];
 
 		yield 'year after the latest supported' => [ 'Y10000000000' ];
 		yield 'year before the earliest supported' => [ 'Y-10000000000' ];

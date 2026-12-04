@@ -36,10 +36,10 @@ class Season implements EdtfValue, HasPrecision {
 
 	private function generateStartMonth(): int {
 		return match ( $this->season ) {
-			21, 25, 29 => 3,
-			22, 26, 30 => 6,
-			23, 27, 31, 39 => 9,
-			24, 28, 32 => 12,
+			21, 25, 31 => 3,
+			22, 26, 32 => 6,
+			23, 27, 29, 39 => 9,
+			24, 28, 30 => 12,
 			36 => 10,
 			34 => 4,
 			35, 41 => 7,
@@ -50,10 +50,10 @@ class Season implements EdtfValue, HasPrecision {
 
 	private function generateEndMonth(): int {
 		return match ( $this->season ) {
-			21, 25, 29 => 5,
-			22, 26, 30, 38 => 8,
-			23, 27, 31 => 11,
-			24, 28, 32 => 2,
+			21, 25, 31 => 5,
+			22, 26, 32, 38 => 8,
+			23, 27, 29 => 11,
+			24, 28, 30 => 2,
 			33 => 3,
 			34, 40 => 6,
 			35 => 9,
@@ -90,10 +90,10 @@ class Season implements EdtfValue, HasPrecision {
 
 	public function getMonths(): array {
 		return match ( $this->season ) {
-			21, 25, 29 => [ 3, 4, 5 ],
-			22, 26, 30 => [ 6, 7, 8 ],
-			23, 27, 31 => [ 9, 10, 11 ],
-			24, 28, 32 => [ 12, 1, 2 ],
+			21, 25, 31 => [ 3, 4, 5 ],
+			22, 26, 32 => [ 6, 7, 8 ],
+			23, 27, 29 => [ 9, 10, 11 ],
+			24, 28, 30 => [ 12, 1, 2 ],
 			33 => [ 1, 2, 3 ],
 			34 => [ 4, 5, 6 ],
 			35 => [ 7, 8, 9 ],
