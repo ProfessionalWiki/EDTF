@@ -35,7 +35,7 @@ class ArrayMessageBuilder implements MessageBuilder {
 
 		return str_replace(
 			array_map(
-				static fn( int $key ) => '$' . (string)( $key + 1 ),
+				static fn( int $key ): string => '$' . (string)( $key + 1 ),
 				array_keys( $arguments )
 			),
 			$arguments,

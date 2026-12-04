@@ -5,7 +5,7 @@
       <code><![CDATA[string]]></code>
     </InvalidNullableReturnType>
     <MixedArgumentTypeCoercion>
-      <code><![CDATA[static fn( int $key ) => '$' . (string)( $key + 1 )]]></code>
+      <code><![CDATA[static fn( int $key ): string => '$' . (string)( $key + 1 )]]></code>
     </MixedArgumentTypeCoercion>
     <NullableReturnStatement>
       <code><![CDATA[preg_replace_callback(

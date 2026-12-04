@@ -347,10 +347,7 @@ class Parser {
 		throw new InvalidArgumentException( 'Ranges in sets can only contain dates' );
 	}
 
-	/**
-	 * @return ExtDate|Season
-	 */
-	private function parseSetValue( string $setValue ) {
+	private function parseSetValue( string $setValue ): ExtDate|Season {
 		$date = ( new Parser() )->createEdtf( $setValue );
 
 		if ( $date instanceof ExtDate || $date instanceof Season ) {

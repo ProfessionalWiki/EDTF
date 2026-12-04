@@ -96,7 +96,7 @@ class Set implements EdtfValue {
 	public function getMax(): int {
 		return max(
 			array_map(
-				static fn ( SetElement $element ) => $element->getMaxAsUnixTimestamp(),
+				static fn ( SetElement $element ): int => $element->getMaxAsUnixTimestamp(),
 				$this->elements
 			)
 		);
@@ -105,7 +105,7 @@ class Set implements EdtfValue {
 	public function getMin(): int {
 		return min(
 			array_map(
-				static fn ( SetElement $element ) => $element->getMinAsUnixTimestamp(),
+				static fn ( SetElement $element ): int => $element->getMinAsUnixTimestamp(),
 				$this->elements
 			)
 		);
