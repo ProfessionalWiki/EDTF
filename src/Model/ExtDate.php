@@ -150,22 +150,8 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $number === null ? range( 1, $last ) : [ $number ];
 	}
 
-	/**
-	 * @deprecated
-	 */
-	public function uncertain(): bool {
-		return $this->isUncertain();
-	}
-
 	public function isUncertain(): bool {
 		return $this->qualification->isUncertain();
-	}
-
-	/**
-	 * @deprecated
-	 */
-	public function approximate(): bool {
-		return $this->isApproximate();
 	}
 
 	public function isApproximate(): bool {

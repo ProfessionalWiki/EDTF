@@ -10,16 +10,10 @@ use EDTF\Model\SetElement;
 
 class SingleDateSetElement implements SetElement {
 
-	/**
-	 * @param ExtDate|Season $edtf
-	 */
-	public function __construct( private $edtf ) {
+	public function __construct( private readonly ExtDate|Season $edtf ) {
 	}
 
-	/**
-	 * @return ExtDate|Season
-	 */
-	public function getDate() {
+	public function getDate(): ExtDate|Season {
 		return $this->edtf;
 	}
 

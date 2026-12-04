@@ -46,10 +46,7 @@ class Set implements EdtfValue {
 		}
 	}
 
-	/**
-	 * @param SetElement|ExtDate|Season $elementOrDate
-	 */
-	private function datesToSetElements( $elementOrDate ): SetElement {
+	private function datesToSetElements( SetElement|ExtDate|Season $elementOrDate ): SetElement {
 		if ( $elementOrDate instanceof SetElement ) {
 			return $elementOrDate;
 		}

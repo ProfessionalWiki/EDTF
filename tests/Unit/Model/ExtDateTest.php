@@ -94,7 +94,6 @@ class ExtDateTest extends TestCase {
 		$d = new ExtDate( null, null, null, $q );
 
 		$this->assertTrue( $d->isUncertain() );
-		$this->assertTrue( $d->uncertain() );
 
 		$this->assertTrue( $d->getQualification()->yearIsUncertain() );
 		$this->assertFalse( $d->getQualification()->monthIsUncertain() );
@@ -106,7 +105,6 @@ class ExtDateTest extends TestCase {
 		$d = new ExtDate( null, null, null, $q );
 
 		$this->assertTrue( $d->isApproximate() );
-		$this->assertTrue( $d->approximate() );
 
 		$this->assertFalse( $d->getQualification()->yearIsApproximate() );
 		$this->assertTrue( $d->getQualification()->monthIsApproximate() );
