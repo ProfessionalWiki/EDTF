@@ -52,6 +52,7 @@ class SaneParserTest extends TestCase {
 		yield [ '{1985/1986..1990}', 'Ranges in sets can only contain dates' ];
 		yield [ '{2000..2001..2002}', 'Set members can contain .. only once' ];
 		yield [ '{..2000..}', 'Set members can contain .. only once' ];
+		yield [ '{..}', 'Invalid set element' ];
 		yield [ '[1000,..2000]', 'Only the first member of a set can have .. at its start' ];
 		yield [ '[1985..,1990]', 'Only the last member of a set can have .. at its end' ];
 		yield [ '[2000}', 'In [2000}, a set that starts with [ needs to end with ]' ];
@@ -85,6 +86,16 @@ class SaneParserTest extends TestCase {
 		yield [ '1985-04-12t23:20:30', 'In 1985-04-12t23:20:30, letters need to be upper case' ];
 		yield [ '196x/1970', 'In 196x, letters need to be upper case' ];
 		yield [ '2004/open', 'Invalid edtf format open' ];
+	}
+
+	public function testVeryLongYearAtSetRangeEndGetsTheYearError(): void {
+		// Twice PCRE's default backtrack limit, which a regex splitting the member at .. would run into
+		$year = str_repeat( '1', 2_000_000 );
+
+		$this->assertStringEndsWith(
+			', a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999',
+			( new SaneParser() )->parse( "[1985..$year]" )->getErrorMessage()
+		);
 	}
 
 }
