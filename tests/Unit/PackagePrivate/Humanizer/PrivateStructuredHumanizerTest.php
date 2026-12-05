@@ -22,10 +22,10 @@ use PHPUnit\Framework\TestCase;
 class PrivateStructuredHumanizerTest extends TestCase {
 
 	private const MESSAGES = [
-		'edtf-season-and-year' => '$1 $2',
+		'edtf-date-season' => '$1 $2',
 		'edtf-spring' => 'spring',
 		'edtf-autumn' => 'autumn',
-		'edtf-full-date' => '$2 $3, $1',
+		'edtf-date-day' => '$2 $3, $1',
 		'edtf-february' => 'february',
 		'edtf-all-of-these' => 'all of these:',
 		'edtf-one-of-these' => 'one of these:',

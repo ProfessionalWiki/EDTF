@@ -24,14 +24,14 @@ final class InternationalizedHumanizer implements Humanizer {
 		22 => 'edtf-summer',
 		23 => 'edtf-autumn',
 		24 => 'edtf-winter',
-		25 => 'edtf-spring-north',
-		26 => 'edtf-summer-north',
-		27 => 'edtf-autumn-north',
-		28 => 'edtf-winter-north',
-		29 => 'edtf-spring-south',
-		30 => 'edtf-summer-south',
-		31 => 'edtf-autumn-south',
-		32 => 'edtf-winter-south',
+		25 => 'edtf-spring',
+		26 => 'edtf-summer',
+		27 => 'edtf-autumn',
+		28 => 'edtf-winter',
+		29 => 'edtf-spring',
+		30 => 'edtf-summer',
+		31 => 'edtf-autumn',
+		32 => 'edtf-winter',
 		33 => 'edtf-quarter-1',
 		34 => 'edtf-quarter-2',
 		35 => 'edtf-quarter-3',
@@ -41,6 +41,17 @@ final class InternationalizedHumanizer implements Humanizer {
 		39 => 'edtf-quadrimester-3',
 		40 => 'edtf-semester-1',
 		41 => 'edtf-semester-2',
+	];
+
+	private const HEMISPHERE_MESSAGES = [
+		25 => 'edtf-northern-hemisphere',
+		26 => 'edtf-northern-hemisphere',
+		27 => 'edtf-northern-hemisphere',
+		28 => 'edtf-northern-hemisphere',
+		29 => 'edtf-southern-hemisphere',
+		30 => 'edtf-southern-hemisphere',
+		31 => 'edtf-southern-hemisphere',
+		32 => 'edtf-southern-hemisphere',
 	];
 
 	private const MONTH_MAP = [
@@ -146,22 +157,33 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeSeason( Season $season, bool $withCommonEra ): string {
+		$humanizedSeason = $this->humanizeSeasonOfYear( $season, $withCommonEra );
+		$hemisphereMessageKey = self::HEMISPHERE_MESSAGES[$season->getSeason()] ?? null;
+
+		if ( $hemisphereMessageKey === null ) {
+			return $humanizedSeason;
+		}
+
+		return $this->message( $hemisphereMessageKey, $humanizedSeason );
+	}
+
+	private function humanizeSeasonOfYear( Season $season, bool $withCommonEra ): string {
 		$seasonName = $this->message( self::SEASON_MAP[$season->getSeason()] );
 		$unspecifiedDigit = $season->getUnspecifiedDigit();
 
 		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
-			return $this->message( 'edtf-season-of-unknown-year', $seasonName );
+			return $this->message( 'edtf-of-unknown-year', $seasonName );
 		}
 
 		return $this->message(
-			'edtf-season-and-year',
+			'edtf-date-season',
 			$seasonName,
 			$this->humanizeYear( $season->getYear(), $unspecifiedDigit, MessageForm::InDate, $withCommonEra )
 		);
 	}
 
 	private function humanizeDate( ExtDate $date, bool $withCommonEra ): string {
-		$humanizedDate = $this->humanizeDateWithoutUncertainty( $date, $withCommonEra );
+		$humanizedDate = $this->humanizeDateWithoutQualification( $date, $withCommonEra );
 
 		if ( !$date->getQualification()->isFullyKnown() ) {
 			return $this->humanizeQualifiedDate( $date, $humanizedDate );
@@ -286,148 +308,31 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->message( $this->messageBuilder->has( $keyInForm ) ? $keyInForm : $key, ...$parameters );
 	}
 
-	private function humanizeDateWithoutUncertainty( ExtDate $date, bool $withCommonEra ): string {
-		$year = $this->humanizeYearOfDate( $date, $withCommonEra );
-		$months = $this->namedMonths( $date );
-
-		if ( count( $months ) > 1 ) {
-			return $this->humanizeDateInOneOfMonths( $date, $year, $months );
-		}
-
-		$days = $this->humanizeDays( $date, null );
-		$month = $months === [] ? null : $this->monthName( $months[0] );
-
-		if ( $this->hasOnlyFirstDigitUnspecified( $date->getUnspecifiedDigit()->dayDigits() ) ) {
-			return $this->humanizeDateOnOneOfDays( $year, $month, $days[0] );
-		}
-
-		return $this->humanizeYearMonthDay( $year, $month, $days );
-	}
-
-	/**
-	 * @return int[] The months the humanization names: none for a missing or fully unspecified month
-	 */
-	private function namedMonths( ExtDate $date ): array {
-		if ( $date->getUnspecifiedDigit()->getMonth() === 1 ) {
-			return $date->getPossibleMonths();
-		}
-
-		$month = $date->getMonth();
-
-		return $month === null ? [] : [ $month ];
-	}
-
-	/**
-	 * @param int[] $months Earliest first
-	 */
-	private function humanizeDateInOneOfMonths( ExtDate $date, ?string $year, array $months ): string {
-		$groups = $this->monthsGroupedByDays( $date, $months );
-
-		if ( count( $groups ) === 1 ) {
-			return $this->humanizeDateInMonthRange(
-				$year,
-				$this->humanizeMonths( $months ),
-				$this->humanizeDays( $date, null )
+	private function humanizeDateWithoutQualification( ExtDate $date, bool $withCommonEra ): string {
+		if ( $date->precision() === ExtDate::PRECISION_YEAR ) {
+			return $this->humanizeYear(
+				$date->getYear() ?? 0,
+				$date->getUnspecifiedDigit(),
+				MessageForm::Base,
+				$withCommonEra
 			);
 		}
 
-		$parameters = [
-			$this->humanizeDaysOfMonth( $date, $groups[0][0] ),
-			$this->humanizeMonths( $groups[0] ),
-			$this->humanizeDaysOfMonth( $date, $groups[1][0] ),
-			$this->humanizeMonths( $groups[1] ),
-		];
+		$year = $this->humanizeYearOfDate( $date, $withCommonEra );
 
-		if ( $year === null ) {
-			return $this->message( 'edtf-day-of-two-month-groups', ...$parameters );
+		if ( $date->precision() === ExtDate::PRECISION_MONTH ) {
+			return $this->humanizeMonthDate( $date, $year );
 		}
 
-		$parameters[] = $year;
-
-		return $this->message( 'edtf-day-of-two-month-groups-and-year', ...$parameters );
+		return $this->humanizeDayDate( $date, $year );
 	}
 
 	/**
-	 * @param int[] $months Earliest first
-	 *
-	 * @return int[][] The months that have the same days, by their earliest month: at most two groups, as months
-	 * differ only after the 28th and no day with one unspecified digit can be the 31st, the 29th or 30th, and a day
-	 * of February
-	 */
-	private function monthsGroupedByDays( ExtDate $date, array $months ): array {
-		if ( $date->getUnspecifiedDigit()->getDay() !== 1 ) {
-			return [ $months ];
-		}
-
-		$groups = [];
-
-		foreach ( $months as $month ) {
-			$groups[implode( ',', $date->getPossibleDaysOfMonth( $month ) )][] = $month;
-		}
-
-		return array_values( $groups );
-	}
-
-	private function humanizeDaysOfMonth( ExtDate $date, int $month ): string {
-		return $this->humanizeDayText( $this->humanizeDays( $date, $month ) ) ?? '';
-	}
-
-	/**
-	 * @param int[] $months Earliest first
-	 */
-	private function humanizeMonths( array $months ): string {
-		$first = $months[0];
-		$last = $months[count( $months ) - 1];
-
-		if ( $first === $last ) {
-			return $this->monthName( $first );
-		}
-
-		if ( $last - $first === count( $months ) - 1 ) {
-			return $this->message( 'edtf-month-range', $this->monthName( $first ), $this->monthName( $last ) );
-		}
-
-		return $this->humanizeOneOf(
-			'edtf-one-of-months',
-			array_map( $this->monthName( ... ), $months )
-		);
-	}
-
-	/**
-	 * @param string[] $names
-	 */
-	private function humanizeOneOf( string $messageKey, array $names ): string {
-		$lastName = array_pop( $names ) ?? '';
-
-		return $this->message( $messageKey, implode( ', ', $names ), $lastName );
-	}
-
-	private function hasOnlyFirstDigitUnspecified( ?string $digits ): bool {
-		return preg_match( '/^X\d$/', (string)$digits ) === 1;
-	}
-
-	private function humanizeDateOnOneOfDays( ?string $year, ?string $month, string $days ): string {
-		if ( $month !== null ) {
-			return $this->humanizeDateInMonthRange( $year, $month, [ $days ] );
-		}
-
-		if ( $year !== null ) {
-			return $this->message( 'edtf-one-of-days-and-year', $days, $year );
-		}
-
-		return $days;
-	}
-
-	/**
-	 * @return string|null Null for a date with a month or day whose year is unknown
+	 * @return string|null Null for an unknown year
 	 */
 	private function humanizeYearOfDate( ExtDate $date, bool $withCommonEra ): ?string {
 		$year = $date->getYear();
 		$unspecifiedDigit = $date->getUnspecifiedDigit();
-
-		if ( $date->precision() === ExtDate::PRECISION_YEAR ) {
-			return $this->humanizeYear( $year ?? 0, $unspecifiedDigit, MessageForm::Base, $withCommonEra );
-		}
 
 		if ( $year === null || $unspecifiedDigit->fullyUnspecifiedYear() ) {
 			return null;
@@ -495,115 +400,201 @@ final class InternationalizedHumanizer implements Humanizer {
 		return ltrim( (string)( $year - 1 ), '-' );
 	}
 
-	private function monthName( int $month ): string {
-		return $this->message( self::MONTH_MAP[$month] );
+	private function humanizeMonthDate( ExtDate $date, ?string $year ): string {
+		$months = $this->humanizeMonths( $this->namedMonths( $date ), MessageForm::Base );
+
+		if ( $year === null ) {
+			return $this->message( 'edtf-of-unknown-year', $months );
+		}
+
+		return $this->message( 'edtf-date-month', $year, $months );
 	}
 
 	/**
-	 * @param int|null $month The month whose days to name, or null for the days of every month the date can be in
-	 *
-	 * @return string[] No day, the day or the days it can be on, or the first and the last day it can be on
+	 * @return list<int> The months the humanization names, earliest first: none for a missing or fully unspecified
+	 *     month
 	 */
-	private function humanizeDays( ExtDate $date, ?int $month ): array {
-		$unspecifiedDigit = $date->getUnspecifiedDigit();
-
-		if ( $unspecifiedDigit->dayHasOnlyLastDigitUnspecified() ) {
-			return $this->humanizeDayRange( $this->possibleDays( $date, $month ) );
+	private function namedMonths( ExtDate $date ): array {
+		if ( $date->getUnspecifiedDigit()->getMonth() === 1 ) {
+			return array_values( $date->getPossibleMonths() );
 		}
 
-		if ( $this->hasOnlyFirstDigitUnspecified( $unspecifiedDigit->dayDigits() ) ) {
-			return [ $this->humanizeOneOfDays( $this->possibleDays( $date, $month ) ) ];
+		$month = $date->getMonth();
+
+		return $month === null ? [] : [ $month ];
+	}
+
+	/**
+	 * @param list<int> $months Earliest first
+	 */
+	private function humanizeMonths( array $months, MessageForm $form ): string {
+		return $this->humanizeRangeOrAlternatives(
+			$months,
+			'edtf-month-range',
+			fn ( int $month ): string => $this->messageInForm( self::MONTH_MAP[$month], $form )
+		);
+	}
+
+	/**
+	 * @param list<int> $numbers The months or days a date can be in, earliest first
+	 * @param callable(int): string $name
+	 */
+	private function humanizeRangeOrAlternatives( array $numbers, string $rangeMessageKey, callable $name ): string {
+		$lastIndex = count( $numbers ) - 1;
+
+		if ( $lastIndex === 0 ) {
+			return $name( $numbers[0] );
 		}
 
+		if ( $lastIndex > 0 && $numbers[$lastIndex] - $numbers[0] === $lastIndex ) {
+			return $this->message( $rangeMessageKey, $name( $numbers[0] ), $name( $numbers[$lastIndex] ) );
+		}
+
+		return $this->humanizeAlternatives( array_map( $name, $numbers ) );
+	}
+
+	/**
+	 * @param list<string> $alternatives
+	 */
+	private function humanizeAlternatives( array $alternatives ): string {
+		$last = array_pop( $alternatives ) ?? '';
+
+		if ( $alternatives === [] ) {
+			return $last;
+		}
+
+		return $this->message( 'edtf-list-or', $this->humanizeList( $alternatives ), $last );
+	}
+
+	/**
+	 * @param non-empty-list<string> $items
+	 */
+	private function humanizeList( array $items ): string {
+		return array_reduce(
+			array_slice( $items, 1 ),
+			fn ( string $list, string $item ): string => $this->message( 'edtf-list', $list, $item ),
+			$items[0]
+		);
+	}
+
+	private function humanizeDayDate( ExtDate $date, ?string $year ): string {
+		$months = $this->namedMonths( $date );
+
+		if ( $months === [] ) {
+			return $this->humanizeDayOfUnknownMonth( $date, $year );
+		}
+
+		$monthGroups = $this->monthsGroupedByDays( $date, $months );
+
+		if ( count( $monthGroups ) > 1 ) {
+			return $this->humanizeDayInTwoMonthGroups( $year, $monthGroups[0], $monthGroups[1] );
+		}
+
+		$days = $monthGroups[0]['days'];
+		$monthsAndDays = [ $this->humanizeMonths( $months, MessageForm::InDate ), $this->humanizeDays( $days ) ];
+
+		if ( count( $months ) > 1 && count( $days ) === 1 ) {
+			return $this->humanizeDateWithDay(
+				'edtf-date-day-in-several-months',
+				'edtf-date-day-in-several-months-no-year',
+				$year,
+				...$monthsAndDays
+			);
+		}
+
+		return $this->humanizeDateWithDay( 'edtf-date-day', 'edtf-date-day-no-year', $year, ...$monthsAndDays );
+	}
+
+	private function humanizeDateWithDay(
+		string $messageKey,
+		string $messageKeyWithoutYear,
+		?string $year,
+		string ...$monthsAndDays
+	): string {
+		if ( $year === null ) {
+			return $this->message( 'edtf-of-unknown-year', $this->message( $messageKeyWithoutYear, ...$monthsAndDays ) );
+		}
+
+		return $this->message( $messageKey, $year, ...$monthsAndDays );
+	}
+
+	private function humanizeDayOfUnknownMonth( ExtDate $date, ?string $year ): string {
+		$days = $this->humanizeDays( $this->possibleDays( $date ) );
+
+		if ( $year === null ) {
+			return $this->message( 'edtf-date-day-of-unknown-month-and-year', $days );
+		}
+
+		return $this->message( 'edtf-date-day-of-unknown-month', $year, $days );
+	}
+
+	/**
+	 * @param list<int> $months Earliest first
+	 *
+	 * @return list<array{months: list<int>, days: int[]}> The months that have the same days, with those days, by
+	 *     their earliest month: at most two groups, as months differ only after the 28th and no day with one
+	 *     unspecified digit can be the 31st, the 29th or 30th, and a day of February
+	 */
+	private function monthsGroupedByDays( ExtDate $date, array $months ): array {
+		if ( $date->getUnspecifiedDigit()->getDay() !== 1 ) {
+			return [ [ 'months' => $months, 'days' => $this->possibleDays( $date ) ] ];
+		}
+
+		$groups = [];
+
+		foreach ( $months as $month ) {
+			$days = $date->getPossibleDaysOfMonth( $month );
+			$daysKey = implode( ',', $days );
+			$groups[$daysKey]['months'][] = $month;
+			$groups[$daysKey]['days'] = $days;
+		}
+
+		return array_values( $groups );
+	}
+
+	/**
+	 * @param array{months: list<int>, days: int[]} $first
+	 * @param array{months: list<int>, days: int[]} $other
+	 */
+	private function humanizeDayInTwoMonthGroups( ?string $year, array $first, array $other ): string {
+		$monthsAndDays = [
+			$this->humanizeMonths( $first['months'], MessageForm::InDate ),
+			$this->humanizeDays( $first['days'] ),
+			$this->humanizeMonths( $other['months'], MessageForm::InDate ),
+			$this->humanizeDays( $other['days'] ),
+		];
+
+		return $this->humanizeDateWithDay(
+			'edtf-date-day-in-two-month-groups',
+			'edtf-date-day-in-two-month-groups-no-year',
+			$year,
+			...$monthsAndDays
+		);
+	}
+
+	/**
+	 * @return int[] The days the date can be on in any of its months, earliest first
+	 */
+	private function possibleDays( ExtDate $date ): array {
 		$day = $date->getDay();
 
-		return $day === null ? [] : [ $this->languageStrategy->applyOrdinalEnding( $day ) ];
-	}
+		// A specified day is the only one, which spares working out the days of the date's possible months
+		if ( $day !== null && $date->getUnspecifiedDigit()->getDay() === 0 ) {
+			return [ $day ];
+		}
 
-	/**
-	 * @return int[] Earliest first
-	 */
-	private function possibleDays( ExtDate $date, ?int $month ): array {
-		return $month === null ? $date->getPossibleDays() : $date->getPossibleDaysOfMonth( $month );
+		return $date->getPossibleDays();
 	}
 
 	/**
 	 * @param int[] $days Earliest first
-	 *
-	 * @return string[]
 	 */
-	private function humanizeDayRange( array $days ): array {
-		$firstDay = $days[0];
-		$lastDay = $days[count( $days ) - 1];
-
-		if ( $firstDay === $lastDay ) {
-			return [ $this->languageStrategy->applyOrdinalEnding( $firstDay ) ];
-		}
-
-		return [
-			$this->languageStrategy->applyOrdinalEnding( $firstDay ),
-			$this->languageStrategy->applyOrdinalEnding( $lastDay )
-		];
+	private function humanizeDays( array $days ): string {
+		return $this->humanizeRangeOrAlternatives( array_values( $days ), 'edtf-day-range', $this->dayNumber( ... ) );
 	}
 
-	/**
-	 * @param int[] $days
-	 */
-	private function humanizeOneOfDays( array $days ): string {
-		return $this->humanizeOneOf(
-			'edtf-one-of-days',
-			array_map( $this->languageStrategy->applyOrdinalEnding( ... ), $days )
-		);
-	}
-
-	/**
-	 * @param string[] $days
-	 */
-	private function humanizeDayText( array $days ): ?string {
-		if ( count( $days ) === 2 ) {
-			return $this->message( 'edtf-day-range', ...$days );
-		}
-
-		return $days[0] ?? null;
-	}
-
-	/**
-	 * @param string[] $days
-	 */
-	private function humanizeDateInMonthRange( ?string $year, string $months, array $days ): string {
-		$day = $this->humanizeDayText( $days );
-
-		if ( $day === null ) {
-			return $this->humanizeYearMonthDay( $year, $months, [] );
-		}
-
-		if ( $year === null ) {
-			return $this->message( 'edtf-day-of-months', $day, $months );
-		}
-
-		return $this->message( 'edtf-day-of-months-and-year', $day, $months, $year );
-	}
-
-	/**
-	 * @param string[] $days
-	 */
-	private function humanizeYearMonthDay( ?string $year, ?string $month, array $days ): string {
-		if ( $year !== null && $month !== null && $days !== [] ) {
-			return count( $days ) === 2
-				? $this->message( 'edtf-full-date-with-day-range', $year, $month, ...$days )
-				: $this->message( 'edtf-full-date', $year, $month, $days[0] );
-		}
-
-		if ( $year !== null && $month === null && $days !== [] ) {
-			return count( $days ) === 2
-				? $this->message( 'edtf-day-range-and-year', $days[0], $days[1], $year )
-				: $this->message( 'edtf-day-and-year', $days[0], $year );
-		}
-
-		return implode(
-			' ',
-			array_filter( [ $month, $this->humanizeDayText( $days ), $year ], is_string( ... ) )
-		);
+	private function dayNumber( int $day ): string {
+		return $this->languageStrategy->applyOrdinalEnding( $day );
 	}
 
 	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {

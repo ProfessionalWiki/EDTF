@@ -20,7 +20,14 @@ final class HumanizerFactory {
 	 * A language that lacks one takes the English message, so that it still humanizes in its own words rather than in
 	 * the next language
 	 */
-	private const OPTIONAL_MESSAGES_WITHOUT_WORDS = [ 'edtf-qualified-date', 'edtf-year-range', 'edtf-date-year' ];
+	private const OPTIONAL_MESSAGES_WITHOUT_WORDS = [
+		'edtf-qualified-date',
+		'edtf-year-range',
+		'edtf-date-year',
+		'edtf-month-range',
+		'edtf-day-range',
+		'edtf-list',
+	];
 
 	/**
 	 * @param array<string, array<string, string>> $translations Messages by language code, in lookup order

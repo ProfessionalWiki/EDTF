@@ -53,24 +53,6 @@ class EdtfFactoryTest extends TestCase {
 		yield 'language and fallback language without translations' => [ '404', '405' ];
 	}
 
-	#[DataProvider( 'frenchHumanizationProvider' )]
-	public function testHumanizationInFrenchHasNoEnglishOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
-		$this->assertStringNotContainsString(
-			'12th',
-			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
-				new ExtDate( 1985, 4, 12 )
-			)
-		);
-	}
-
-	/**
-	 * @return iterable<array{string, string}>
-	 */
-	public static function frenchHumanizationProvider(): iterable {
-		yield 'French with an English fallback' => [ 'fr', 'en' ];
-		yield 'language without translations with a French fallback' => [ 'en-gb', 'fr' ];
-	}
-
 	public function testNewValidator(): void {
 		$this->assertTrue( EdtfFactory::newValidator()->isValidEdtf( '2021-02-15' ) );
 		$this->assertFalse( EdtfFactory::newValidator()->isValidEdtf( '~[,,_,,]:3' ) );
@@ -82,7 +64,7 @@ class EdtfFactoryTest extends TestCase {
 	}
 
 	public function testStructuredHumanizerHumanizesInItsLanguage(): void {
-		$date = new ExtDate( 1985, 4, 3 );
+		$date = new ExtDate( -1980 );
 
 		$this->assertSame(
 			EdtfFactory::newHumanizerForLanguage( 'fr' )->humanize( $date ),

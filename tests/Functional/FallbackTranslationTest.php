@@ -22,28 +22,28 @@ use PHPUnit\Framework\TestCase;
 class FallbackTranslationTest extends TestCase {
 
 	public function testFallbackEnglishTranslationForMissingJson(): void {
-		$this->assertSame( "January 1980", $this->humanizeJanuary1980( '404', 'en' ) );
+		$this->assertSame( '1981 BCE', $this->humanizeYearBeforeYearOne( '404', 'en' ) );
 	}
 
 	public function testLanguageComesBeforeTheFallbackLanguage(): void {
-		$this->assertHumanizesAsIn( 'fr', $this->humanizeJanuary1980( 'fr', 'de' ) );
+		$this->assertHumanizesAsIn( 'fr', $this->humanizeYearBeforeYearOne( 'fr', 'de' ) );
 	}
 
 	public function testLanguageWithoutTranslationsFallsBackToTheFallbackLanguage(): void {
-		$this->assertHumanizesAsIn( 'fr', $this->humanizeJanuary1980( '404', 'fr' ) );
+		$this->assertHumanizesAsIn( 'fr', $this->humanizeYearBeforeYearOne( '404', 'fr' ) );
 	}
 
 	public function testMessageMissingInTheLanguageAndTheFallbackLanguageIsInEnglish(): void {
-		$this->assertSame( "January 1980", $this->humanizeJanuary1980( '404', '405' ) );
+		$this->assertSame( '1981 BCE', $this->humanizeYearBeforeYearOne( '404', '405' ) );
 	}
 
 	public function testMessageMissingInALanguageThatIsItsOwnFallbackIsInEnglish(): void {
-		$this->assertSame( "January 1980", $this->humanizeJanuary1980( '404', '404' ) );
+		$this->assertSame( '1981 BCE', $this->humanizeYearBeforeYearOne( '404', '404' ) );
 	}
 
 	#[DataProvider( 'codeThatIsNotAPlainLanguageCodeProvider' )]
 	public function testCodeThatIsNotAPlainLanguageCodeFallsBackToTheFallbackLanguage( string $languageCode ): void {
-		$this->assertHumanizesAsIn( 'de', $this->humanizeJanuary1980( $languageCode, 'de' ) );
+		$this->assertHumanizesAsIn( 'de', $this->humanizeYearBeforeYearOne( $languageCode, 'de' ) );
 	}
 
 	/**
@@ -55,15 +55,15 @@ class FallbackTranslationTest extends TestCase {
 	}
 
 	public function testMessageDocumentationCodeFallsBackToTheFallbackLanguage(): void {
-		$this->assertHumanizesAsIn( 'de', $this->humanizeJanuary1980( 'qqq', 'de' ) );
+		$this->assertHumanizesAsIn( 'de', $this->humanizeYearBeforeYearOne( 'qqq', 'de' ) );
 	}
 
 	public function testLanguageCodeWithASubtagHasItsTranslations(): void {
-		$this->assertHumanizesAsIn( 'pt-br', $this->humanizeJanuary1980( 'pt-br', 'de' ) );
+		$this->assertHumanizesAsIn( 'pt-br', $this->humanizeYearBeforeYearOne( 'pt-br', 'de' ) );
 	}
 
 	public function testLanguageCodeInCapitalsHasTheTranslationsOfTheLowercaseCode(): void {
-		$this->assertHumanizesAsIn( 'fr', $this->humanizeJanuary1980( 'FR', 'de' ) );
+		$this->assertHumanizesAsIn( 'fr', $this->humanizeYearBeforeYearOne( 'FR', 'de' ) );
 	}
 
 	/**
@@ -80,14 +80,14 @@ class FallbackTranslationTest extends TestCase {
 	}
 
 	private function assertHumanizesAsIn( string $languageCode, string $humanized ): void {
-		$humanizationInLanguage = $this->humanizeJanuary1980( $languageCode, $languageCode );
+		$humanizationInLanguage = $this->humanizeYearBeforeYearOne( $languageCode, $languageCode );
 
-		$this->assertNotSame( 'January 1980', $humanizationInLanguage, "$languageCode humanizes January 1980 in English" );
+		$this->assertNotSame( '1981 BCE', $humanizationInLanguage, "$languageCode humanizes 1981 BCE in English" );
 		$this->assertSame( $humanizationInLanguage, $humanized );
 	}
 
-	private function humanizeJanuary1980( string $languageCode, string $fallbackLanguageCode ): string {
+	private function humanizeYearBeforeYearOne( string $languageCode, string $fallbackLanguageCode ): string {
 		return EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )
-			->humanize( EdtfFactory::newParser()->parse( '1980-01' )->getEdtfValue() );
+			->humanize( EdtfFactory::newParser()->parse( '-1980' )->getEdtfValue() );
 	}
 }
