@@ -12,9 +12,4 @@ final class DefaultStrategy implements LanguageStrategy {
 	public function applyOrdinalEnding( int $number ): string {
 		return (string)$number;
 	}
-
-	#[Override]
-	public function monthUppercaseFirst(): bool {
-		return false;
-	}
 }

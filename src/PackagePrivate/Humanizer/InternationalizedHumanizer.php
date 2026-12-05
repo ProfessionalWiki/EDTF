@@ -12,6 +12,7 @@ use EDTF\Model\Interval;
 use EDTF\Model\Qualification;
 use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
+use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
 use Override;
@@ -65,12 +66,17 @@ final class InternationalizedHumanizer implements Humanizer {
 
 	public function __construct(
 		private readonly MessageBuilder $messageBuilder,
-		private readonly LanguageStrategy $languageStrategy
+		private readonly LanguageStrategy $languageStrategy,
+		private readonly Capitalizer $capitalizer
 	) {
 	}
 
 	#[Override]
 	public function humanize( EdtfValue $edtf ): string {
+		return $this->capitalizer->capitalizeFirstCharacter( $this->humanizeAsWhole( $edtf ) );
+	}
+
+	private function humanizeAsWhole( EdtfValue $edtf ): string {
 		if ( $edtf instanceof ExtDate && $this->isUnqualifiedYearInPeriod( $edtf ) ) {
 			return $this->message(
 				self::YEAR_IN_PERIOD_MESSAGES[$edtf->getUnspecifiedDigit()->getYear()],
@@ -610,15 +616,10 @@ final class InternationalizedHumanizer implements Humanizer {
 
 	private function humanizeInterval( Interval $interval ): string {
 		if ( $interval->isNormalInterval() ) {
-			$humanizedStartDate = $this->humanizeWithinPhrase( $interval->getStartDate() );
-			$humanizedEndDate = $this->humanizeWithinPhrase( $interval->getEndDate() );
-
 			return $this->message(
 				'edtf-interval-normal',
-				!$this->languageStrategy->monthUppercaseFirst() ? strtolower(
-					$humanizedStartDate
-				) : $humanizedStartDate,
-				!$this->languageStrategy->monthUppercaseFirst() ? strtolower( $humanizedEndDate ) : $humanizedEndDate
+				$this->humanizeWithinPhrase( $interval->getStartDate() ),
+				$this->humanizeWithinPhrase( $interval->getEndDate() )
 			);
 		}
 

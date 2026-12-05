@@ -16,9 +16,4 @@ final class EnglishStrategy implements LanguageStrategy {
 
 		return $number . [ 'th', 'st', 'nd', 'rd', 'th', 'th', 'th', 'th', 'th', 'th' ][abs( $number ) % 10];
 	}
-
-	#[Override]
-	public function monthUppercaseFirst(): bool {
-		return true;
-	}
 }

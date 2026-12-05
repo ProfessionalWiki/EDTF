@@ -6,6 +6,7 @@ namespace EDTF\Tests\Unit\PackagePrivate\Humanizer;
 
 use EDTF\EdtfFactory;
 use EDTF\EdtfValue;
+use EDTF\Humanizer;
 use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
 use EDTF\Model\Interval;
@@ -13,6 +14,8 @@ use EDTF\Model\IntervalSide;
 use EDTF\Model\Qualification;
 use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
+use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
+use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\Tests\TestDoubles\MessageBuilderSpy;
@@ -33,7 +36,11 @@ class InternationalizedHumanizerTest extends TestCase {
 	protected function setUp(): void {
 		parent::setUp();
 		$this->messageBuilderSpy = new MessageBuilderSpy();
-		$this->humanizer = new InternationalizedHumanizer( $this->messageBuilderSpy, new EnglishStrategy() );
+		$this->humanizer = new InternationalizedHumanizer(
+			$this->messageBuilderSpy,
+			new EnglishStrategy(),
+			new Capitalizer( 'en' )
+		);
 	}
 
 	#[DataProvider( 'seasonProvider' )]
@@ -117,6 +124,27 @@ class InternationalizedHumanizerTest extends TestCase {
 		$set = EdtfFactory::newParser()->parse( '{1985,1990}' )->getEdtfValue();
 
 		$this->assertSame( '', $this->humanizer->humanize( $set ) );
+	}
+
+	public function testIntervalKeepsTheCaseOfEachLetterAfterTheFirst(): void {
+		$humanizer = $this->newHumanizerWithMessages( [
+			'edtf-interval-normal' => 'von $1 bis $2',
+			'edtf-april' => 'April',
+			'edtf-may' => 'Mai',
+			'edtf-maybe' => 'vielleicht $1',
+		] );
+
+		$this->assertSame(
+			'Von April 1985 bis vielleicht Mai 1986',
+			$humanizer->humanize( EdtfFactory::newParser()->parse( '1985-04/1986-05?' )->getEdtfValue() )
+		);
+	}
+
+	/**
+	 * @param array<string, string> $messages
+	 */
+	private function newHumanizerWithMessages( array $messages ): Humanizer {
+		return ( new HumanizerFactory( [ 'de' => $messages ] ) )->newHumanizer();
 	}
 
 	private function assertHumanizes( string $expected, EdtfValue $input ): void {

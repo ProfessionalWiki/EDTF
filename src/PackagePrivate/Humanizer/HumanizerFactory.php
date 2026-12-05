@@ -6,6 +6,7 @@ namespace EDTF\PackagePrivate\Humanizer;
 
 use EDTF\Humanizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
+use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
@@ -41,22 +42,33 @@ final class HumanizerFactory {
 
 	private function newLanguageStructuredHumanizer( string $languageCode ): PrivateStructuredHumanizer {
 		$messageBuilder = $this->newMessageBuilder( $languageCode );
+		$capitalizer = new Capitalizer( $languageCode );
 
 		return new PrivateStructuredHumanizer(
-			$this->newLanguageHumanizerWith( $languageCode, $messageBuilder ),
-			$messageBuilder
+			$this->newLanguageHumanizerWith( $languageCode, $messageBuilder, $capitalizer ),
+			$messageBuilder,
+			$capitalizer
 		);
 	}
 
 	private function newLanguageHumanizer( string $languageCode ): InternationalizedHumanizer {
-		return $this->newLanguageHumanizerWith( $languageCode, $this->newMessageBuilder( $languageCode ) );
+		return $this->newLanguageHumanizerWith(
+			$languageCode,
+			$this->newMessageBuilder( $languageCode ),
+			new Capitalizer( $languageCode )
+		);
 	}
 
 	private function newLanguageHumanizerWith(
 		string $languageCode,
-		ArrayMessageBuilder $messageBuilder
+		ArrayMessageBuilder $messageBuilder,
+		Capitalizer $capitalizer
 	): InternationalizedHumanizer {
-		return new InternationalizedHumanizer( $messageBuilder, $this->getLanguageStrategy( $languageCode ) );
+		return new InternationalizedHumanizer(
+			$messageBuilder,
+			$this->getLanguageStrategy( $languageCode ),
+			$capitalizer
+		);
 	}
 
 	private function newMessageBuilder( string $languageCode ): ArrayMessageBuilder {

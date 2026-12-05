@@ -16,6 +16,7 @@
 	],
 	"require": {
 		"ext-json": "*",
+		"ext-mbstring": "*",
 		"php": "^8.2"
 	},
 	"require-dev": {
