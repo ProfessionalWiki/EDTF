@@ -234,10 +234,6 @@ class InternationalizedHumanizerTest extends TestCase {
 			'[date-month [date-year-in-date 1985] [month-range [october] [december]]]'
 		];
 		yield 'two months' => [ '1985-X1', '[date-month [date-year-in-date 1985] [list-or [january] [november]]]' ];
-		yield 'days and months that both vary' => [
-			'2000-X2-X9',
-			'[date-day [date-year-in-date 2000] [list-or [february-in-date] [december-in-date]] [list-or [list [day-number 9] [day-number 19]] [day-number 29]]]'
-		];
 		yield 'only month that has the day' => [
 			'2000-X2-30',
 			'[date-day [date-year-in-date 2000] [december-in-date] [day-number 30]]'
@@ -245,7 +241,7 @@ class InternationalizedHumanizerTest extends TestCase {
 	}
 
 	#[DataProvider( 'dayOfSeveralMonthsProvider' )]
-	public function testOneDayOfSeveralMonthsIsNamedBeforeTheMonths( string $edtf, string $humanization ): void {
+	public function testDaysOfSeveralMonthsAreNamedBeforeTheMonths( string $edtf, string $humanization ): void {
 		$this->assertSame( $humanization, $this->humanize( $edtf ) );
 	}
 
@@ -260,6 +256,14 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'five months' => [
 			'2000-0X-31',
 			'[date-day-in-several-months [date-year-in-date 2000] [list-or [list [list [list [january-in-date] [march-in-date]] [may-in-date]] [july-in-date]] [august-in-date]] [day-number 31]]'
+		];
+		yield 'several days' => [
+			'2000-X2-X9',
+			'[date-day-in-several-months [date-year-in-date 2000] [list-or [february-in-date] [december-in-date]] [list-or [list [day-number 9] [day-number 19]] [day-number 29]]]'
+		];
+		yield 'days that follow each other' => [
+			'1985-1X-1X',
+			'[date-day-in-several-months [date-year-in-date 1985] [month-range [october-in-date] [december-in-date]] [day-range [day-number 10] [day-number 19]]]'
 		];
 		yield 'unknown year' => [
 			'XXXX-1X-15',

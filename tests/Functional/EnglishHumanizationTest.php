@@ -64,6 +64,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Known day of a month in the second ten' => [ '1985-1X-15', 'Day 15 of October–December 1985' ];
 		yield 'Known day of a month in the second ten of an unknown year' => [ 'XXXX-1X-15', 'Day 15 of October–December of an unknown year' ];
 		yield 'Known day of a month in the second ten of a decade' => [ '197X-1X-15', 'Day 15 of October–December 1970s' ];
+		yield 'Day in the second ten of a month in the second ten' => [ '1985-1X-1X', 'Day 10–19 of October–December 1985' ];
+		yield 'Day in the first ten of a month in the second ten of an unknown year' => [ 'XXXX-1X-0X', 'Day 1–9 of October–December of an unknown year' ];
+		yield 'Day in the third ten of a month in the second ten of a decade' => [ '197X-1X-2X', 'Day 20–29 of October–December 1970s' ];
 		yield 'Day in the second ten of an unknown month' => [ '1985-XX-1X', 'Day 10–19 of an unknown month in 1985' ];
 		yield 'Day in the fourth ten of a month in the first ten' => [ '1985-0X-3X', 'January, March, May, July or August 30–31, or April, June or September 30, 1985' ];
 		yield 'Day in the third ten of February in a decade' => [ '197X-02-2X', 'February 20–29, 1970s' ];
@@ -82,12 +85,12 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Days in the fourth ten that only one of the months an unspecified first digit allows has' => [ '2000-X2-3X', 'December 30–31, 2000' ];
 		yield 'Day with an unspecified first digit' => [ '1985-04-X5', 'April 5, 15 or 25, 1985' ];
 		yield 'Day with an unspecified first digit that a 30-day month has three of' => [ '1985-04-X1', 'April 1, 11 or 21, 1985' ];
-		yield 'Day and month with an unspecified first digit' => [ '1985-X1-X5', 'January or November 5, 15 or 25, 1985' ];
+		yield 'Day and month with an unspecified first digit' => [ '1985-X1-X5', 'Day 5, 15 or 25 of January or November 1985' ];
 		yield 'Day that only some of the months in the first ten have' => [ '2000-0X-31', 'Day 31 of January, March, May, July or August 2000' ];
 		yield 'Days with an unspecified first digit, each month with the days it has' => [ '1985-X1-X1', 'January 1, 11, 21 or 31, or November 1, 11 or 21, 1985' ];
 		yield 'Days with an unspecified first digit of an unknown year, each month with the days it has' => [ 'XXXX-X1-X1', 'January 1, 11, 21 or 31, or November 1, 11 or 21 of an unknown year' ];
 		yield 'February without its 29 in a year that is not a leap year' => [ '1985-X2-X9', 'February 9 or 19, or December 9, 19 or 29, 1985' ];
-		yield 'February with its 29 in a leap year' => [ '2000-X2-X9', 'February or December 9, 19 or 29, 2000' ];
+		yield 'February with its 29 in a leap year' => [ '2000-X2-X9', 'Day 9, 19 or 29 of February or December 2000' ];
 		yield 'Day with an unspecified first digit of an unknown month' => [ '1985-XX-X1', 'Day 1, 11, 21 or 31 of an unknown month in 1985' ];
 		yield 'Day with an unspecified first digit of an unknown month and year' => [ 'XXXX-XX-X5', 'Day 5, 15 or 25 of an unknown month and year' ];
 		yield 'Unspecified year decade' => [ '197X', 'Some year in the 1970s (decade)' ];

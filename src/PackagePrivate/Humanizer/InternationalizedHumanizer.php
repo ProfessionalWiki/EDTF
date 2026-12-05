@@ -488,10 +488,12 @@ final class InternationalizedHumanizer implements Humanizer {
 			return $this->humanizeDayInTwoMonthGroups( $year, $monthGroups[0], $monthGroups[1] );
 		}
 
-		$days = $monthGroups[0]['days'];
-		$monthsAndDays = [ $this->humanizeMonths( $months, MessageForm::InDate ), $this->humanizeDays( $days ) ];
+		$monthsAndDays = [
+			$this->humanizeMonths( $months, MessageForm::InDate ),
+			$this->humanizeDays( $monthGroups[0]['days'] ),
+		];
 
-		if ( count( $months ) > 1 && count( $days ) === 1 ) {
+		if ( count( $months ) > 1 ) {
 			return $this->humanizeDateWithDay(
 				'edtf-date-day-in-several-months',
 				'edtf-date-day-in-several-months-no-year',
