@@ -761,23 +761,37 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * A date with unspecified digits is one of several dates, so two of them can differ even when they read the same,
-	 * as 19XX/190X or 1985-XX-12/1985-XX-12 do. Dates of different years, months, days or seasons never read the
-	 * same, which spares humanizing them twice.
+	 * Dates of different years, months, days or seasons never read the same, which spares humanizing them twice
 	 */
 	private function canBeTheSameDate( ExtDate|Season $start, ExtDate|Season $end ): bool {
 		return $this->partsOf( $start ) === $this->partsOf( $end )
-			&& $start->getUnspecifiedDigit()->specified()
-			&& $end->getUnspecifiedDigit()->specified();
+			&& $this->namesOneDateOrItsSpan( $start )
+			&& $this->namesOneDateOrItsSpan( $end );
+	}
+
+	/**
+	 * A date with unspecified digits is one of several dates, so two of them can differ even when they read the same,
+	 * as 1985-XX-12/1985-XX-12 does. Only years with unspecified last digits, such as 197X, read as the span that both
+	 * sides lie in, the 1970s.
+	 */
+	private function namesOneDateOrItsSpan( ExtDate|Season $date ): bool {
+		$unspecifiedDigit = $date->getUnspecifiedDigit();
+
+		return $unspecifiedDigit->specified()
+			|| ( $date instanceof ExtDate
+				&& $date->precision() === ExtDate::PRECISION_YEAR
+				&& $unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() );
 	}
 
 	/**
 	 * @return list<?int>
 	 */
 	private function partsOf( ExtDate|Season $date ): array {
+		$unspecifiedYearDigits = $date->getUnspecifiedDigit()->getYear();
+
 		return $date instanceof Season
-			? [ $date->getYear(), $date->getSeason() ]
-			: [ $date->getYear(), $date->getMonth(), $date->getDay() ];
+			? [ $date->getYear(), $unspecifiedYearDigits, $date->getSeason() ]
+			: [ $date->getYear(), $unspecifiedYearDigits, $date->getMonth(), $date->getDay() ];
 	}
 
 	private function humanizeDateTime( ExtDateTime $dateTime, bool $withCommonEra ): string {

@@ -557,6 +557,25 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'approximate year' => [ '1985~/1985~', '[circa [date-year 1985]]' ];
 	}
 
+	#[DataProvider( 'intervalWithinYearsProvider' )]
+	public function testIntervalFromYearsWithUnspecifiedLastDigitsToTheSameYearsReadsAsTheirSpan(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalWithinYearsProvider(): iterable {
+		yield 'decade' => [ '197X/197X', '[year-with-unspecified-last-digits 1970]' ];
+		yield 'century' => [ '19XX/19XX', '[year-with-unspecified-last-digits 1900]' ];
+		yield 'decade of years 10 to 99, with its era' => [ '004X/004X', '[year-with-unspecified-last-digits-ce 40]' ];
+		yield 'years reaching before year 1' => [ '-19XX/-19XX', '[year-range [bc-year 2000] [bc-year 1901]]' ];
+		yield 'approximate decade' => [ '197X~/197X~', '[circa [year-with-unspecified-last-digits 1970]]' ];
+	}
+
 	#[DataProvider( 'intervalOfDatesThatCanDifferProvider' )]
 	public function testIntervalWhoseSidesCanBeDifferentDatesReadsBothSides( string $edtf, string $humanization ): void {
 		$this->assertSame( $humanization, $this->humanize( $edtf ) );
@@ -574,9 +593,14 @@ class InternationalizedHumanizerTest extends TestCase {
 			'2004-06/2004',
 			'[interval [date-month-start [date-year-in-date 2004] [june-start]] [date-year-end 2004]]'
 		];
-		yield 'years with unspecified digits, each one of several' => [
-			'198X/198X',
-			'[interval [year-with-unspecified-last-digits-start 1980] [year-with-unspecified-last-digits-end 1980]]'
+		yield 'month of a decade, each side one of several months' => [
+			'197X-05/197X-05',
+			'[interval [date-month-start [year-with-unspecified-last-digits-in-date 1970] [may-start]] [date-month-end [year-with-unspecified-last-digits-in-date 1970] [may-end]]]'
+		];
+		yield 'unknown year, each side one of every year' => [ 'XXXX/XXXX', '[interval [unknown-year-start] [unknown-year-end]]' ];
+		yield 'different spans that read the same' => [
+			'1XXX/10XX',
+			'[interval [year-with-unspecified-last-digits-start 1000] [year-with-unspecified-last-digits-end 1000]]'
 		];
 		yield 'different years that read the same' => [ '1905/19X5', '[interval [date-year-start 1905] [date-year-end 1905]]' ];
 	}

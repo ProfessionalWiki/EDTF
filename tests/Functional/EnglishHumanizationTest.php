@@ -128,6 +128,13 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval to a day of an unknown month' => [ '1985/2004-XX-25', '1985 to day 25 of an unknown month in 2004' ];
 		yield 'Interval to a season of an unknown year' => [ '1985/XXXX-21', '1985 to spring of an unknown year' ];
 		yield 'Interval from a year to the same year' => [ '1985/1985', '1985' ];
+		yield 'Interval within a decade' => [ '197X/197X', '1970s' ];
+		yield 'Interval within a decade of years 10 to 99' => [ '004X/004X', '40s CE' ];
+		yield 'Interval within an approximate decade' => [ '197X~/197X~', 'Circa 1970s (date is approximate)' ];
+		yield 'Interval from a day of an unknown month to the same' => [
+			'1985-XX-12/1985-XX-12',
+			'Day 12 of an unknown month in 1985 to day 12 of an unknown month in 1985'
+		];
 		yield 'Interval from a month to the year it is in' => [ '2004-06/2004', 'June 2004 to 2004' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
