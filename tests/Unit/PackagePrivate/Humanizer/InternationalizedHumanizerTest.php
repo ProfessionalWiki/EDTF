@@ -98,6 +98,15 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
+	public function testWordForAYearBefore1000WrapsItsUnspecifiedLastDigits(): void {
+		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '098X-05' )->getEdtfValue() );
+
+		$this->assertContains(
+			[ 'edtf-year-short', 'edtf-year-with-unspecified-last-digits' ],
+			$this->messageBuilderSpy->getBuildMessageCalls()
+		);
+	}
+
 	public function testYearWithSignificantDigitsIsWordedByItsOwnMessage(): void {
 		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1950S2' )->getEdtfValue() );
 

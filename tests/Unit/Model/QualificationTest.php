@@ -5,6 +5,7 @@ declare( strict_types = 1 );
 namespace EDTF\Tests\Unit\Model;
 
 use EDTF\Model\Qualification;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -174,14 +175,21 @@ class QualificationTest extends TestCase {
 		];
 	}
 
-	public function testConstructorThrowsOnInvalidQualification(): void {
-		$this->expectException( \InvalidArgumentException::class );
+	#[DataProvider( 'invalidQualificationProvider' )]
+	public function testInvalidQualificationOfAnyPartIsRejected( int $year, int $month, int $day ): void {
+		$this->expectException( InvalidArgumentException::class );
 
-		new Qualification(
-			Qualification::UNDEFINED,
-			500,
-			Qualification::UNDEFINED
-		);
+		new Qualification( $year, $month, $day );
+	}
+
+	/**
+	 * @return iterable<array{int, int, int}>
+	 */
+	public static function invalidQualificationProvider(): iterable {
+		yield 'year' => [ 4, Qualification::UNDEFINED, Qualification::UNDEFINED ];
+		yield 'month' => [ Qualification::UNDEFINED, 4, Qualification::UNDEFINED ];
+		yield 'day' => [ Qualification::UNDEFINED, Qualification::UNDEFINED, 4 ];
+		yield 'negative' => [ -1, Qualification::UNDEFINED, Qualification::UNDEFINED ];
 	}
 
 }

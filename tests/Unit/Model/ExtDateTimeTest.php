@@ -7,6 +7,7 @@ namespace EDTF\Tests\Unit\Model;
 use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
 use EDTF\Tests\Unit\FactoryTrait;
+use EDTF\Tests\UtcTimestamp;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -85,6 +86,15 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 10, $date->getMinute() );
 		$this->assertSame( 10, $date->getSecond() );
 		$this->assertSame( 300, $date->getTimezoneOffset() );
+	}
+
+	public function testBoundsAreThoseOfItsDayWhateverTheTimeAndOffset(): void {
+		$dateTime = $this->createExtDateTime( '1985-04-12T23:20:30-05:00' );
+
+		$this->assertSame(
+			[ UtcTimestamp::of( '1985-04-12' ), UtcTimestamp::of( '1985-04-12T23:59:59' ) ],
+			[ $dateTime->getMin(), $dateTime->getMax() ]
+		);
 	}
 
 	#[DataProvider( 'iso8601Provider' )]

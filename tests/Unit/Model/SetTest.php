@@ -45,6 +45,16 @@ class SetTest extends TestCase {
 		);
 	}
 
+	public function testElementsGivenWithOtherKeysAreListedFromKeyZero(): void {
+		$this->assertEquals(
+			[
+				new SingleDateSetElement( new ExtDate( 2021 ) ),
+				new SingleDateSetElement( new ExtDate( 2022 ) ),
+			],
+			Set::newAllMembersSet( [ 3 => new ExtDate( 2021 ), 7 => new ExtDate( 2022 ) ] )->getElements()
+		);
+	}
+
 	public function testSetOfTheMaximumNumberOfDatesListsThemAll(): void {
 		$set = Set::newAllMembersSet( [
 			$this->newElementWithDates( Set::MAX_DATES - 1 ),
