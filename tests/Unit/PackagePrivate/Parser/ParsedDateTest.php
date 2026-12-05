@@ -38,18 +38,18 @@ class ParsedDateTest extends TestCase {
 	}
 
 	#[DataProvider( 'yearProvider' )]
-	public function testYearReadsXAsZero( string $date, ?int $year ): void {
+	public function testYearReadsXAsZero( string $date, int $year ): void {
 		$this->assertSame( $year, $this->parse( $date )->yearWithUnspecifiedDigitsAsZero() );
 	}
 
 	/**
-	 * @return iterable<array{string, int|null}>
+	 * @return iterable<array{string, int}>
 	 */
 	public static function yearProvider(): iterable {
 		yield 'X digits' => [ '19XX', 1900 ];
 		yield 'negative' => [ '-0044', -44 ];
 		yield 'exponential' => [ 'Y-17E7', -170000000 ];
-		yield 'only X' => [ 'XXXX', null ];
+		yield 'only X' => [ 'XXXX', 0 ];
 	}
 
 	#[DataProvider( 'monthProvider' )]

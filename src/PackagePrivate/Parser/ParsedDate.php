@@ -129,14 +129,7 @@ final class ParsedDate {
 		return $this->day === null && $number > 12 ? $number : null;
 	}
 
-	/**
-	 * @return ?int Null if the year has no digit other than X
-	 */
-	public function yearWithUnspecifiedDigitsAsZero(): ?int {
-		if ( strpbrk( $this->yearNum, '0123456789' ) === false ) {
-			return null;
-		}
-
+	public function yearWithUnspecifiedDigitsAsZero(): int {
 		return YearNumber::toInt( str_replace( 'X', '0', $this->yearNum ) );
 	}
 

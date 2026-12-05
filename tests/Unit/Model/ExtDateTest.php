@@ -252,9 +252,9 @@ class ExtDateTest extends TestCase {
 	 * @return iterable<array{?int, ?int, ?int}>
 	 */
 	public static function dateWithoutYearProvider(): iterable {
-		yield 'no month or day, as XXXX' => [ null, null, 0 ];
-		yield 'month, as XXXX-12' => [ 12, null, null ];
-		yield 'day, as XXXX-XX-25' => [ null, 25, null ];
+		yield 'no month or day' => [ null, null, 0 ];
+		yield 'month' => [ 12, null, null ];
+		yield 'day' => [ null, 25, null ];
 	}
 
 	#[DataProvider( 'dateNumbersProvider' )]
@@ -344,6 +344,10 @@ class ExtDateTest extends TestCase {
 			],
 			[
 				new ExtDate( null, null, null, null, new UnspecifiedDigit( 'XXXX' ) ),
+				''
+			],
+			[
+				new ExtDate( 0, 12, null, null, new UnspecifiedDigit( 'XXXX', '12' ) ),
 				''
 			],
 		];

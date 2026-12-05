@@ -186,8 +186,6 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertTrue( $d->unspecified( 'year' ) );
 		$this->assertFalse( $d->unspecified( 'month' ) );
 		$this->assertTrue( $d->unspecified( 'day' ) );
-
-		$this->assertNull( $d->getYear() );
 	}
 
 	public function testMonthOfFullyUnspecifiedYearSpansThatMonthInEveryYear(): void {
