@@ -16,15 +16,16 @@
 	"edtf-qualified-date-start": "$1 ($2)",
 	"edtf-qualified-date-end": "to $3 ($2)",
 
-	"edtf-parts-uncertain": "$1 is uncertain",
-	"edtf-parts-approximate": "$1 is approximate",
-	"edtf-parts-uncertain-and-approximate": "$1 is uncertain and approximate",
-
-	"edtf-and-prefix": "and $1",
-
-	"edtf-day": "day",
-	"edtf-month": "month",
-	"edtf-year": "year",
+	"edtf-year-uncertain": "year is uncertain",
+	"edtf-year-approximate": "year is approximate",
+	"edtf-year-uncertain-approximate": "year is uncertain and approximate",
+	"edtf-month-uncertain": "month is uncertain",
+	"edtf-month-approximate": "month is approximate",
+	"edtf-month-uncertain-approximate": "month is uncertain and approximate",
+	"edtf-day-uncertain": "day is uncertain",
+	"edtf-day-approximate": "day is approximate",
+	"edtf-day-uncertain-approximate": "day is uncertain and approximate",
+	"edtf-note-and": "$1 and $2",
 
 	"edtf-spring": "spring",
 	"edtf-summer": "summer",

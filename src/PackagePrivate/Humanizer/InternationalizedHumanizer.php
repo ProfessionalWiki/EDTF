@@ -247,7 +247,7 @@ final class InternationalizedHumanizer implements Humanizer {
 		$standaloneDate = $this->humanizeDateWithoutQualification( $date, Position::Standalone, $withCommonEra );
 		[ $messageKey, $notes ] = $date->isUniformlyQualified()
 			? [ $this->getUniformQualificationMessageKey( $date->getQualification() ), [] ]
-			: [ 'edtf-qualified-date', [ $this->buildQualificationMessage( $date->getQualification() ) ] ];
+			: [ 'edtf-qualified-date', [ $this->humanizeNotesOnParts( $date->getQualification() ) ] ];
 
 		return $this->messageInPosition(
 			$messageKey,
@@ -270,80 +270,35 @@ final class InternationalizedHumanizer implements Humanizer {
 		return 'edtf-circa';
 	}
 
-	private function buildQualificationMessage( Qualification $qualification ): string {
-		$qualificationMessages = [];
+	private function humanizeNotesOnParts( Qualification $qualification ): string {
+		$notes = [];
 
 		if ( !$qualification->yearIsKnown() ) {
-			$qualificationMessages[] = $this->message(
-				$this->getYearQualificationMessageKey( $qualification ),
-				$this->message( 'edtf-year' )
-			);
+			$notes[] = $this->noteOnPart( 'year', $qualification->yearIsUncertain(), $qualification->yearIsApproximate() );
 		}
 
 		if ( !$qualification->monthIsKnown() ) {
-			$qualificationMessages[] = $this->message(
-				$this->getMonthQualificationMessageKey( $qualification ),
-				$this->message( 'edtf-month' )
-			);
+			$notes[] = $this->noteOnPart( 'month', $qualification->monthIsUncertain(), $qualification->monthIsApproximate() );
 		}
 
 		if ( !$qualification->dayIsKnown() ) {
-			$qualificationMessages[] = $this->message(
-				$this->getDayQualificationMessageKey( $qualification ),
-				$this->message( 'edtf-day' )
-			);
+			$notes[] = $this->noteOnPart( 'day', $qualification->dayIsUncertain(), $qualification->dayIsApproximate() );
 		}
 
-		return $this->humanSeparator( $qualificationMessages );
-	}
-
-	private function getYearQualificationMessageKey( Qualification $qualification ): string {
-		if ( $qualification->yearIsApproximate() && $qualification->yearIsUncertain() ) {
-			return 'edtf-parts-uncertain-and-approximate';
-		}
-
-		if ( $qualification->yearIsApproximate() ) {
-			return 'edtf-parts-approximate';
-		}
-
-		return 'edtf-parts-uncertain';
-	}
-
-	private function getMonthQualificationMessageKey( Qualification $qualification ): string {
-		if ( $qualification->monthIsApproximate() && $qualification->monthIsUncertain() ) {
-			return 'edtf-parts-uncertain-and-approximate';
-		}
-
-		if ( $qualification->monthIsApproximate() ) {
-			return 'edtf-parts-approximate';
-		}
-
-		return 'edtf-parts-uncertain';
-	}
-
-	private function getDayQualificationMessageKey( Qualification $qualification ): string {
-		if ( $qualification->dayIsApproximate() && $qualification->dayIsUncertain() ) {
-			return 'edtf-parts-uncertain-and-approximate';
-		}
-
-		if ( $qualification->dayIsApproximate() ) {
-			return 'edtf-parts-approximate';
-		}
-
-		return 'edtf-parts-uncertain';
+		return $this->humanizeList( $notes, 'edtf-note-and' );
 	}
 
 	/**
-	 * @param list<string> $parts
+	 * A note is a whole clause, such as edtf-year-uncertain, so that its words can agree with the part
+	 *
+	 * @param 'year'|'month'|'day' $part
 	 */
-	private function humanSeparator( array $parts ) : string {
-		if ( count( $parts ) < 2 ) {
-			return $parts[0] ?? '';
+	private function noteOnPart( string $part, bool $isUncertain, bool $isApproximate ): string {
+		if ( $isUncertain && $isApproximate ) {
+			return $this->message( "edtf-$part-uncertain-approximate" );
 		}
 
-		$parts[] = $this->message( 'edtf-and-prefix',  array_pop( $parts ) );
-
-		return implode( ', ', $parts );
+		return $this->message( $isApproximate ? "edtf-$part-approximate" : "edtf-$part-uncertain" );
 	}
 
 	private function message( string $key, string ...$parameters ): string {
@@ -539,31 +494,21 @@ final class InternationalizedHumanizer implements Humanizer {
 			return $this->message( $rangeMessageKey, $name( $numbers[0] ), $name( $numbers[$lastIndex] ) );
 		}
 
-		return $this->humanizeAlternatives( array_map( $name, $numbers ) );
+		return $this->humanizeList( array_map( $name, $numbers ), 'edtf-list-or' );
 	}
 
 	/**
-	 * @param list<string> $alternatives
+	 * @param list<string> $items
 	 */
-	private function humanizeAlternatives( array $alternatives ): string {
-		$last = array_pop( $alternatives ) ?? '';
+	private function humanizeList( array $items, string $lastItemMessageKey ): string {
+		$list = array_shift( $items ) ?? '';
+		$lastIndex = array_key_last( $items );
 
-		if ( $alternatives === [] ) {
-			return $last;
+		foreach ( $items as $index => $item ) {
+			$list = $this->message( $index === $lastIndex ? $lastItemMessageKey : 'edtf-list', $list, $item );
 		}
 
-		return $this->message( 'edtf-list-or', $this->humanizeList( $alternatives ), $last );
-	}
-
-	/**
-	 * @param non-empty-list<string> $items
-	 */
-	private function humanizeList( array $items ): string {
-		return array_reduce(
-			array_slice( $items, 1 ),
-			fn ( string $list, string $item ): string => $this->message( 'edtf-list', $list, $item ),
-			$items[0]
-		);
+		return $list;
 	}
 
 	private function humanizeDayDate( ExtDate $date, ?string $year, Position $position ): string {

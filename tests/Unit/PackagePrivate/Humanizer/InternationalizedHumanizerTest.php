@@ -214,7 +214,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'date with a qualified part' => [
 			'2004?-06-11/2005',
 			'edtf-qualified-date-start',
-			'[interval [start [qualified-date [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]] [parts-uncertain [year]]]] [date-year-end 2005]]'
+			'[interval [start [qualified-date [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]] [year-uncertain]]] [date-year-end 2005]]'
 		];
 	}
 
@@ -506,15 +506,42 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'approximate date' => [ '1987~', '[circa [date-year 1987]]' ];
 		yield 'approximate day' => [
 			'1654-12-~12',
-			'[qualified-date [date-day [date-year-in-date 1654] [december-in-date] [day-number 12]] [parts-approximate [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1654] [december-in-date] [day-number 12]] [day-approximate]]'
 		];
 		yield 'uncertain day' => [
 			'1800-05-?29',
-			'[qualified-date [date-day [date-year-in-date 1800] [may-in-date] [day-number 29]] [parts-uncertain [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1800] [may-in-date] [day-number 29]] [day-uncertain]]'
 		];
 		yield 'uncertain and approximate day' => [
 			'1700-04-%29',
-			'[qualified-date [date-day [date-year-in-date 1700] [april-in-date] [day-number 29]] [parts-uncertain-and-approximate [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1700] [april-in-date] [day-number 29]] [day-uncertain-approximate]]'
+		];
+		yield 'uncertain month' => [
+			'1800-?05-29',
+			'[qualified-date [date-day [date-year-in-date 1800] [may-in-date] [day-number 29]] [month-uncertain]]'
+		];
+		yield 'approximate year' => [
+			'1800~-05',
+			'[qualified-date [date-month [date-year-in-date 1800] [may]] [year-approximate]]'
+		];
+	}
+
+	#[DataProvider( 'notesOnSeveralPartsProvider' )]
+	public function testNotesOnSeveralPartsOfADateAreJoinedAsAList( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function notesOnSeveralPartsProvider(): iterable {
+		yield 'two parts' => [
+			'2004-06~-11',
+			'[qualified-date [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]] [note-and [year-approximate] [month-approximate]]]'
+		];
+		yield 'three parts' => [
+			'~1985-%12-?01',
+			'[qualified-date [date-day [date-year-in-date 1985] [december-in-date] [day-number 1]] [note-and [list [year-approximate] [month-uncertain-approximate]] [day-uncertain]]]'
 		];
 	}
 
@@ -540,7 +567,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		];
 		yield 'date with a qualified part, with its notes between both dates' => [
 			'1985/2004?-06-11',
-			'[interval [date-year-start 1985] [qualified-date-end [date-day-end [date-year-in-date 2004] [june-in-date] [day-number 11]] [parts-uncertain [year]] [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]]]]'
+			'[interval [date-year-start 1985] [qualified-date-end [date-day-end [date-year-in-date 2004] [june-in-date] [day-number 11]] [year-uncertain] [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]]]]'
 		];
 	}
 
