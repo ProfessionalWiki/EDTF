@@ -35,6 +35,7 @@ class PrivateStructuredHumanizerTest extends TestCase {
 		'edtf-one-of-two-dates' => '$1 or $2',
 		'edtf-season-or-later' => '$1 or a later season',
 		'edtf-date-year' => '$1',
+		'edtf-day-number' => '$1',
 		'edtf-year-ce' => '$1 CE',
 		'edtf-bc-year' => '$1 BCE',
 		'edtf-set-range-all-year' => 'all years from $1 to $2',
@@ -163,8 +164,8 @@ class PrivateStructuredHumanizerTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'February 14th, 2021',
-				'February 15th, 2021',
+				'February 14, 2021',
+				'February 15, 2021',
 			],
 			$result->getStructuredHumanization()
 		);
@@ -187,8 +188,8 @@ class PrivateStructuredHumanizerTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'February 14th, 2021',
-				'February 15th, 2021',
+				'February 14, 2021',
+				'February 15, 2021',
 			],
 			$result->getStructuredHumanization()
 		);

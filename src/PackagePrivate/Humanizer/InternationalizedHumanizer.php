@@ -14,7 +14,6 @@ use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
-use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
 use Override;
 
 final class InternationalizedHumanizer implements Humanizer {
@@ -77,7 +76,6 @@ final class InternationalizedHumanizer implements Humanizer {
 
 	public function __construct(
 		private readonly MessageBuilder $messageBuilder,
-		private readonly LanguageStrategy $languageStrategy,
 		private readonly Capitalizer $capitalizer
 	) {
 	}
@@ -594,7 +592,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function dayNumber( int $day ): string {
-		return $this->languageStrategy->applyOrdinalEnding( $day );
+		return $this->message( 'edtf-day-number', (string)$day );
 	}
 
 	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {

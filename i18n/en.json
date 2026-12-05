@@ -48,6 +48,7 @@
 	"edtf-date-day-of-unknown-month-and-year": "day $1 of an unknown month and year",
 	"edtf-of-unknown-year": "$1 of an unknown year",
 
+	"edtf-day-number": "$1",
 	"edtf-month-range": "$1–$2",
 	"edtf-day-range": "$1–$2",
 	"edtf-list": "$1, $2",

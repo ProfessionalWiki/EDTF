@@ -40,6 +40,7 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-parts-uncertain' => '$1 is uncertain',
 		'edtf-year' => 'year',
 		'edtf-date-year' => '<$1>',
+		'edtf-day-number' => '$1.',
 		'edtf-bc-year' => '$1 BCE',
 		'edtf-year-ce' => '$1 CE',
 		'edtf-year-range' => '$1 ~ $2',
@@ -66,26 +67,15 @@ class HumanizerFactoryTest extends TestCase {
 		$humanizer = $this->newHumanizer( [
 			'de' => [ 'edtf-april' => 'April' ],
 			'ru' => [ 'edtf-date-day' => '$3 $2 $1', 'edtf-april' => 'апрель' ],
-			'en' => [ 'edtf-date-day' => '$2 $3, $1', 'edtf-april' => 'April', 'edtf-date-year' => '$1' ],
-		] );
-
-		$this->assertSame( '21 апрель 1985', $humanizer->humanize( new ExtDate( 1985, 4, 21 ) ) );
-	}
-
-	public function testHumanizationInAFallbackLanguageHasTheOrdinalsOfThatLanguage(): void {
-		$humanizer = $this->newHumanizer( [
-			'fr' => [ 'edtf-date-day' => '$3 $2 $1', 'edtf-date-month' => '$2 $1', 'edtf-april' => 'avril', 'edtf-may' => 'mai' ],
 			'en' => [
-				'edtf-interval-normal' => '$1 to $2',
 				'edtf-date-day' => '$2 $3, $1',
-				'edtf-date-month' => '$2 $1',
 				'edtf-april' => 'April',
-				'edtf-may' => 'May',
 				'edtf-date-year' => '$1',
+				'edtf-day-number' => '$1',
 			],
 		] );
 
-		$this->assertSame( 'April 21st, 1985 to May 1986', $humanizer->humanize( $this->parse( '1985-04-21/1986-05' ) ) );
+		$this->assertSame( '21 апрель 1985', $humanizer->humanize( new ExtDate( 1985, 4, 21 ) ) );
 	}
 
 	public function testHumanizationStartsWithTheCapitalIOfItsLanguage(): void {
@@ -149,6 +139,7 @@ class HumanizerFactoryTest extends TestCase {
 				'edtf-date-day' => '$2 $3, $1',
 				'edtf-april' => 'April',
 				'edtf-date-year' => '$1',
+				'edtf-day-number' => '$1',
 			],
 		] );
 
@@ -177,7 +168,7 @@ class HumanizerFactoryTest extends TestCase {
 	 * @return iterable<string, array{string, string}>
 	 */
 	public static function messageWithoutWordsProvider(): iterable {
-		yield 'date with a qualified part' => [ '2004?-06-11', '11 июнь <2004> [год неизвестен]' ];
+		yield 'date with a qualified part' => [ '2004?-06-11', '11. июнь <2004> [год неизвестен]' ];
 		yield 'years reaching before year 1' => [ '00XX', '1 до н. э. ~ 99 н. э.' ];
 	}
 
@@ -187,7 +178,7 @@ class HumanizerFactoryTest extends TestCase {
 			'en' => [ 'edtf-june-in-date' => 'June' ] + self::ENGLISH_MESSAGES,
 		] );
 
-		$this->assertSame( '11 июнь <1985>', $humanizer->humanize( $this->parse( '1985-06-11' ) ) );
+		$this->assertSame( '11. июнь <1985>', $humanizer->humanize( $this->parse( '1985-06-11' ) ) );
 	}
 
 	public function testLanguageThatHasAMessageWithoutWordsHumanizesWithItsOwnMessage(): void {
@@ -196,7 +187,7 @@ class HumanizerFactoryTest extends TestCase {
 			'en' => self::ENGLISH_MESSAGES,
 		] );
 
-		$this->assertSame( '11 июнь <2004> <год неизвестен>', $humanizer->humanize( $this->parse( '2004?-06-11' ) ) );
+		$this->assertSame( '11. июнь <2004> <год неизвестен>', $humanizer->humanize( $this->parse( '2004?-06-11' ) ) );
 	}
 
 	/**

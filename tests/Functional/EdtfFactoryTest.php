@@ -10,7 +10,6 @@ use EDTF\Model\Season;
 use EDTF\Model\Set;
 use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( EdtfFactory::class )]
@@ -29,28 +28,6 @@ class EdtfFactoryTest extends TestCase {
 			'Spring 2021',
 			EdtfFactory::newHumanizerForLanguage( '404' )->humanize( new Season( 2021, 21 ) )
 		);
-	}
-
-	#[DataProvider( 'englishHumanizationProvider' )]
-	public function testHumanizationInEnglishHasEnglishOrdinals(
-		string $languageCode,
-		string $fallbackLanguageCode
-	): void {
-		$this->assertSame(
-			'April 12th, 1985 to May 1986',
-			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
-				EdtfFactory::newParser()->parse( '1985-04-12/1986-05' )->getEdtfValue()
-			)
-		);
-	}
-
-	/**
-	 * @return iterable<array{string, string}>
-	 */
-	public static function englishHumanizationProvider(): iterable {
-		yield 'English in capitals' => [ 'EN', 'en' ];
-		yield 'English with a region, which has no translations' => [ 'en-gb', 'en' ];
-		yield 'language and fallback language without translations' => [ '404', '405' ];
 	}
 
 	public function testNewValidator(): void {
@@ -82,8 +59,8 @@ class EdtfFactoryTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'February 14th, 2021',
-				'February 15th, 2021',
+				'February 14, 2021',
+				'February 15, 2021',
 			],
 			$humanizer->humanize(
 				new Set(

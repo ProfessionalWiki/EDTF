@@ -12,8 +12,6 @@ use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
-use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
-use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\Tests\TestDoubles\MarkedMessageBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -97,7 +95,7 @@ class InternationalizedHumanizerTest extends TestCase {
 	 * @return iterable<string, array{string, string}>
 	 */
 	public static function yearInDateProvider(): iterable {
-		yield 'year from year 1 on' => [ '0014-03-05', '[date-day [date-year-in-date 14] [march-in-date] 5th]' ];
+		yield 'year from year 1 on' => [ '0014-03-05', '[date-day [date-year-in-date 14] [march-in-date] [day-number 5]]' ];
 		yield 'year before year 1' => [ '-0044-03', '[date-month [bc-year-in-date 45] [march]]' ];
 		yield 'year from 1 to 31 of a month, with its era' => [ '0014-03', '[date-month [year-ce-in-date 14] [march]]' ];
 		yield 'years with unspecified last digits' => [
@@ -130,7 +128,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'year from year 1 on' => [
 			'0014-03-05',
 			'edtf-date-year-in-date',
-			'[date-day [date-year 14] [march-in-date] 5th]'
+			'[date-day [date-year 14] [march-in-date] [day-number 5]]'
 		];
 		yield 'year before year 1' => [ '-0044-03', 'edtf-bc-year-in-date', '[date-month [bc-year 45] [march]]' ];
 		yield 'years with unspecified last digits' => [
@@ -141,7 +139,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'month' => [
 			'1985-04-12',
 			'edtf-april-in-date',
-			'[date-day [date-year-in-date 1985] [april] 12th]'
+			'[date-day [date-year-in-date 1985] [april] [day-number 12]]'
 		];
 	}
 
@@ -157,7 +155,7 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'month' => [ '1985-04', '[date-month [date-year-in-date 1985] [april]]' ];
 		yield 'day, with the month in its in-date form' => [
 			'1985-04-12',
-			'[date-day [date-year-in-date 1985] [april-in-date] 12th]'
+			'[date-day [date-year-in-date 1985] [april-in-date] [day-number 12]]'
 		];
 		yield 'season' => [ '1985-21', '[date-season [spring] [date-year-in-date 1985]]' ];
 		yield 'quarter' => [ '1985-33', '[date-season [quarter-1] [date-year-in-date 1985]]' ];
@@ -183,13 +181,13 @@ class InternationalizedHumanizerTest extends TestCase {
 	 */
 	public static function dateOfUnknownYearProvider(): iterable {
 		yield 'month' => [ 'XXXX-12', '[of-unknown-year [december]]' ];
-		yield 'day' => [ 'XXXX-12-25', '[of-unknown-year [date-day-no-year [december-in-date] 25th]]' ];
+		yield 'day' => [ 'XXXX-12-25', '[of-unknown-year [date-day-no-year [december-in-date] [day-number 25]]]' ];
 		yield 'season' => [ 'XXXX-21', '[of-unknown-year [spring]]' ];
 		yield 'season of a hemisphere' => [ 'XXXX-25', '[northern-hemisphere [of-unknown-year [spring]]]' ];
-		yield 'day of an unknown month' => [ 'XXXX-XX-25', '[date-day-of-unknown-month-and-year 25th]' ];
+		yield 'day of an unknown month' => [ 'XXXX-XX-25', '[date-day-of-unknown-month-and-year [day-number 25]]' ];
 		yield 'day whose possible days differ between its possible months' => [
 			'XXXX-X1-3X',
-			'[of-unknown-year [date-day-in-two-month-groups-no-year [january-in-date] [day-range 30th 31st] [november-in-date] 30th]]'
+			'[of-unknown-year [date-day-in-two-month-groups-no-year [january-in-date] [day-range [day-number 30] [day-number 31]] [november-in-date] [day-number 30]]]'
 		];
 	}
 
@@ -206,8 +204,8 @@ class InternationalizedHumanizerTest extends TestCase {
 	 * @return iterable<string, array{string, string}>
 	 */
 	public static function dayOfUnknownMonthProvider(): iterable {
-		yield 'day' => [ '2004-XX-25', '[date-day-of-unknown-month [date-year-in-date 2004] 25th]' ];
-		yield 'days' => [ '1985-XX-1X', '[date-day-of-unknown-month [date-year-in-date 1985] [day-range 10th 19th]]' ];
+		yield 'day' => [ '2004-XX-25', '[date-day-of-unknown-month [date-year-in-date 2004] [day-number 25]]' ];
+		yield 'days' => [ '1985-XX-1X', '[date-day-of-unknown-month [date-year-in-date 1985] [day-range [day-number 10] [day-number 19]]]' ];
 	}
 
 	#[DataProvider( 'possibleDaysAndMonthsProvider' )]
@@ -224,12 +222,12 @@ class InternationalizedHumanizerTest extends TestCase {
 	public static function possibleDaysAndMonthsProvider(): iterable {
 		yield 'days that follow each other' => [
 			'1985-04-1X',
-			'[date-day [date-year-in-date 1985] [april-in-date] [day-range 10th 19th]]'
+			'[date-day [date-year-in-date 1985] [april-in-date] [day-range [day-number 10] [day-number 19]]]'
 		];
-		yield 'only day a range allows' => [ '1985-04-3X', '[date-day [date-year-in-date 1985] [april-in-date] 30th]' ];
+		yield 'only day a range allows' => [ '1985-04-3X', '[date-day [date-year-in-date 1985] [april-in-date] [day-number 30]]' ];
 		yield 'three days' => [
 			'1985-04-X5',
-			'[date-day [date-year-in-date 1985] [april-in-date] [list-or [list 5th 15th] 25th]]'
+			'[date-day [date-year-in-date 1985] [april-in-date] [list-or [list [day-number 5] [day-number 15]] [day-number 25]]]'
 		];
 		yield 'months that follow each other' => [
 			'1985-1X',
@@ -238,11 +236,11 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'two months' => [ '1985-X1', '[date-month [date-year-in-date 1985] [list-or [january] [november]]]' ];
 		yield 'days and months that both vary' => [
 			'2000-X2-X9',
-			'[date-day [date-year-in-date 2000] [list-or [february-in-date] [december-in-date]] [list-or [list 9th 19th] 29th]]'
+			'[date-day [date-year-in-date 2000] [list-or [february-in-date] [december-in-date]] [list-or [list [day-number 9] [day-number 19]] [day-number 29]]]'
 		];
 		yield 'only month that has the day' => [
 			'2000-X2-30',
-			'[date-day [date-year-in-date 2000] [december-in-date] 30th]'
+			'[date-day [date-year-in-date 2000] [december-in-date] [day-number 30]]'
 		];
 	}
 
@@ -257,21 +255,21 @@ class InternationalizedHumanizerTest extends TestCase {
 	public static function dayOfSeveralMonthsProvider(): iterable {
 		yield 'months that follow each other' => [
 			'1985-1X-15',
-			'[date-day-in-several-months [date-year-in-date 1985] [month-range [october-in-date] [december-in-date]] 15th]'
+			'[date-day-in-several-months [date-year-in-date 1985] [month-range [october-in-date] [december-in-date]] [day-number 15]]'
 		];
 		yield 'five months' => [
 			'2000-0X-31',
-			'[date-day-in-several-months [date-year-in-date 2000] [list-or [list [list [list [january-in-date] [march-in-date]] [may-in-date]] [july-in-date]] [august-in-date]] 31st]'
+			'[date-day-in-several-months [date-year-in-date 2000] [list-or [list [list [list [january-in-date] [march-in-date]] [may-in-date]] [july-in-date]] [august-in-date]] [day-number 31]]'
 		];
 		yield 'unknown year' => [
 			'XXXX-1X-15',
-			'[of-unknown-year [date-day-in-several-months-no-year [month-range [october-in-date] [december-in-date]] 15th]]'
+			'[of-unknown-year [date-day-in-several-months-no-year [month-range [october-in-date] [december-in-date]] [day-number 15]]]'
 		];
 	}
 
 	public function testDayWhosePossibleDaysDifferBetweenItsPossibleMonthsNamesTheDaysOfEachGroupOfMonths(): void {
 		$this->assertSame(
-			'[date-day-in-two-month-groups [date-year-in-date 1985] [january-in-date] [day-range 30th 31st] [november-in-date] 30th]',
+			'[date-day-in-two-month-groups [date-year-in-date 1985] [january-in-date] [day-range [day-number 30] [day-number 31]] [november-in-date] [day-number 30]]',
 			$this->humanize( '1985-X1-3X' )
 		);
 	}
@@ -290,7 +288,6 @@ class InternationalizedHumanizerTest extends TestCase {
 				'edtf-may' => 'Mai',
 				'edtf-maybe' => 'vielleicht $1',
 			] ),
-			new DefaultStrategy(),
 			new Capitalizer( 'de' )
 		);
 
@@ -302,7 +299,7 @@ class InternationalizedHumanizerTest extends TestCase {
 
 	public function testDateWithATimeInTheLocalTimeZoneSaysSo(): void {
 		$this->assertSame(
-			'12:24:45 ([local-time]) [date-day [date-year-in-date 1987] [august-in-date] 12th]',
+			'12:24:45 ([local-time]) [date-day [date-year-in-date 1987] [august-in-date] [day-number 12]]',
 			$this->humanizeValue( new ExtDateTime( new ExtDate( 1987, 8, 12 ), 12, 24, 45 ) )
 		);
 	}
@@ -319,15 +316,15 @@ class InternationalizedHumanizerTest extends TestCase {
 		yield 'approximate date' => [ '1987~', '[circa [date-year 1987]]' ];
 		yield 'approximate day' => [
 			'1654-12-~12',
-			'[qualified-date [date-day [date-year-in-date 1654] [december-in-date] 12th] [parts-approximate [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1654] [december-in-date] [day-number 12]] [parts-approximate [day]]]'
 		];
 		yield 'uncertain day' => [
 			'1800-05-?29',
-			'[qualified-date [date-day [date-year-in-date 1800] [may-in-date] 29th] [parts-uncertain [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1800] [may-in-date] [day-number 29]] [parts-uncertain [day]]]'
 		];
 		yield 'uncertain and approximate day' => [
 			'1700-04-%29',
-			'[qualified-date [date-day [date-year-in-date 1700] [april-in-date] 29th] [parts-uncertain-and-approximate [day]]]'
+			'[qualified-date [date-day [date-year-in-date 1700] [april-in-date] [day-number 29]] [parts-uncertain-and-approximate [day]]]'
 		];
 	}
 
@@ -353,7 +350,6 @@ class InternationalizedHumanizerTest extends TestCase {
 	private function humanizeValue( EdtfValue $value, string ...$missingKeys ): string {
 		return ( new InternationalizedHumanizer(
 			new MarkedMessageBuilder( array_values( $missingKeys ) ),
-			new EnglishStrategy(),
 			new Capitalizer( 'en' )
 		) )->humanize( $value );
 	}
