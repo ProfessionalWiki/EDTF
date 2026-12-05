@@ -11,4 +11,6 @@ interface MessageBuilder {
 	 */
 	public function buildMessage( string $messageKey, string ...$arguments ): string;
 
+	public function has( string $messageKey ): bool;
+
 }

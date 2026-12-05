@@ -10,7 +10,6 @@ use EDTF\Model\Interval;
 use EDTF\Model\IntervalSide;
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
-use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\PackagePrivate\Parser\Parser;
 use Generator;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,70 +21,78 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( Parser::class )]
 #[CoversClass( Interval::class )]
 #[CoversClass( IntervalSide::class )]
-#[CoversClass( EnglishStrategy::class )]
 class EnglishHumanizationTest extends TestCase {
 
 	public static function humanizationProvider(): Generator {
-		yield 'Full date' => [ '1975-07-01', 'July 1st, 1975' ];
+		yield 'Full date' => [ '1975-07-01', 'July 1, 1975' ];
 		yield 'Year and month' => [ '1975-07', 'July 1975' ];
 		yield 'Year only' => [ '1975', '1975' ];
 
-		yield 'Leading zeroes' => [ '0042', 'Year 42' ];
-		yield 'Year 999 with a word for year' => [ '0999', 'Year 999' ];
-		yield 'Year 1000 without a word for year' => [ '1000', '1000' ];
-		yield 'Year 0 as 1 BCE' => [ '0000', 'Year 1 BCE' ];
+		yield 'Leading zeroes' => [ '0042', '42' ];
+		yield 'Year 0 as 1 BCE' => [ '0000', '1 BCE' ];
 		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
-		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
-		yield 'Year 999 BCE with a word for year' => [ '-0998', 'Year 999 BCE' ];
+		yield 'Year before year 1 with leading zeroes' => [ '-0044', '45 BCE' ];
 		yield 'Earliest year, one more BCE than an int holds' => [ 'Y-9223372036854775807', '9223372036854775808 BCE' ];
+		yield 'Year from year 1 on in a date' => [ '0014-03-05', 'March 5, 14' ];
+		yield 'Season of an unknown year in a hemisphere' => [ 'XXXX-25', 'Spring of an unknown year (Northern Hemisphere)' ];
+		yield 'Year before year 1 in a date' => [ '-0044-03-05', 'March 5, 45 BCE' ];
+		yield 'Month of year 1, with its era so that it does not read as a day' => [ '0001-01', 'January 1 CE' ];
+		yield 'Month of year 14' => [ '0014-04', 'April 14 CE' ];
+		yield 'Month of year 32' => [ '0032-04', 'April 32' ];
+		yield 'Interval from a month of year 14' => [ '0014-04/0020', 'April 14 CE to 20 CE' ];
 
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
-		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
+		yield 'Seasons: 25' => [ '1975-25', 'Spring 1975 (Northern Hemisphere)' ];
+		yield 'Seasons: 32' => [ '1975-32', 'Winter 1975 (Southern Hemisphere)' ];
 		yield 'Seasons: 41' => [ '1975-41', 'Second semester 1975' ];
 		yield 'Season of unspecified year millennium' => [ '1XXX-21', 'Spring 1000s' ];
-		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of unknown year' ];
+		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of an unknown year' ];
 		yield 'Season of unspecified decade' => [ '197X-22', 'Summer 1970s' ];
 		yield 'Season of unspecified century' => [ '19XX-22', 'Summer 1900s' ];
-		yield 'Season of a year BCE without a word for year' => [ '-0800-21', 'Spring 801 BCE' ];
+		yield 'Season of a year BCE' => [ '-0800-21', 'Spring 801 BCE' ];
 		yield 'Season of unspecified century before Christ' => [ '-09XX-21', 'Spring 1000 BCE – 901 BCE' ];
 
-		yield 'Month only' => [ 'XXXX-12-XX', 'December' ];
-		yield 'Day only' => [ 'XXXX-XX-12', '12th' ];
-		yield 'Month and day' => [ 'XXXX-12-11', 'December 11th' ];
-		yield 'Year and day' => [ '2020-XX-11', '11th of unknown month, 2020' ];
-		yield 'Month in the second ten' => [ '1985-1X', 'October to December 1985' ];
-		yield 'Month in the first ten' => [ '1985-0X', 'January to September 1985' ];
-		yield 'Day in the second ten' => [ '1985-04-1X', 'April 10th to 19th, 1985' ];
-		yield 'Day in the first ten' => [ '1985-04-0X', 'April 1st to 9th, 1985' ];
-		yield 'Day in the fourth ten of a 30-day month' => [ '1985-04-3X', 'April 30th, 1985' ];
-		yield 'Known day of a month in the second ten' => [ '1985-1X-15', '15th of October to December, 1985' ];
-		yield 'Known day of a month in the second ten of an unknown year' => [ 'XXXX-1X-15', '15th of October to December' ];
-		yield 'Day in the second ten of an unknown month' => [ '1985-XX-1X', '10th to 19th of unknown month, 1985' ];
-		yield 'Day in the fourth ten of a month in the first ten' => [ '1985-0X-3X', '30th to 31st of January, March, May, July or August, or 30th of April, June or September, 1985' ];
-		yield 'Day in the third ten of February in a decade' => [ '197X-02-2X', 'February 20th to 29th, 1970s' ];
-		yield 'Day in the third ten of February in a century year that is not a leap year' => [ '1900-02-2X', 'February 20th to 28th, 1900' ];
-		yield 'Uncertain month in the second ten' => [ '1985-1X?', 'Maybe October to December 1985 (date is uncertain)' ];
-		yield 'Approximate year of a month in the first ten' => [ '1985~-0X', 'January to September 1985 (year is approximate)' ];
-		yield 'Uncertain day in the first ten' => [ '1985-04-?0X', 'April 1st to 9th, 1985 (day is uncertain)' ];
-		yield 'Day in the first ten of an unknown month and year' => [ 'XXXX-XX-0X', '1st to 9th' ];
-		yield 'Month in the first ten of an unknown year' => [ 'XXXX-0X', 'January to September' ];
+		yield 'Month only' => [ 'XXXX-12-XX', 'December of an unknown year' ];
+		yield 'Day only' => [ 'XXXX-XX-12', 'Day 12 of an unknown month and year' ];
+		yield 'Month and day' => [ 'XXXX-12-11', 'December 11 of an unknown year' ];
+		yield 'Year and day' => [ '2020-XX-11', 'Day 11 of an unknown month in 2020' ];
+		yield 'Month in the second ten' => [ '1985-1X', 'October–December 1985' ];
+		yield 'Month in the first ten' => [ '1985-0X', 'January–September 1985' ];
+		yield 'Day in the second ten' => [ '1985-04-1X', 'April 10–19, 1985' ];
+		yield 'Day in the first ten' => [ '1985-04-0X', 'April 1–9, 1985' ];
+		yield 'Day in the fourth ten of a 30-day month' => [ '1985-04-3X', 'April 30, 1985' ];
+		yield 'Known day of a month in the second ten' => [ '1985-1X-15', 'Day 15 of October–December 1985' ];
+		yield 'Known day of a month in the second ten of an unknown year' => [ 'XXXX-1X-15', 'Day 15 of October–December of an unknown year' ];
+		yield 'Known day of a month in the second ten of a decade' => [ '197X-1X-15', 'Day 15 of October–December 1970s' ];
+		yield 'Day in the second ten of a month in the second ten' => [ '1985-1X-1X', 'Day 10–19 of October–December 1985' ];
+		yield 'Day in the first ten of a month in the second ten of an unknown year' => [ 'XXXX-1X-0X', 'Day 1–9 of October–December of an unknown year' ];
+		yield 'Day in the third ten of a month in the second ten of a decade' => [ '197X-1X-2X', 'Day 20–29 of October–December 1970s' ];
+		yield 'Day in the second ten of an unknown month' => [ '1985-XX-1X', 'Day 10–19 of an unknown month in 1985' ];
+		yield 'Day in the fourth ten of a month in the first ten' => [ '1985-0X-3X', 'January, March, May, July or August 30–31, or April, June or September 30, 1985' ];
+		yield 'Day in the third ten of February in a decade' => [ '197X-02-2X', 'February 20–29, 1970s' ];
+		yield 'Day in the third ten of February in a century year that is not a leap year' => [ '1900-02-2X', 'February 20–28, 1900' ];
+		yield 'Uncertain month in the second ten' => [ '1985-1X?', 'Maybe October–December 1985 (date is uncertain)' ];
+		yield 'Approximate year of a month in the first ten' => [ '1985~-0X', 'January–September 1985 (year is approximate)' ];
+		yield 'Uncertain day in the first ten' => [ '1985-04-?0X', 'April 1–9, 1985 (day is uncertain)' ];
+		yield 'Day in the first ten of an unknown month and year' => [ 'XXXX-XX-0X', 'Day 1–9 of an unknown month and year' ];
+		yield 'Month in the first ten of an unknown year' => [ 'XXXX-0X', 'January–September of an unknown year' ];
 		yield 'Month with an unspecified first digit' => [ '1985-X5', 'May 1985' ];
 		yield 'Month with an unspecified first digit allowing two months' => [ '1985-X1', 'January or November 1985' ];
 		yield 'Month with an unspecified first digit allowing only October' => [ '2000-X0', 'October 2000' ];
 		yield 'Uncertain month with an unspecified first digit' => [ '1985-?X1', 'January or November 1985 (month is uncertain)' ];
-		yield 'Known day of a month with an unspecified first digit' => [ '1985-X1-05', '5th of January or November, 1985' ];
-		yield 'Day that only one of the months an unspecified first digit allows has' => [ '2000-X2-30', 'December 30th, 2000' ];
-		yield 'Days in the fourth ten that only one of the months an unspecified first digit allows has' => [ '2000-X2-3X', 'December 30th to 31st, 2000' ];
-		yield 'Day with an unspecified first digit' => [ '1985-04-X5', '5th, 15th or 25th of April, 1985' ];
-		yield 'Day with an unspecified first digit that a 30-day month has three of' => [ '1985-04-X1', '1st, 11th or 21st of April, 1985' ];
-		yield 'Day and month with an unspecified first digit' => [ '1985-X1-X5', '5th, 15th or 25th of January or November, 1985' ];
-		yield 'Day that only some of the months in the first ten have' => [ '2000-0X-31', '31st of January, March, May, July or August, 2000' ];
-		yield 'Days with an unspecified first digit, each month with the days it has' => [ '1985-X1-X1', '1st, 11th, 21st or 31st of January, or 1st, 11th or 21st of November, 1985' ];
-		yield 'Days with an unspecified first digit of an unknown year, each month with the days it has' => [ 'XXXX-X1-X1', '1st, 11th, 21st or 31st of January, or 1st, 11th or 21st of November' ];
-		yield 'February without its 29th in a year that is not a leap year' => [ '1985-X2-X9', '9th or 19th of February, or 9th, 19th or 29th of December, 1985' ];
-		yield 'February with its 29th in a leap year' => [ '2000-X2-X9', '9th, 19th or 29th of February or December, 2000' ];
-		yield 'Day with an unspecified first digit of an unknown month' => [ '1985-XX-X1', '1st, 11th, 21st or 31st of unknown month, 1985' ];
-		yield 'Day with an unspecified first digit of an unknown month and year' => [ 'XXXX-XX-X5', '5th, 15th or 25th' ];
+		yield 'Known day of a month with an unspecified first digit' => [ '1985-X1-05', 'Day 5 of January or November 1985' ];
+		yield 'Day that only one of the months an unspecified first digit allows has' => [ '2000-X2-30', 'December 30, 2000' ];
+		yield 'Days in the fourth ten that only one of the months an unspecified first digit allows has' => [ '2000-X2-3X', 'December 30–31, 2000' ];
+		yield 'Day with an unspecified first digit' => [ '1985-04-X5', 'April 5, 15 or 25, 1985' ];
+		yield 'Day with an unspecified first digit that a 30-day month has three of' => [ '1985-04-X1', 'April 1, 11 or 21, 1985' ];
+		yield 'Day and month with an unspecified first digit' => [ '1985-X1-X5', 'Day 5, 15 or 25 of January or November 1985' ];
+		yield 'Day that only some of the months in the first ten have' => [ '2000-0X-31', 'Day 31 of January, March, May, July or August 2000' ];
+		yield 'Days with an unspecified first digit, each month with the days it has' => [ '1985-X1-X1', 'January 1, 11, 21 or 31, or November 1, 11 or 21, 1985' ];
+		yield 'Days with an unspecified first digit of an unknown year, each month with the days it has' => [ 'XXXX-X1-X1', 'January 1, 11, 21 or 31, or November 1, 11 or 21 of an unknown year' ];
+		yield 'February without its 29 in a year that is not a leap year' => [ '1985-X2-X9', 'February 9 or 19, or December 9, 19 or 29, 1985' ];
+		yield 'February with its 29 in a leap year' => [ '2000-X2-X9', 'Day 9, 19 or 29 of February or December 2000' ];
+		yield 'Day with an unspecified first digit of an unknown month' => [ '1985-XX-X1', 'Day 1, 11, 21 or 31 of an unknown month in 1985' ];
+		yield 'Day with an unspecified first digit of an unknown month and year' => [ 'XXXX-XX-X5', 'Day 5, 15 or 25 of an unknown month and year' ];
 		yield 'Unspecified year decade' => [ '197X', 'Some year in the 1970s (decade)' ];
 		yield 'Unspecified year century ' => [ '19XX', 'Some year in the 1900s (century)' ];
 		yield 'Unspecified year millennium' => [ '1XXX', 'Some year in the 1000s (millennium)' ];
@@ -93,61 +100,65 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
-		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – year 999' ];
+		yield 'Unspecified millennium of year 0' => [ '0XXX', '1 BCE – 999 CE' ];
+		yield 'Unspecified decade of years 10 to 99' => [ '004X', 'Some year in the 40s CE (decade)' ];
 		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
-		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – year 901 BCE' ];
-		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
+		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – 901 BCE' ];
+		yield 'Fully unspecified year' => [ 'XXXX', 'An unknown year' ];
 
 		yield 'Year with significant digits' => [ '1950S2', 'Some year between 1900 and 1999, estimated to be 1950' ];
 		yield 'Year before the Common Era with significant digits' => [ '-1950S2', 'Some year between 2000 BCE and 1901 BCE, estimated to be 1951 BCE' ];
-		yield 'Year below 1000 with significant digits, without a word for year' => [ '0950S2', 'Some year between 900 and 999, estimated to be 950' ];
-		yield 'Year 0 with significant digits, estimated to be 1 BCE' => [ '0000S1', 'Some year between 1 BCE and 999, estimated to be 1 BCE' ];
+		yield 'Year below 1000 with significant digits' => [ '0950S2', 'Some year between 900 and 999, estimated to be 950' ];
+		yield 'Year 0 with significant digits, estimated to be 1 BCE' => [ '0000S1', 'Some year between 1 BCE and 999 CE, estimated to be 1 BCE' ];
 
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
-		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9th, 2021' ];
-		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer (Northern Hemisphere) 2012' ];
+		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9, 2021' ];
+		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer 2012 (Northern Hemisphere)' ];
 		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 (date is approximate) to maybe 1990 (date is uncertain)' ];
+		yield 'Interval from a year before year 1' => [ '-0044/0014', '45 BCE to 14 CE' ];
+		yield 'Interval from a decade of years 10 to 99' => [ '004X/0060', '40s CE to 60 CE' ];
+		yield 'Interval from a year read as year 0' => [ 'X000/2000', '1 BCE to 2000 CE' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
 		yield 'Interval with open start' => [ '../2021', '2021 or earlier' ];
 		yield 'Interval with unknown end' => [ '2019/', 'From 2019 to unknown' ];
 		yield 'Interval with unknown start' => [ '/2021', 'From unknown to 2021' ];
 
-		yield 'Entire full date approximate' => [ '2019-04-01~', 'Circa April 1st, 2019 (date is approximate)' ];
-		yield 'Entire full date uncertain' => [ '2019-04-01?', 'Maybe April 1st, 2019 (date is uncertain)' ];
-		yield 'Entire full date uncertain, verbose notation' => [ '?2019-?04-?01', 'Maybe April 1st, 2019 (date is uncertain)' ];
+		yield 'Entire full date approximate' => [ '2019-04-01~', 'Circa April 1, 2019 (date is approximate)' ];
+		yield 'Entire full date uncertain' => [ '2019-04-01?', 'Maybe April 1, 2019 (date is uncertain)' ];
+		yield 'Entire full date uncertain, verbose notation' => [ '?2019-?04-?01', 'Maybe April 1, 2019 (date is uncertain)' ];
 		yield 'Entire date uncertain, without day' => [ '2023-01?', 'Maybe January 2023 (date is uncertain)' ];
 		yield 'Entire date uncertain, only day and month' => [ '?2023-?01', 'Maybe January 2023 (date is uncertain)' ];
 
-		yield 'Only day uncertain' => [ '2023-01-?14', 'January 14th, 2023 (day is uncertain)' ];
-		yield 'Only month uncertain' => [ '2023-?01-14', 'January 14th, 2023 (month is uncertain)' ];
-		yield 'Only year uncertain' => [ '?2023-01-14', 'January 14th, 2023 (year is uncertain)' ];
-		yield 'Only year uncertain and approximate' => [ '%2004-06-11', 'June 11th, 2004 (year is uncertain and approximate)' ];
-		yield 'Only month approximate' => [ '2023-~01-14', 'January 14th, 2023 (month is approximate)' ];
-		yield 'Only month uncertain and approximate' => [ '2023-%01-14', 'January 14th, 2023 (month is uncertain and approximate)' ];
+		yield 'Only day uncertain' => [ '2023-01-?14', 'January 14, 2023 (day is uncertain)' ];
+		yield 'Only month uncertain' => [ '2023-?01-14', 'January 14, 2023 (month is uncertain)' ];
+		yield 'Only year uncertain' => [ '?2023-01-14', 'January 14, 2023 (year is uncertain)' ];
+		yield 'Only year uncertain and approximate' => [ '%2004-06-11', 'June 11, 2004 (year is uncertain and approximate)' ];
+		yield 'Only month approximate' => [ '2023-~01-14', 'January 14, 2023 (month is approximate)' ];
+		yield 'Only month uncertain and approximate' => [ '2023-%01-14', 'January 14, 2023 (month is uncertain and approximate)' ];
 
 		yield 'Year approximate' => [ '2019~', 'Circa 2019 (date is approximate)' ];
 		yield 'Year uncertain' => [ '2019?', 'Maybe 2019 (date is uncertain)' ];
 		yield 'Year uncertain approximation' => [ '2019%', 'Maybe circa 2019 (date is uncertain and approximate)' ];
 
-		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1st, 1985 (month is uncertain and approximate, and day is uncertain)' ];
-		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1st, 1985 (date is uncertain and approximate)' ];
-		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1st, 1985 (date is uncertain and approximate)' ];
-		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11th, 2004 (year is approximate, and month is approximate)' ];
-		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11th, 2004 (year is uncertain, and day is approximate)' ];
-		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1st, 1985 (year is approximate, month is uncertain and approximate, and day is uncertain)' ];
+		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1, 1985 (month is uncertain and approximate, and day is uncertain)' ];
+		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
+		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
+		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11, 2004 (year is approximate, and month is approximate)' ];
+		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11, 2004 (year is uncertain, and day is approximate)' ];
+		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate, and day is uncertain)' ];
 
-		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', '23:20:30 UTC April 12th, 1985' ];
-		yield 'Time with local time' => [ '1985-04-12T23:20:30', '23:20:30 (local time) April 12th, 1985' ];
-		yield 'Time with positive UTC' => [ '1985-04-12T23:20:30+04', '23:20:30 UTC+4 April 12th, 1985' ];
-		yield 'Time with negative UTC' => [ '1985-04-12T23:20:30-04', '23:20:30 UTC-4 April 12th, 1985' ];
-		yield 'Time with UTC+4:30' => [ '1985-04-12T23:20:30+04:30', '23:20:30 UTC+4:30 April 12th, 1985' ];
-		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', '23:20:30 UTC-11:45 April 12th, 1985' ];
-		yield 'Time with UTC+00:05' => [ '1985-04-12T23:20:30+00:05', '23:20:30 UTC+0:05 April 12th, 1985' ];
+		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', '23:20:30 UTC April 12, 1985' ];
+		yield 'Time with local time' => [ '1985-04-12T23:20:30', '23:20:30 (local time) April 12, 1985' ];
+		yield 'Time with positive UTC' => [ '1985-04-12T23:20:30+04', '23:20:30 UTC+4 April 12, 1985' ];
+		yield 'Time with negative UTC' => [ '1985-04-12T23:20:30-04', '23:20:30 UTC-4 April 12, 1985' ];
+		yield 'Time with UTC+4:30' => [ '1985-04-12T23:20:30+04:30', '23:20:30 UTC+4:30 April 12, 1985' ];
+		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', '23:20:30 UTC-11:45 April 12, 1985' ];
+		yield 'Time with UTC+00:05' => [ '1985-04-12T23:20:30+00:05', '23:20:30 UTC+0:05 April 12, 1985' ];
 
-		yield 'Time with leading zeroes' => [ '1985-04-12T01:02:03Z', '01:02:03 UTC April 12th, 1985' ];
-		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC April 12th, 1985' ];
+		yield 'Time with leading zeroes' => [ '1985-04-12T01:02:03Z', '01:02:03 UTC April 12, 1985' ];
+		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC April 12, 1985' ];
 	}
 
 	#[DataProvider( 'humanizationProvider' )]
@@ -174,6 +185,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'One date' => [ '[1985]', 'One of these: 1985' ];
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
+		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
 		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];
@@ -188,12 +200,12 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Open start one month of a set' => [ '[..1975-03]', 'March 1975 or an earlier month' ];
 		yield 'Open end one month of a set' => [ '[1967-11..]', 'November 1967 or a later month' ];
 
-		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11th, 1975; and all earlier dates' ];
-		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11th, 1975; and all later dates' ];
-		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26th, 1975; or an earlier date' ];
-		yield 'Open start month in the first ten of a set' => [ '[..1985-0X]', 'January to September 1985 or an earlier month' ];
-		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1st to 9th, 1985; or an earlier date' ];
-		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26th, 1967; or a later date' ];
+		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11, 1975; and all earlier dates' ];
+		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11, 1975; and all later dates' ];
+		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26, 1975; or an earlier date' ];
+		yield 'Open start month in the first ten of a set' => [ '[..1985-0X]', 'January–September 1985 or an earlier month' ];
+		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1–9, 1985; or an earlier date' ];
+		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26, 1967; or a later date' ];
 
 		yield 'Open start all seasons included' => [ '{..1987-21}', 'Spring 1987 and all earlier seasons' ];
 		yield 'Open end all seasons included' => [ '{2005-22..}', 'Summer 2005 and all later seasons' ];
@@ -202,10 +214,10 @@ class EnglishHumanizationTest extends TestCase {
 
 		yield 'All years range' => [ '{2020..2022}', 'All years from 2020 to 2022' ];
 		yield 'All months range' => [ '{2020-01..2020-03}', 'All months from January 2020 to March 2020' ];
-		yield 'All days range' => [ '{2020-01-01..2021-03-22}', 'All days from January 1st, 2020 to March 22nd, 2021' ];
+		yield 'All days range' => [ '{2020-01-01..2021-03-22}', 'All days from January 1, 2020 to March 22, 2021' ];
 		yield 'All days range within a month' => [
 			'{2020-01-01..2020-01-05}',
-			'All days from January 1st, 2020 to January 5th, 2020'
+			'All days from January 1, 2020 to January 5, 2020'
 		];
 		yield 'All years range after the int range of timestamps' => [
 			'{Y1E15..Y2E15}',
@@ -214,7 +226,7 @@ class EnglishHumanizationTest extends TestCase {
 
 		yield 'One year range' => [ '[1000..4242]', '1000, 4242 or a year in between' ];
 		yield 'One month range' => [ '[2020-03..2022-01]', 'March 2020, January 2022 or a month in between' ];
-		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
+		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'January 1, 1000, April 20, 4242 or a day in between' ];
 		yield 'Range from a year to the same year' => [ '{1984,1985..1985}', '1984 and 1985' ];
 		
 		// yield 'Plural' => [ '1985-XX-01', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
@@ -223,9 +235,9 @@ class EnglishHumanizationTest extends TestCase {
 	public function testStructuredSetHumanization(): void {
 		$this->assertSame(
 			[
-				'December 31st, 1983; and all earlier dates',
-				'All days from October 10th, 1984 to November 1st, 1984',
-				'November 5th, 1984; and all later dates'
+				'December 31, 1983; and all earlier dates',
+				'All days from October 10, 1984 to November 1, 1984',
+				'November 5, 1984; and all later dates'
 			],
 			$this->getStructuredHumanization( '{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}' )
 		);

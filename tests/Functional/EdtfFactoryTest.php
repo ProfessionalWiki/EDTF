@@ -10,7 +10,6 @@ use EDTF\Model\Season;
 use EDTF\Model\Set;
 use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
-use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( EdtfFactory::class )]
@@ -31,46 +30,6 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
-	#[DataProvider( 'englishHumanizationProvider' )]
-	public function testHumanizationInEnglishHasEnglishOrdinals(
-		string $languageCode,
-		string $fallbackLanguageCode
-	): void {
-		$this->assertSame(
-			'April 12th, 1985 to May 1986',
-			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
-				EdtfFactory::newParser()->parse( '1985-04-12/1986-05' )->getEdtfValue()
-			)
-		);
-	}
-
-	/**
-	 * @return iterable<array{string, string}>
-	 */
-	public static function englishHumanizationProvider(): iterable {
-		yield 'English in capitals' => [ 'EN', 'en' ];
-		yield 'English with a region, which has no translations' => [ 'en-gb', 'en' ];
-		yield 'language and fallback language without translations' => [ '404', '405' ];
-	}
-
-	#[DataProvider( 'frenchHumanizationProvider' )]
-	public function testHumanizationInFrenchHasNoEnglishOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
-		$this->assertStringNotContainsString(
-			'12th',
-			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
-				new ExtDate( 1985, 4, 12 )
-			)
-		);
-	}
-
-	/**
-	 * @return iterable<array{string, string}>
-	 */
-	public static function frenchHumanizationProvider(): iterable {
-		yield 'French with an English fallback' => [ 'fr', 'en' ];
-		yield 'language without translations with a French fallback' => [ 'en-gb', 'fr' ];
-	}
-
 	public function testNewValidator(): void {
 		$this->assertTrue( EdtfFactory::newValidator()->isValidEdtf( '2021-02-15' ) );
 		$this->assertFalse( EdtfFactory::newValidator()->isValidEdtf( '~[,,_,,]:3' ) );
@@ -82,7 +41,7 @@ class EdtfFactoryTest extends TestCase {
 	}
 
 	public function testStructuredHumanizerHumanizesInItsLanguage(): void {
-		$date = new ExtDate( 1985, 4, 3 );
+		$date = new ExtDate( -1980 );
 
 		$this->assertSame(
 			EdtfFactory::newHumanizerForLanguage( 'fr' )->humanize( $date ),
@@ -100,8 +59,8 @@ class EdtfFactoryTest extends TestCase {
 
 		$this->assertSame(
 			[
-				'February 14th, 2021',
-				'February 15th, 2021',
+				'February 14, 2021',
+				'February 15, 2021',
 			],
 			$humanizer->humanize(
 				new Set(

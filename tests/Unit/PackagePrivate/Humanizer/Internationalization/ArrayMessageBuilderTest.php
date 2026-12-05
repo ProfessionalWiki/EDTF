@@ -30,6 +30,14 @@ class ArrayMessageBuilderTest extends TestCase {
 		$this->assertSame( 'Right result', $builder->buildMessage( 'right-key' ) );
 	}
 
+	public function testHasTheMessageOfItsKey(): void {
+		$this->assertTrue( $this->newBuilder( [ 'key' => 'message' ] )->has( 'key' ) );
+	}
+
+	public function testLacksTheMessageOfAnotherKey(): void {
+		$this->assertFalse( $this->newBuilder( [ 'key' => 'message' ] )->has( 'another-key' ) );
+	}
+
 	public function testEachParameterTakesItsArgument(): void {
 		$this->assertSame(
 			'This was written by Jeroen De Dauw on 2021-02-21 (2021-02-21)',

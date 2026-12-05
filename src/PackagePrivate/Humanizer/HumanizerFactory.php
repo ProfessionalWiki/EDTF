@@ -7,9 +7,6 @@ namespace EDTF\PackagePrivate\Humanizer;
 use EDTF\Humanizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
-use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
-use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
-use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
 use EDTF\StructuredHumanizer;
 
 final class HumanizerFactory {
@@ -20,7 +17,15 @@ final class HumanizerFactory {
 	 * A language that lacks one takes the English message, so that it still humanizes in its own words rather than in
 	 * the next language
 	 */
-	private const OPTIONAL_MESSAGES_WITHOUT_WORDS = [ 'edtf-qualified-date', 'edtf-year-range' ];
+	private const OPTIONAL_MESSAGES_WITHOUT_WORDS = [
+		'edtf-qualified-date',
+		'edtf-year-range',
+		'edtf-date-year',
+		'edtf-day-number',
+		'edtf-month-range',
+		'edtf-day-range',
+		'edtf-list',
+	];
 
 	/**
 	 * @param array<string, array<string, string>> $translations Messages by language code, in lookup order
@@ -45,29 +50,16 @@ final class HumanizerFactory {
 		$capitalizer = new Capitalizer( $languageCode );
 
 		return new PrivateStructuredHumanizer(
-			$this->newLanguageHumanizerWith( $languageCode, $messageBuilder, $capitalizer ),
+			new InternationalizedHumanizer( $messageBuilder, $capitalizer ),
 			$messageBuilder,
 			$capitalizer
 		);
 	}
 
 	private function newLanguageHumanizer( string $languageCode ): InternationalizedHumanizer {
-		return $this->newLanguageHumanizerWith(
-			$languageCode,
+		return new InternationalizedHumanizer(
 			$this->newMessageBuilder( $languageCode ),
 			new Capitalizer( $languageCode )
-		);
-	}
-
-	private function newLanguageHumanizerWith(
-		string $languageCode,
-		ArrayMessageBuilder $messageBuilder,
-		Capitalizer $capitalizer
-	): InternationalizedHumanizer {
-		return new InternationalizedHumanizer(
-			$messageBuilder,
-			$this->getLanguageStrategy( $languageCode ),
-			$capitalizer
 		);
 	}
 
@@ -78,17 +70,6 @@ final class HumanizerFactory {
 				array_flip( self::OPTIONAL_MESSAGES_WITHOUT_WORDS )
 			)
 		);
-	}
-
-	private function getLanguageStrategy( string $languageCode ): LanguageStrategy {
-		return match ( $this->baseLanguageCode( $languageCode ) ) {
-			'en' => new EnglishStrategy(),
-			default => new DefaultStrategy(),
-		};
-	}
-
-	private function baseLanguageCode( string $languageCode ): string {
-		return explode( '-', $languageCode )[0];
 	}
 
 }

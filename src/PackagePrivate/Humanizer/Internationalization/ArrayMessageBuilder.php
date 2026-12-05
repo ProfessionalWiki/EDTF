@@ -89,4 +89,9 @@ final class ArrayMessageBuilder implements MessageBuilder {
 		) ?? throw new RuntimeException( preg_last_error_msg() );
 	}
 
+	#[Override]
+	public function has( string $messageKey ): bool {
+		return array_key_exists( $messageKey, $this->messages );
+	}
+
 }
