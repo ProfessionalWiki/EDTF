@@ -469,13 +469,10 @@ final class InternationalizedHumanizer implements Humanizer {
 			return $this->humanizeSingleYear( $year );
 		}
 
-		$yearStr = $this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit );
-
-		if ( $year < 1000 ) {
-			return $this->message( 'edtf-year-short', $yearStr );
-		}
-
-		return $yearStr;
+		return $this->withWordForShortYear(
+			$year,
+			$this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit )
+		);
 	}
 
 	private function humanizeSingleYear( int $year ): string {
@@ -487,11 +484,11 @@ final class InternationalizedHumanizer implements Humanizer {
 			return $this->message( 'edtf-bc-year-short', $this->numberBeforeCommonEra( $year ) );
 		}
 
-		if ( $year < 1000 ) {
-			return $this->message( 'edtf-year-short', (string)$year );
-		}
+		return $this->withWordForShortYear( $year, (string)$year );
+	}
 
-		return (string)$year;
+	private function withWordForShortYear( int $year, string $humanizedYear ): string {
+		return $year < 1000 ? $this->message( 'edtf-year-short', $humanizedYear ) : $humanizedYear;
 	}
 
 	private function withUnspecifiedLastDigits( string $year, UnspecifiedDigit $unspecifiedDigit ): string {
@@ -646,14 +643,10 @@ final class InternationalizedHumanizer implements Humanizer {
 			);
 		}
 
-		if ( $interval->hasUnknownStart() ) {
-			return $this->message(
-				'edtf-interval-unknown-start',
-				$this->humanizeWithinPhrase( $interval->getEndDate() )
-			);
-		}
-
-		return '';
+		return $this->message(
+			'edtf-interval-unknown-start',
+			$this->humanizeWithinPhrase( $interval->getEndDate() )
+		);
 	}
 
 	private function humanizeDateTime( ExtDateTime $dateTime ): string {
