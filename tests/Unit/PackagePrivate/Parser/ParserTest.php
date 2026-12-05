@@ -41,6 +41,28 @@ class ParserTest extends TestCase {
 		yield 'fully unspecified year' => [ 'XXXX-21', 0 ];
 	}
 
+	#[DataProvider( 'dateYearProvider' )]
+	public function testDateYearReadsItsUnspecifiedDigitsAsZero( string $edtf, int $year ): void {
+		$date = ( new Parser() )->createEdtf( $edtf );
+
+		$this->assertInstanceOf( ExtDate::class, $date );
+		$this->assertSame( $year, $date->getYear() );
+	}
+
+	/**
+	 * @return iterable<array{string, int}>
+	 */
+	public static function dateYearProvider(): iterable {
+		yield 'year with unspecified last digits, before a month' => [ '19XX-12', 1900 ];
+		yield 'fully unspecified year' => [ 'XXXX', 0 ];
+		yield 'fully unspecified year and month' => [ 'XXXX-XX', 0 ];
+		yield 'fully unspecified year and month and day' => [ 'XXXX-XX-XX', 0 ];
+		yield 'fully unspecified year before a month in the first ten' => [ 'XXXX-0X', 0 ];
+		yield 'fully unspecified year before a month in the second ten' => [ 'XXXX-1X', 0 ];
+		yield 'fully unspecified year before a month' => [ 'XXXX-12', 0 ];
+		yield 'fully unspecified year before a month and day' => [ 'XXXX-12-25', 0 ];
+	}
+
 	#[DataProvider( 'invalidEdtfProvider' )]
 	public function testInvalidEdtfIsRejectedWithItsMessage( string $input, string $message ): void {
 		$this->assertSame( $message, $this->rejectionMessageFor( $input ) );

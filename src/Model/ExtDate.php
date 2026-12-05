@@ -87,33 +87,22 @@ class ExtDate implements EdtfValue, HasPrecision {
 
 	#[Override]
 	public function getMin(): int {
-		$year = $this->yearWithUnspecifiedDigitsAsZero();
-
-		if ( $year === null || $this->unspecifiedDigit->unspecified() ) {
+		if ( $this->year === null || $this->unspecifiedDigit->unspecified() ) {
 			return Calendar::startOfDay( ...$this->possibleDates()->earliest() );
 		}
 
-		return Calendar::startOfDay( $year, $this->month ?? 1, $this->day ?? 1 );
+		return Calendar::startOfDay( $this->year, $this->month ?? 1, $this->day ?? 1 );
 	}
 
 	#[Override]
 	public function getMax(): int {
-		$year = $this->yearWithUnspecifiedDigitsAsZero();
-
-		if ( $year === null || $this->unspecifiedDigit->unspecified() ) {
+		if ( $this->year === null || $this->unspecifiedDigit->unspecified() ) {
 			return Calendar::endOfDay( ...$this->possibleDates()->latest() );
 		}
 
 		$month = $this->month ?? 12;
 
-		return Calendar::endOfDay( $year, $month, $this->day ?? Calendar::daysInMonth( $year, $month ) );
-	}
-
-	/**
-	 * A fully unspecified year is null when the date has a month or day
-	 */
-	private function yearWithUnspecifiedDigitsAsZero(): ?int {
-		return $this->unspecifiedDigit->fullyUnspecifiedYear() ? 0 : $this->year;
+		return Calendar::endOfDay( $this->year, $month, $this->day ?? Calendar::daysInMonth( $this->year, $month ) );
 	}
 
 	/**
@@ -154,10 +143,9 @@ class ExtDate implements EdtfValue, HasPrecision {
 	 * @return int[] The year with its unspecified digits read as 0, and as 9
 	 */
 	private function possibleYears(): array {
-		$yearWithZeros = $this->yearWithUnspecifiedDigitsAsZero();
-		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $yearWithZeros;
+		$yearWithNines = $this->unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $this->year;
 
-		return [ $yearWithZeros ?? 0, $yearWithNines ?? 9999 ];
+		return [ $this->year ?? 0, $yearWithNines ?? 9999 ];
 	}
 
 	/**
@@ -221,6 +209,10 @@ class ExtDate implements EdtfValue, HasPrecision {
 		return $this->unspecifiedDigit;
 	}
 
+	/**
+	 * @return ?int With its unspecified digits read as 0, as in 1900 for 19XX and 0 for XXXX-12, or null for a date
+	 * built without a year but with a month or day
+	 */
 	public function getYear(): ?int {
 		return $this->year;
 	}
@@ -256,7 +248,6 @@ class ExtDate implements EdtfValue, HasPrecision {
 	}
 
 	public function iso8601(): string {
-		// A fully unspecified year, such as XXXX, is stored as 0 when the date has no month or day
 		if ( $this->year === null || $this->unspecifiedDigit->fullyUnspecifiedYear() ) {
 			return '';
 		}

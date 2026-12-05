@@ -129,7 +129,7 @@ final class Parser {
 
 	private function buildSeason( ParsedDate $date ): Season {
 		return new Season(
-			$date->yearWithUnspecifiedDigitsAsZero() ?? 0,
+			$date->yearWithUnspecifiedDigitsAsZero(),
 			(int)$date->season(),
 			$this->buildUnspecifiedDigit( $date )
 		);
