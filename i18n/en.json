@@ -223,11 +223,11 @@
 	"edtf-inline-all-of-these": "All of these: $1",
 	"edtf-inline-one-of-these": "One of these: $1",
 
-	"edtf-set-range-all-year": "all years from $1 to $2",
-	"edtf-set-range-all-month": "all months from $1 to $2",
-	"edtf-set-range-all-day": "all days from $1 to $2",
+	"edtf-set-all-years": "all years from $1 $2",
+	"edtf-set-all-months": "all months from $1 $2",
+	"edtf-set-all-days": "all days from $1 $2",
 
-	"edtf-set-range-one-year": "$1, $2 or a year in between",
-	"edtf-set-range-one-month": "$1, $2 or a month in between",
-	"edtf-set-range-one-day": "$1, $2 or a day in between"
+	"edtf-set-one-year": "a year from $1 $2",
+	"edtf-set-one-month": "a month from $1 $2",
+	"edtf-set-one-day": "a day from $1 $2"
 }

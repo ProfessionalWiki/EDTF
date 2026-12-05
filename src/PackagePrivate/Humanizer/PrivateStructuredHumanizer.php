@@ -6,6 +6,7 @@ namespace EDTF\PackagePrivate\Humanizer;
 
 use EDTF\EdtfValue;
 use EDTF\HumanizationResult;
+use EDTF\Model\ExtDate;
 use EDTF\Model\Set;
 use EDTF\Model\SetElement;
 use EDTF\Model\SetElement\OpenSetElement;
@@ -17,6 +18,18 @@ use EDTF\StructuredHumanizer;
 use Override;
 
 final class PrivateStructuredHumanizer implements StructuredHumanizer {
+
+	private const ALL_OF_RANGE_MESSAGES = [
+		ExtDate::PRECISION_YEAR => 'edtf-set-all-years',
+		ExtDate::PRECISION_MONTH => 'edtf-set-all-months',
+		ExtDate::PRECISION_DAY => 'edtf-set-all-days',
+	];
+
+	private const ONE_OF_RANGE_MESSAGES = [
+		ExtDate::PRECISION_YEAR => 'edtf-set-one-year',
+		ExtDate::PRECISION_MONTH => 'edtf-set-one-month',
+		ExtDate::PRECISION_DAY => 'edtf-set-one-day',
+	];
 
 	public function __construct(
 		private readonly InternationalizedHumanizer $humanizer,
@@ -122,12 +135,13 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 			return $this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart(), $withCommonEra );
 		}
 
-		$precisionSuffix = $rangeSetElement->getStart()->precisionAsString();
+		$precision = $rangeSetElement->getStart()->precision();
 
-		return $this->message(
-			'edtf-set-range-' . ( $isAllMembers ? 'all' : 'one' ) . '-' . $precisionSuffix,
-			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart(), $withCommonEra ),
-			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getEnd(), $withCommonEra )
+		return $this->humanizer->humanizeRange(
+			$isAllMembers ? self::ALL_OF_RANGE_MESSAGES[$precision] : self::ONE_OF_RANGE_MESSAGES[$precision],
+			$rangeSetElement->getStart(),
+			$rangeSetElement->getEnd(),
+			$withCommonEra
 		);
 	}
 

@@ -232,9 +232,9 @@ class EnglishHumanizationTest extends TestCase {
 			'All years from 1000000000000000 to 2000000000000000'
 		];
 
-		yield 'One year range' => [ '[1000..4242]', '1000, 4242 or a year in between' ];
-		yield 'One month range' => [ '[2020-03..2022-01]', 'March 2020, January 2022 or a month in between' ];
-		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'January 1, 1000, April 20, 4242 or a day in between' ];
+		yield 'One year range' => [ '[1000..4242]', 'A year from 1000 to 4242' ];
+		yield 'One month range' => [ '[2020-03..2022-01]', 'A month from March 2020 to January 2022' ];
+		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'A day from January 1, 1000 to April 20, 4242' ];
 		yield 'Range from a year to the same year' => [ '{1984,1985..1985}', '1984 and 1985' ];
 		
 		// yield 'Plural' => [ '1985-XX-01', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
