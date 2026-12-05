@@ -8,11 +8,13 @@ use EDTF\EdtfFactory;
 use EDTF\Model\ExtDate;
 use EDTF\Model\Season;
 use EDTF\Model\Set;
+use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( EdtfFactory::class )]
+#[CoversClass( HumanizerFactory::class )]
 class EdtfFactoryTest extends TestCase {
 
 	public function testHumanizationEnglish(): void {
@@ -77,6 +79,15 @@ class EdtfFactoryTest extends TestCase {
 	public function testNewParser(): void {
 		$this->assertTrue( EdtfFactory::newParser()->parse( '2021-02-15' )->isValid() );
 		$this->assertFalse( EdtfFactory::newParser()->parse( '~[,,_,,]:3' )->isValid() );
+	}
+
+	public function testStructuredHumanizerHumanizesInItsLanguage(): void {
+		$date = new ExtDate( 1985, 4, 3 );
+
+		$this->assertSame(
+			EdtfFactory::newHumanizerForLanguage( 'fr' )->humanize( $date ),
+			EdtfFactory::newStructuredHumanizerForLanguage( 'fr' )->humanize( $date )->getSimpleHumanization()
+		);
 	}
 
 	public function testNewStructuredHumanizer(): void {

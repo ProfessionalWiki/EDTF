@@ -4,15 +4,9 @@ declare( strict_types = 1 );
 
 namespace EDTF;
 
-use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
-use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
+use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFileLoader;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\LoaderException;
-use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
-use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
-use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
-use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
-use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
 use EDTF\PackagePrivate\SaneParser;
 use EDTF\PackagePrivate\Validator;
 
@@ -36,19 +30,18 @@ class EdtfFactory {
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
 	): Humanizer {
-		return self::newInternationalizedHumanizer( self::loadTranslations( $languageCode, $fallbackLanguageCode ) );
+		return self::newHumanizerFactory( $languageCode, $fallbackLanguageCode )->newHumanizer();
 	}
 
 	public static function newStructuredHumanizerForLanguage(
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
 	): StructuredHumanizer {
-		$translations = self::loadTranslations( $languageCode, $fallbackLanguageCode );
+		return self::newHumanizerFactory( $languageCode, $fallbackLanguageCode )->newStructuredHumanizer();
+	}
 
-		return new PrivateStructuredHumanizer(
-			self::newInternationalizedHumanizer( $translations ),
-			self::newMessageBuilder( $translations )
-		);
+	private static function newHumanizerFactory( string $languageCode, string $fallbackLanguageCode ): HumanizerFactory {
+		return new HumanizerFactory( self::loadTranslations( $languageCode, $fallbackLanguageCode ) );
 	}
 
 	/**
@@ -60,7 +53,9 @@ class EdtfFactory {
 		$loader = new JsonFileLoader( __DIR__ . '/../i18n' );
 		$translations = [];
 
-		foreach ( array_unique( [ $languageCode, $fallbackLanguageCode, self::SOURCE_LANGUAGE_CODE ] ) as $code ) {
+		$codes = array_map( strtolower( ... ), [ $languageCode, $fallbackLanguageCode, self::SOURCE_LANGUAGE_CODE ] );
+
+		foreach ( array_unique( $codes ) as $code ) {
 			$messages = $loader->load( $code );
 
 			if ( $messages !== [] ) {
@@ -69,39 +64,5 @@ class EdtfFactory {
 		}
 
 		return $translations;
-	}
-
-	/**
-	 * @param array<string, array<string, string>> $translations
-	 */
-	private static function newInternationalizedHumanizer( array $translations ): InternationalizedHumanizer {
-		return new InternationalizedHumanizer(
-			self::newMessageBuilder( $translations ),
-			self::getLanguageStrategy( array_key_first( $translations ) ?? self::SOURCE_LANGUAGE_CODE )
-		);
-	}
-
-	/**
-	 * @param array<string, array<string, string>> $translations
-	 */
-	private static function newMessageBuilder( array $translations ): MessageBuilder {
-		$messages = [];
-
-		foreach ( $translations as $languageMessages ) {
-			$messages += $languageMessages;
-		}
-
-		return new ArrayMessageBuilder( $messages );
-	}
-
-	private static function getLanguageStrategy( string $languageCode ): LanguageStrategy {
-		return match ( self::baseLanguageCode( $languageCode ) ) {
-			'en' => new EnglishStrategy(),
-			default => new DefaultStrategy(),
-		};
-	}
-
-	private static function baseLanguageCode( string $languageCode ): string {
-		return strtolower( explode( '-', $languageCode )[0] );
 	}
 }
