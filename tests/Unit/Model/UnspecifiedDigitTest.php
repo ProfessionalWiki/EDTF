@@ -50,6 +50,23 @@ class UnspecifiedDigitTest extends TestCase {
 		$this->assertSame( 2, $u->getMonth() );
 	}
 
+	public function testDateWithoutXIsNotUnspecified(): void {
+		$this->assertFalse( ( new UnspecifiedDigit( '1985', '04', '12' ) )->unspecified() );
+	}
+
+	#[DataProvider( 'oneUnspecifiedPartProvider' )]
+	public function testDateWithXInOnePartIsUnspecified( string $year, ?string $month, ?string $day ): void {
+		$this->assertTrue( ( new UnspecifiedDigit( $year, $month, $day ) )->unspecified() );
+	}
+
+	/**
+	 * @return iterable<array{string, ?string, ?string}>
+	 */
+	public static function oneUnspecifiedPartProvider(): iterable {
+		yield 'year' => [ '198X', null, null ];
+		yield 'day' => [ '1985', '04', '1X' ];
+	}
+
 	public function testYearWithoutSpecifiedDigitIsFullyUnspecified(): void {
 		$this->assertTrue( ( new UnspecifiedDigit( 'XXXX' ) )->fullyUnspecifiedYear() );
 	}
@@ -85,6 +102,14 @@ class UnspecifiedDigitTest extends TestCase {
 
 	public function testDateWithoutADayHasNoDayDigits(): void {
 		$this->assertNull( ( new UnspecifiedDigit( '1985', '04' ) )->dayDigits() );
+	}
+
+	public function testDayWithUnspecifiedLastDigitHasOnlyItsLastDigitUnspecified(): void {
+		$this->assertTrue( ( new UnspecifiedDigit( '1985', '04', '1X' ) )->dayHasOnlyLastDigitUnspecified() );
+	}
+
+	public function testDayWithUnspecifiedFirstDigitDoesNotHaveOnlyItsLastDigitUnspecified(): void {
+		$this->assertFalse( ( new UnspecifiedDigit( '1985', '04', 'X1' ) )->dayHasOnlyLastDigitUnspecified() );
 	}
 
 	public function testFullyUnspecifiedDayDoesNotHaveOnlyItsLastDigitUnspecified(): void {

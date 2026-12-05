@@ -104,6 +104,12 @@ class InternationalizedHumanizerTest extends TestCase {
 		$this->assertBuilderCalledOnceWith( 'edtf-year-with-significant-digits', [ '1900', '1999', '1950' ] );
 	}
 
+	public function testSetIsNotHumanized(): void {
+		$set = EdtfFactory::newParser()->parse( '{1985,1990}' )->getEdtfValue();
+
+		$this->assertSame( '', $this->humanizer->humanize( $set ) );
+	}
+
 	private function assertHumanizes( string $expected, EdtfValue $input ): void {
 		$this->assertSame(
 			$expected,
