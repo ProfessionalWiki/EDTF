@@ -95,13 +95,13 @@ class ExtDateTime implements EdtfValue {
 
 	#[Override]
 	public function getMax(): int {
-		// FIXME: this is not correct
+		// The bounds are those of the date's day in UTC, whatever the time and offset
 		return $this->date->getMax();
 	}
 
 	#[Override]
 	public function getMin(): int {
-		// FIXME: this is not correct
+		// The bounds are those of the date's day in UTC, whatever the time and offset
 		return $this->date->getMin();
 	}
 

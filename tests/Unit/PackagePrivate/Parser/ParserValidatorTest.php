@@ -49,6 +49,7 @@ class ParserValidatorTest extends TestCase {
 	 */
 	public static function problemProvider(): iterable {
 		yield 'no year' => [ '?', 'In ?, the date needs a year such as 1985 or XXXX' ];
+		yield 'minus sign without a year' => [ '-', 'In -, the date needs a year such as 1985 or XXXX' ];
 		yield 'plus sign' => [ '+1985', 'In +1985, a year cannot have a plus sign' ];
 		yield 'three digits before a month' => [
 			'985-04',
@@ -103,6 +104,14 @@ class ParserValidatorTest extends TestCase {
 		yield 'day not in its month' => [
 			'1985-02-30',
 			'Day in 1985-02-30 is not in any month and year its digits allow'
+		];
+		yield 'day with X that February does not have' => [
+			'2004-02-3X',
+			'Day in 2004-02-3X is not in any month and year its digits allow'
+		];
+		yield 'leap day in years whose digits allow no leap year' => [
+			'19X1-02-29',
+			'Day in 19X1-02-29 is not in any month and year its digits allow'
 		];
 		yield 'time after a date with X' => [
 			'1985-04-1XT23:20:30',

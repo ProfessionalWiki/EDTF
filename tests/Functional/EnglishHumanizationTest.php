@@ -31,6 +31,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year only' => [ '1975', '1975' ];
 
 		yield 'Leading zeroes' => [ '0042', 'Year 42' ];
+		yield 'Year 999 with a word for year' => [ '0999', 'Year 999' ];
+		yield 'Year 1000 without a word for year' => [ '1000', '1000' ];
 		yield 'Year 0 as 1 BCE' => [ '0000', 'Year 1 BCE' ];
 		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
 		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
@@ -120,6 +122,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Only day uncertain' => [ '2023-01-?14', 'January 14th, 2023 (day is uncertain)' ];
 		yield 'Only month uncertain' => [ '2023-?01-14', 'January 14th, 2023 (month is uncertain)' ];
 		yield 'Only year uncertain' => [ '?2023-01-14', 'January 14th, 2023 (year is uncertain)' ];
+		yield 'Only year uncertain and approximate' => [ '%2004-06-11', 'June 11th, 2004 (year is uncertain and approximate)' ];
 		yield 'Only month approximate' => [ '2023-~01-14', 'January 14th, 2023 (month is approximate)' ];
 		yield 'Only month uncertain and approximate' => [ '2023-%01-14', 'January 14th, 2023 (month is uncertain and approximate)' ];
 
@@ -167,6 +170,7 @@ class EnglishHumanizationTest extends TestCase {
 	}
 
 	public static function setHumanizationProvider(): Generator {
+		yield 'One date' => [ '[1985]', 'One of these: 1985' ];
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];

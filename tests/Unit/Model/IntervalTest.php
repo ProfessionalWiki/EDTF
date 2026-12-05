@@ -12,6 +12,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 /**
  * @package EDTF\Tests\Unit
@@ -116,6 +117,22 @@ class IntervalTest extends TestCase {
 			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) ),
 			IntervalSide::newUnknownInterval()
 		);
+	}
+
+	#[DataProvider( 'sideWithoutDateProvider' )]
+	public function testGettingTheStartDateOfAnIntervalWithoutOneThrows( IntervalSide $start ): void {
+		$interval = new Interval( $start, IntervalSide::newFromDate( new ExtDate( 1985 ) ) );
+
+		$this->expectException( RuntimeException::class );
+		$interval->getStartDate();
+	}
+
+	#[DataProvider( 'sideWithoutDateProvider' )]
+	public function testGettingTheEndDateOfAnIntervalWithoutOneThrows( IntervalSide $end ): void {
+		$interval = new Interval( IntervalSide::newFromDate( new ExtDate( 1985 ) ), $end );
+
+		$this->expectException( RuntimeException::class );
+		$interval->getEndDate();
 	}
 
 	public function testMinIsStartOfStartDate(): void {

@@ -28,6 +28,7 @@ class HumanizedSetDatesTest extends TestCase {
 		yield [ '23:20:30 (local time) April 12th' ];
 		yield [ '23:20:30 UTC-11:45 April 12th' ];
 		yield [ 'January 2019 to February 2021' ];
+		yield 'Total text of 50 characters' => [ 'Circa April 2019', 'Circa April 2020', 'Circa October 2021' ];
 
 		yield 'Long list with only years' => [
 			'2020',
@@ -60,6 +61,7 @@ class HumanizedSetDatesTest extends TestCase {
 
 	public static function useListProvider(): Generator {
 		yield 'Date with a comma' => [ '2020', 'July 1st, 2021' ];
+		yield 'Total text of 51 characters' => [ 'Circa April 2019', 'Circa April 2020', 'Circa November 2021' ];
 
 		yield 'Long total text' => [
 			'Maybe Circa April 2019',

@@ -153,6 +153,12 @@ class ExtDateTest extends TestCase {
 		$this->assertSpansDays( '0000-02-29', '9996-02-29', new ExtDate( null, 2, 29 ) );
 	}
 
+	public function testDayAfterThe28thOfAnUnspecifiedMonthAndYearIsAccepted(): void {
+		$date = new ExtDate( null, null, 30, null, new UnspecifiedDigit( 'XXXX', 'XX', '3X' ) );
+
+		$this->assertSpansDays( '0000-01-30', '9999-12-31', $date );
+	}
+
 	private function assertSpansDays( string $firstDay, string $lastDay, ExtDate $date ): void {
 		$this->assertSame(
 			[ UtcTimestamp::of( $firstDay ), UtcTimestamp::of( $lastDay . 'T23:59:59' ) ],

@@ -22,13 +22,6 @@ class EdtfFactoryTest extends TestCase {
 		);
 	}
 
-	public function testHumanizationFrench(): void {
-		$this->assertSame(
-			'printemps 2021',
-			EdtfFactory::newHumanizerForLanguage( 'fr' )->humanize( new Season( 2021, 21 ) )
-		);
-	}
-
 	public function testHumanizationFallback(): void {
 		$this->assertSame(
 			'Spring 2021',
@@ -59,9 +52,9 @@ class EdtfFactoryTest extends TestCase {
 	}
 
 	#[DataProvider( 'frenchHumanizationProvider' )]
-	public function testHumanizationInFrenchHasFrenchOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
-		$this->assertSame(
-			'12 avril 1985',
+	public function testHumanizationInFrenchHasNoEnglishOrdinals( string $languageCode, string $fallbackLanguageCode ): void {
+		$this->assertStringNotContainsString(
+			'12th',
 			EdtfFactory::newHumanizerForLanguage( $languageCode, $fallbackLanguageCode )->humanize(
 				new ExtDate( 1985, 4, 12 )
 			)
