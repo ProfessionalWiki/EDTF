@@ -4,14 +4,22 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Humanizer;
 
+use EDTF\Humanizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
-use EDTF\PackagePrivate\Humanizer\Internationalization\FallbackMessageBuilder;
-use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Strategy\DefaultStrategy;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
 use EDTF\PackagePrivate\Humanizer\Strategy\LanguageStrategy;
+use EDTF\StructuredHumanizer;
 
 final class HumanizerFactory {
+
+	public const SOURCE_LANGUAGE_CODE = 'en';
+
+	/**
+	 * A language that lacks one takes the English message, so that it still humanizes in its own words rather than in
+	 * the next language
+	 */
+	private const OPTIONAL_MESSAGES_WITHOUT_WORDS = [ 'edtf-qualified-date', 'edtf-year-range' ];
 
 	/**
 	 * @param array<string, array<string, string>> $translations Messages by language code, in lookup order
@@ -19,20 +27,44 @@ final class HumanizerFactory {
 	public function __construct( private readonly array $translations ) {
 	}
 
-	public function newHumanizer(): InternationalizedHumanizer {
-		return $this->newHumanizerWith( $this->newMessageBuilder() );
+	public function newHumanizer(): Humanizer {
+		return new FallbackHumanizer(
+			array_map( $this->newLanguageHumanizer( ... ), array_keys( $this->translations ) )
+		);
 	}
 
-	public function newStructuredHumanizer(): PrivateStructuredHumanizer {
-		$messageBuilder = $this->newMessageBuilder();
-
-		return new PrivateStructuredHumanizer( $this->newHumanizerWith( $messageBuilder ), $messageBuilder );
+	public function newStructuredHumanizer(): StructuredHumanizer {
+		return new FallbackStructuredHumanizer(
+			array_map( $this->newLanguageStructuredHumanizer( ... ), array_keys( $this->translations ) )
+		);
 	}
 
-	private function newHumanizerWith( MessageBuilder $messageBuilder ): InternationalizedHumanizer {
-		return new InternationalizedHumanizer(
-			$messageBuilder,
-			$this->getLanguageStrategy( array_key_first( $this->translations ) ?? 'en' )
+	private function newLanguageStructuredHumanizer( string $languageCode ): PrivateStructuredHumanizer {
+		$messageBuilder = $this->newMessageBuilder( $languageCode );
+
+		return new PrivateStructuredHumanizer(
+			$this->newLanguageHumanizerWith( $languageCode, $messageBuilder ),
+			$messageBuilder
+		);
+	}
+
+	private function newLanguageHumanizer( string $languageCode ): InternationalizedHumanizer {
+		return $this->newLanguageHumanizerWith( $languageCode, $this->newMessageBuilder( $languageCode ) );
+	}
+
+	private function newLanguageHumanizerWith(
+		string $languageCode,
+		ArrayMessageBuilder $messageBuilder
+	): InternationalizedHumanizer {
+		return new InternationalizedHumanizer( $messageBuilder, $this->getLanguageStrategy( $languageCode ) );
+	}
+
+	private function newMessageBuilder( string $languageCode ): ArrayMessageBuilder {
+		return new ArrayMessageBuilder(
+			$this->translations[$languageCode] + array_intersect_key(
+				$this->translations[self::SOURCE_LANGUAGE_CODE] ?? [],
+				array_flip( self::OPTIONAL_MESSAGES_WITHOUT_WORDS )
+			)
 		);
 	}
 
@@ -45,16 +77,6 @@ final class HumanizerFactory {
 
 	private function baseLanguageCode( string $languageCode ): string {
 		return explode( '-', $languageCode )[0];
-	}
-
-	private function newMessageBuilder(): MessageBuilder {
-		$languages = [];
-
-		foreach ( $this->translations as $messages ) {
-			$languages[] = new ArrayMessageBuilder( $messages );
-		}
-
-		return new FallbackMessageBuilder( $languages );
 	}
 
 }

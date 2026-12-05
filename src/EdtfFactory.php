@@ -12,8 +12,6 @@ use EDTF\PackagePrivate\Validator;
 
 class EdtfFactory {
 
-	private const SOURCE_LANGUAGE_CODE = 'en';
-
 	public static function newParser(): EdtfParser {
 		return new SaneParser();
 	}
@@ -53,7 +51,10 @@ class EdtfFactory {
 		$loader = new JsonFileLoader( __DIR__ . '/../i18n' );
 		$translations = [];
 
-		$codes = array_map( strtolower( ... ), [ $languageCode, $fallbackLanguageCode, self::SOURCE_LANGUAGE_CODE ] );
+		$codes = array_map(
+			strtolower( ... ),
+			[ $languageCode, $fallbackLanguageCode, HumanizerFactory::SOURCE_LANGUAGE_CODE ]
+		);
 
 		foreach ( array_unique( $codes ) as $code ) {
 			$messages = $loader->load( $code );
