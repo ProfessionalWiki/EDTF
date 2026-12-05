@@ -9,6 +9,7 @@ use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFi
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\DataProviderExternal;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -68,7 +69,7 @@ class FallbackTranslationTest extends TestCase {
 	/**
 	 * Catches a lost English fallback only while a shipped language lacks a message that 197X needs.
 	 */
-	#[DataProvider( 'shippedLanguageCodeProvider' )]
+	#[DataProviderExternal( TranslationFilesTest::class, 'languageCodeProvider' )]
 	public function testShippedLanguageThatIsItsOwnFallbackHumanizesAsWithTheDefaultFallback( string $languageCode ): void {
 		$year = EdtfFactory::newParser()->parse( '197X' )->getEdtfValue();
 
@@ -76,17 +77,6 @@ class FallbackTranslationTest extends TestCase {
 			EdtfFactory::newHumanizerForLanguage( $languageCode )->humanize( $year ),
 			EdtfFactory::newHumanizerForLanguage( $languageCode, $languageCode )->humanize( $year )
 		);
-	}
-
-	/**
-	 * @return iterable<array{string}>
-	 */
-	public static function shippedLanguageCodeProvider(): iterable {
-		$files = glob( __DIR__ . '/../../i18n/*.json' );
-
-		foreach ( $files === false ? [] : $files as $file ) {
-			yield [ basename( $file, '.json' ) ];
-		}
 	}
 
 	private function assertHumanizesAsIn( string $languageCode, string $humanized ): void {
