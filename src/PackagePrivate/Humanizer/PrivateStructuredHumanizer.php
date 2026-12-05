@@ -11,6 +11,7 @@ use EDTF\Model\SetElement;
 use EDTF\Model\SetElement\OpenSetElement;
 use EDTF\Model\SetElement\RangeSetElement;
 use EDTF\Model\SetElement\SingleDateSetElement;
+use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
 use EDTF\StructuredHumanizer;
 use Override;
@@ -19,7 +20,8 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 	public function __construct(
 		private readonly InternationalizedHumanizer $humanizer,
-		private readonly MessageBuilder $messageBuilder
+		private readonly MessageBuilder $messageBuilder,
+		private readonly Capitalizer $capitalizer
 	) {
 	}
 
@@ -43,9 +45,7 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 			$element = $set->getElements()[0];
 
 			if ( $element instanceof OpenSetElement || $this->isRangeOfSeveralDates( $element ) ) {
-				return HumanizationResult::newSimpleHumanization(
-					$this->humanizeSetElement( $element, $set->isAllMembers() )
-				);
+				return $this->newCapitalizedHumanization( $this->humanizeSetElement( $element, $set->isAllMembers() ) );
 			}
 		}
 
@@ -53,14 +53,18 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 
 		if ( $humanizedDates->shouldUseList() ) {
 			return HumanizationResult::newStructuredHumanization(
-				$humanizedDates->humanizedDates,
+				array_map( $this->capitalizer->capitalizeFirstCharacter( ... ), $humanizedDates->humanizedDates ),
 				$this->message( $set->isAllMembers() ? 'edtf-all-of-these' : 'edtf-one-of-these' )
 			);
 		}
 
-		return HumanizationResult::newSimpleHumanization(
+		return $this->newCapitalizedHumanization(
 			$this->humanizeSetDatesToSingleMessage( $humanizedDates, $set->isAllMembers() )
 		);
+	}
+
+	private function newCapitalizedHumanization( string $humanization ): HumanizationResult {
+		return HumanizationResult::newSimpleHumanization( $this->capitalizer->capitalizeFirstCharacter( $humanization ) );
 	}
 
 	private function isRangeOfSeveralDates( SetElement $element ): bool {

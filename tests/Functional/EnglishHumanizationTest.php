@@ -93,9 +93,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
-		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – Year 999' ];
+		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – year 999' ];
 		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
-		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – Year 901 BCE' ];
+		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – year 901 BCE' ];
 		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
 
 		yield 'Year with significant digits' => [ '1950S2', 'Some year between 1900 and 1999, estimated to be 1950' ];
@@ -106,7 +106,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
 		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9th, 2021' ];
-		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to Summer (Northern Hemisphere) 2012' ];
+		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer (Northern Hemisphere) 2012' ];
+		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 (date is approximate) to maybe 1990 (date is uncertain)' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
 		yield 'Interval with open start' => [ '../2021', '2021 or earlier' ];
@@ -175,6 +176,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
+		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];
 
 		yield 'Open start all years included' => [ '{..2020}', 'The year 2020 and all earlier years' ];
 		yield 'Open end all years included' => [ '{2020..}', 'The year 2020 and all later years' ];

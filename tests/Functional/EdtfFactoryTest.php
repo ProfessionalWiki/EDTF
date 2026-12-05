@@ -32,7 +32,7 @@ class EdtfFactoryTest extends TestCase {
 	}
 
 	#[DataProvider( 'englishHumanizationProvider' )]
-	public function testHumanizationInEnglishHasEnglishOrdinalsAndCapitals(
+	public function testHumanizationInEnglishHasEnglishOrdinals(
 		string $languageCode,
 		string $fallbackLanguageCode
 	): void {

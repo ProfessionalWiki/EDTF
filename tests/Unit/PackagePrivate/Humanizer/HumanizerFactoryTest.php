@@ -8,6 +8,7 @@ use EDTF\EdtfFactory;
 use EDTF\EdtfValue;
 use EDTF\Humanizer;
 use EDTF\Model\ExtDate;
+use EDTF\Model\Season;
 use EDTF\Model\Set;
 use EDTF\PackagePrivate\Humanizer\FallbackHumanizer;
 use EDTF\PackagePrivate\Humanizer\FallbackStructuredHumanizer;
@@ -43,6 +44,17 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-year-range' => '$1 ~ $2',
 	];
 
+	private const MESSAGES_STARTING_WITH_I = [
+		'edtf-season-and-year' => '$1 $2',
+		'edtf-spring' => 'ilkbahar',
+		'edtf-one-of-two-dates' => '$1 veya $2',
+	];
+
+	private const TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I = [
+		'tr' => [ 'edtf-spring' => 'ilkbahar' ],
+		'en' => [ 'edtf-season-and-year' => 'in $1 $2', 'edtf-spring' => 'spring' ],
+	];
+
 	private const LANGUAGES_THAT_EACH_LACK_A_MESSAGE = [
 		'de' => [ 'edtf-april' => 'April' ],
 		'en' => [ 'edtf-full-date' => '$2 $3, $1' ],
@@ -58,7 +70,7 @@ class HumanizerFactoryTest extends TestCase {
 		$this->assertSame( '21 апрель 1985', $humanizer->humanize( new ExtDate( 1985, 4, 21 ) ) );
 	}
 
-	public function testHumanizationInAFallbackLanguageHasTheOrdinalsAndCapitalsOfThatLanguage(): void {
+	public function testHumanizationInAFallbackLanguageHasTheOrdinalsOfThatLanguage(): void {
 		$humanizer = $this->newHumanizer( [
 			'fr' => [ 'edtf-full-date' => '$3 $2 $1', 'edtf-april' => 'avril', 'edtf-may' => 'mai' ],
 			'en' => [
@@ -70,6 +82,42 @@ class HumanizerFactoryTest extends TestCase {
 		] );
 
 		$this->assertSame( 'April 21st, 1985 to May 1986', $humanizer->humanize( $this->parse( '1985-04-21/1986-05' ) ) );
+	}
+
+	public function testHumanizationStartsWithTheCapitalIOfItsLanguage(): void {
+		$humanizer = $this->newHumanizer( [ 'crh-latn' => self::MESSAGES_STARTING_WITH_I ] );
+
+		$this->assertSame( 'İlkbahar 2021', $humanizer->humanize( new Season( 2021, 21 ) ) );
+	}
+
+	#[DataProvider( 'structuredHumanizationStartingWithIProvider' )]
+	public function testStructuredHumanizationStartsWithTheCapitalIOfItsLanguage(
+		string $edtf,
+		string $humanization
+	): void {
+		$humanizer = $this->newStructuredHumanizer( [ 'crh-latn' => self::MESSAGES_STARTING_WITH_I ] );
+
+		$this->assertSame( $humanization, $humanizer->humanize( $this->parse( $edtf ) )->getSimpleHumanization() );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function structuredHumanizationStartingWithIProvider(): iterable {
+		yield 'season' => [ '2021-21', 'İlkbahar 2021' ];
+		yield 'set' => [ '[2021-21,2022-21]', 'İlkbahar 2021 veya ilkbahar 2022' ];
+	}
+
+	public function testHumanizationInAFallbackLanguageStartsWithTheCapitalIOfThatLanguage(): void {
+		$humanizer = $this->newHumanizer( self::TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I );
+
+		$this->assertSame( 'In spring 2021', $humanizer->humanize( new Season( 2021, 21 ) ) );
+	}
+
+	public function testStructuredHumanizationInAFallbackLanguageStartsWithTheCapitalIOfThatLanguage(): void {
+		$humanizer = $this->newStructuredHumanizer( self::TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I );
+
+		$this->assertSame( 'In spring 2021', $humanizer->humanize( new Season( 2021, 21 ) )->getSimpleHumanization() );
 	}
 
 	public function testHumanizationThatNoLanguageHasEveryMessageForFailsOnAMessageTheLastLanguageLacks(): void {
