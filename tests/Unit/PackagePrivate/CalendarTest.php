@@ -76,6 +76,7 @@ class CalendarTest extends TestCase {
 		yield 'day in a common year' => [ 1985, 4, 12, '1985-04-12' ];
 		yield 'leap day ending a 400-year cycle' => [ 2000, 2, 29, '2000-02-29' ];
 		yield 'day starting a 400-year cycle' => [ 2000, 3, 1, '2000-03-01' ];
+		yield 'day after February of a century year that is not a leap year' => [ 2100, 3, 1, '2100-03-01' ];
 		yield 'leap day of year 0' => [ 0, 2, 29, '0000-02-29' ];
 		yield 'day starting year 0' => [ 0, 1, 1, '0000-01-01' ];
 		yield 'day ending year -1' => [ -1, 12, 31, '-0001-12-31' ];

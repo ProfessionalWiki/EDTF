@@ -149,6 +149,10 @@ class ExtDateTest extends TestCase {
 		$this->assertSpansDays( '1992-02-29', '1996-02-29', $date );
 	}
 
+	public function testLeapDayWithoutAYearSpansTheLeapDaysOfEveryFourDigitYear(): void {
+		$this->assertSpansDays( '0000-02-29', '9996-02-29', new ExtDate( null, 2, 29 ) );
+	}
+
 	private function assertSpansDays( string $firstDay, string $lastDay, ExtDate $date ): void {
 		$this->assertSame(
 			[ UtcTimestamp::of( $firstDay ), UtcTimestamp::of( $lastDay . 'T23:59:59' ) ],
@@ -227,6 +231,42 @@ class ExtDateTest extends TestCase {
 		$this->assertSame( 0, $date->getYear() );
 		$this->assertNull( $date->getMonth() );
 		$this->assertNull( $date->getDay() );
+	}
+
+	#[DataProvider( 'dateWithoutYearProvider' )]
+	public function testDateWithoutYearNumberIsInYearZeroOnlyWithoutMonthOrDayNumber(
+		?int $month,
+		?int $day,
+		?int $year
+	): void {
+		$this->assertSame( $year, ( new ExtDate( null, $month, $day ) )->getYear() );
+	}
+
+	/**
+	 * @return iterable<array{?int, ?int, ?int}>
+	 */
+	public static function dateWithoutYearProvider(): iterable {
+		yield 'no month or day, as XXXX' => [ null, null, 0 ];
+		yield 'month, as XXXX-12' => [ 12, null, null ];
+		yield 'day, as XXXX-XX-25' => [ null, 25, null ];
+	}
+
+	#[DataProvider( 'dateNumbersProvider' )]
+	public function testDateBuiltFromNumbersHasTheirDigitsWithTwoDigitMonthAndDay(
+		int $year,
+		?int $month,
+		?int $day,
+		UnspecifiedDigit $digits
+	): void {
+		$this->assertEquals( $digits, ( new ExtDate( $year, $month, $day ) )->getUnspecifiedDigit() );
+	}
+
+	/**
+	 * @return iterable<array{int, ?int, ?int, UnspecifiedDigit}>
+	 */
+	public static function dateNumbersProvider(): iterable {
+		yield 'year' => [ 1985, null, null, new UnspecifiedDigit( '1985' ) ];
+		yield 'day' => [ 1985, 4, 2, new UnspecifiedDigit( '1985', '04', '02' ) ];
 	}
 
 	#[DataProvider( 'datePrecisionProvider' )]

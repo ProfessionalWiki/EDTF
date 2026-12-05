@@ -6,6 +6,7 @@ namespace EDTF\Tests\Unit\PackagePrivate\Parser;
 
 use EDTF\Model\ExtDate;
 use EDTF\Model\Interval;
+use EDTF\Model\Season;
 use EDTF\PackagePrivate\Parser\Parser;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -22,6 +23,22 @@ class ParserTest extends TestCase {
 		$parser = new Parser();
 		$this->assertInstanceOf( ExtDate::class, $parser->createEdtf( '2016-03-01' ) );
 		$this->assertInstanceOf( Interval::class, $parser->createEdtf( '2016/2019' ) );
+	}
+
+	#[DataProvider( 'seasonYearProvider' )]
+	public function testSeasonYearReadsItsUnspecifiedDigitsAsZero( string $edtf, int $year ): void {
+		$season = ( new Parser() )->createEdtf( $edtf );
+
+		$this->assertInstanceOf( Season::class, $season );
+		$this->assertSame( $year, $season->getYear() );
+	}
+
+	/**
+	 * @return iterable<array{string, int}>
+	 */
+	public static function seasonYearProvider(): iterable {
+		yield 'year without X' => [ '2001-21', 2001 ];
+		yield 'fully unspecified year' => [ 'XXXX-21', 0 ];
 	}
 
 	#[DataProvider( 'invalidEdtfProvider' )]
