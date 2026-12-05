@@ -73,22 +73,21 @@ final class InternationalizedHumanizer implements Humanizer {
 
 	#[Override]
 	public function humanize( EdtfValue $edtf ): string {
-		return $this->capitalizer->capitalizeFirstCharacter( $this->humanizeAsWhole( $edtf ) );
+		return $this->capitalizer->capitalizeFirstCharacter(
+			$this->humanizeAsWhole( $edtf, CommonEraLabel::isNeededFor( $edtf ) )
+		);
 	}
 
-	private function humanizeAsWhole( EdtfValue $edtf ): string {
+	private function humanizeAsWhole( EdtfValue $edtf, bool $withCommonEra ): string {
 		if ( $edtf instanceof ExtDate && $this->isUnqualifiedYearInPeriod( $edtf ) ) {
-			return $this->message(
-				self::YEAR_IN_PERIOD_MESSAGES[$edtf->getUnspecifiedDigit()->getYear()],
-				(string)$edtf->getYear()
-			);
+			return $this->humanizeYearInPeriod( $edtf, $withCommonEra );
 		}
 
 		if ( $edtf instanceof Interval && $edtf->getEstimated() !== null ) {
-			return $this->humanizeYearWithSignificantDigits( $edtf );
+			return $this->humanizeYearWithSignificantDigits( $edtf, $withCommonEra );
 		}
 
-		return $this->humanizeWithinPhrase( $edtf );
+		return $this->humanizeWithinPhrase( $edtf, $withCommonEra );
 	}
 
 	private function isUnqualifiedYearInPeriod( ExtDate $date ): bool {
@@ -99,40 +98,54 @@ final class InternationalizedHumanizer implements Humanizer {
 			&& array_key_exists( $date->getUnspecifiedDigit()->getYear(), self::YEAR_IN_PERIOD_MESSAGES );
 	}
 
-	private function humanizeYearWithSignificantDigits( Interval $interval ): string {
+	private function humanizeYearInPeriod( ExtDate $date, bool $withCommonEra ): string {
+		if ( $withCommonEra ) {
+			// Of the years in a period, only a decade of years 10 to 99 takes its era
+			return $this->message( 'edtf-year-in-decade-ce', (string)$date->getYear() );
+		}
+
+		return $this->message(
+			self::YEAR_IN_PERIOD_MESSAGES[$date->getUnspecifiedDigit()->getYear()],
+			(string)$date->getYear()
+		);
+	}
+
+	private function humanizeYearWithSignificantDigits( Interval $interval, bool $withCommonEra ): string {
 		return $this->message(
 			'edtf-year-with-significant-digits',
-			$this->humanizeYearWithoutWordForYear( $interval->getStartDate()->getYear() ?? 0 ),
-			$this->humanizeYearWithoutWordForYear( $interval->getEndDate()->getYear() ?? 0 ),
-			$this->humanizeYearWithoutWordForYear( $interval->getEstimated() ?? 0 )
+			$this->humanizeSingleYear( $interval->getStartDate()->getYear() ?? 0, MessageForm::Base, $withCommonEra ),
+			$this->humanizeSingleYear( $interval->getEndDate()->getYear() ?? 0, MessageForm::Base, $withCommonEra ),
+			$this->humanizeSingleYear( $interval->getEstimated() ?? 0, MessageForm::Base, $withCommonEra )
 		);
 	}
 
 	/**
 	 * Humanizes a value as part of a longer text, such as an interval or a set, where a year with unspecified last
 	 * digits keeps its short form
+	 *
+	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
 	 */
-	public function humanizeWithinPhrase( EdtfValue $edtf ): string {
+	public function humanizeWithinPhrase( EdtfValue $edtf, bool $withCommonEra ): string {
 		if ( $edtf instanceof ExtDate ) {
-			return $this->humanizeDate( $edtf );
+			return $this->humanizeDate( $edtf, $withCommonEra );
 		}
 
 		if ( $edtf instanceof ExtDateTime ) {
-			return $this->humanizeDateTime( $edtf );
+			return $this->humanizeDateTime( $edtf, $withCommonEra );
 		}
 
 		if ( $edtf instanceof Season ) {
-			return $this->humanizeSeason( $edtf );
+			return $this->humanizeSeason( $edtf, $withCommonEra );
 		}
 
 		if ( $edtf instanceof Interval ) {
-			return $this->humanizeInterval( $edtf );
+			return $this->humanizeInterval( $edtf, $withCommonEra );
 		}
 
 		return '';
 	}
 
-	private function humanizeSeason( Season $season ): string {
+	private function humanizeSeason( Season $season, bool $withCommonEra ): string {
 		$seasonName = $this->message( self::SEASON_MAP[$season->getSeason()] );
 		$unspecifiedDigit = $season->getUnspecifiedDigit();
 
@@ -143,61 +156,12 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->message(
 			'edtf-season-and-year',
 			$seasonName,
-			$this->humanizeYearOfSeason( $season->getYear(), $unspecifiedDigit )
+			$this->humanizeYear( $season->getYear(), $unspecifiedDigit, MessageForm::InDate, $withCommonEra )
 		);
 	}
 
-	/**
-	 * Some translations of edtf-season-and-year add their own word for year, so a year of fewer than four digits
-	 * gets none
-	 */
-	private function humanizeYearOfSeason( int $year, UnspecifiedDigit $unspecifiedDigit ): string {
-		$span = $this->yearSpanReachingBeforeCommonEra( $year, $unspecifiedDigit );
-
-		if ( $span !== null ) {
-			return $this->message(
-				'edtf-year-range',
-				$this->humanizeYearWithoutWordForYear( $span[0] ),
-				$this->humanizeYearWithoutWordForYear( $span[1] )
-			);
-		}
-
-		if ( $year <= 0 ) {
-			return $this->humanizeYearWithoutWordForYear( $year );
-		}
-
-		return $this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit );
-	}
-
-	/**
-	 * @return int[]|null The earliest and the latest year that a year with unspecified last digits can be, when the
-	 *     earliest is before year 1, where the last digits no longer name the span
-	 */
-	private function yearSpanReachingBeforeCommonEra( int $year, UnspecifiedDigit $unspecifiedDigit ): ?array {
-		$yearWithNines = $unspecifiedDigit->yearWithUnspecifiedDigitsAsNine() ?? $year;
-		$earliestYear = min( $year, $yearWithNines );
-
-		if ( $earliestYear > 0 || !$unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() ) {
-			return null;
-		}
-
-		return [ $earliestYear, max( $year, $yearWithNines ) ];
-	}
-
-	private function humanizeYearWithoutWordForYear( int $year ): string {
-		return $year <= 0 ? $this->message( 'edtf-bc-year', $this->numberBeforeCommonEra( $year ) ) : (string)$year;
-	}
-
-	/**
-	 * EDTF numbers years as ISO 8601 does, so year 0 is 1 BCE and year -1 is 2 BCE. For the earliest year,
-	 * -PHP_INT_MAX, 1 - year would be beyond PHP_INT_MAX.
-	 */
-	private function numberBeforeCommonEra( int $year ): string {
-		return ltrim( (string)( $year - 1 ), '-' );
-	}
-
-	private function humanizeDate( ExtDate $date ): string {
-		$humanizedDate = $this->humanizeDateWithoutUncertainty( $date );
+	private function humanizeDate( ExtDate $date, bool $withCommonEra ): string {
+		$humanizedDate = $this->humanizeDateWithoutUncertainty( $date, $withCommonEra );
 
 		if ( !$date->getQualification()->isFullyKnown() ) {
 			return $this->humanizeQualifiedDate( $date, $humanizedDate );
@@ -313,8 +277,17 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->messageBuilder->buildMessage( $key, ...$parameters );
 	}
 
-	private function humanizeDateWithoutUncertainty( ExtDate $date ): string {
-		$year = $this->humanizeYearOfDate( $date );
+	/**
+	 * A language that lacks the form of a message, such as edtf-april-in-date, takes the message without it
+	 */
+	private function messageInForm( string $key, MessageForm $form, string ...$parameters ): string {
+		$keyInForm = $key . $form->value;
+
+		return $this->message( $this->messageBuilder->has( $keyInForm ) ? $keyInForm : $key, ...$parameters );
+	}
+
+	private function humanizeDateWithoutUncertainty( ExtDate $date, bool $withCommonEra ): string {
+		$year = $this->humanizeYearOfDate( $date, $withCommonEra );
 		$months = $this->namedMonths( $date );
 
 		if ( count( $months ) > 1 ) {
@@ -445,18 +418,30 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $days;
 	}
 
-	private function humanizeYearOfDate( ExtDate $date ): ?string {
+	/**
+	 * @return string|null Null for a date with a month or day whose year is unknown
+	 */
+	private function humanizeYearOfDate( ExtDate $date, bool $withCommonEra ): ?string {
 		$year = $date->getYear();
 		$unspecifiedDigit = $date->getUnspecifiedDigit();
 
-		if ( $year === null || ( $unspecifiedDigit->fullyUnspecifiedYear() && $date->precision() !== ExtDate::PRECISION_YEAR ) ) {
+		if ( $date->precision() === ExtDate::PRECISION_YEAR ) {
+			return $this->humanizeYear( $year ?? 0, $unspecifiedDigit, MessageForm::Base, $withCommonEra );
+		}
+
+		if ( $year === null || $unspecifiedDigit->fullyUnspecifiedYear() ) {
 			return null;
 		}
 
-		return $this->humanizeYear( $year, $unspecifiedDigit );
+		return $this->humanizeYear( $year, $unspecifiedDigit, MessageForm::InDate, $withCommonEra );
 	}
 
-	private function humanizeYear( int $year, UnspecifiedDigit $unspecifiedDigit ): string {
+	private function humanizeYear(
+		int $year,
+		UnspecifiedDigit $unspecifiedDigit,
+		MessageForm $form,
+		bool $withCommonEra
+	): string {
 		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
 			return $this->message( 'edtf-unknown-year' );
 		}
@@ -466,41 +451,48 @@ final class InternationalizedHumanizer implements Humanizer {
 		if ( $span !== null ) {
 			return $this->message(
 				'edtf-year-range',
-				$this->humanizeSingleYear( $span[0] ),
-				$this->humanizeSingleYear( $span[1] )
+				$this->humanizeSingleYear( $span[0], $form, $withCommonEra ),
+				$this->humanizeSingleYear( $span[1], $form, $withCommonEra )
 			);
 		}
 
+		if ( $unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() ) {
+			return $this->messageInForm(
+				$withCommonEra ? 'edtf-year-with-unspecified-last-digits-ce' : 'edtf-year-with-unspecified-last-digits',
+				$form,
+				(string)$year
+			);
+		}
+
+		return $this->humanizeSingleYear( $year, $form, $withCommonEra );
+	}
+
+	private function humanizeSingleYear( int $year, MessageForm $form, bool $withCommonEra ): string {
 		if ( $year <= 0 ) {
-			return $this->humanizeSingleYear( $year );
+			return $this->messageInForm( 'edtf-bc-year', $form, $this->numberBeforeCommonEra( $year ) );
 		}
 
-		return $this->withWordForShortYear(
-			$year,
-			$this->withUnspecifiedLastDigits( (string)$year, $unspecifiedDigit )
-		);
+		return $this->messageInForm( $withCommonEra ? 'edtf-year-ce' : 'edtf-date-year', $form, (string)$year );
 	}
 
-	private function humanizeSingleYear( int $year ): string {
-		if ( $year <= -999 ) {
-			return $this->message( 'edtf-bc-year', $this->numberBeforeCommonEra( $year ) );
+	/**
+	 * @return int[]|null The earliest and the latest year that a year with unspecified last digits can be, when the
+	 *     earliest is before year 1, where the last digits no longer name the span
+	 */
+	private function yearSpanReachingBeforeCommonEra( int $year, UnspecifiedDigit $unspecifiedDigit ): ?array {
+		if ( $year > 0 || !$unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() ) {
+			return null;
 		}
 
-		if ( $year <= 0 ) {
-			return $this->message( 'edtf-bc-year-short', $this->numberBeforeCommonEra( $year ) );
-		}
-
-		return $this->withWordForShortYear( $year, (string)$year );
+		return CommonEraLabel::yearsRead( $year, $unspecifiedDigit );
 	}
 
-	private function withWordForShortYear( int $year, string $humanizedYear ): string {
-		return $year < 1000 ? $this->message( 'edtf-year-short', $humanizedYear ) : $humanizedYear;
-	}
-
-	private function withUnspecifiedLastDigits( string $year, UnspecifiedDigit $unspecifiedDigit ): string {
-		return $unspecifiedDigit->yearHasOnlyLastDigitsUnspecified()
-			? $this->message( 'edtf-year-with-unspecified-last-digits', $year )
-			: $year;
+	/**
+	 * EDTF numbers years as ISO 8601 does, so year 0 is 1 BCE and year -1 is 2 BCE. For the earliest year,
+	 * -PHP_INT_MAX, 1 - year would be beyond PHP_INT_MAX.
+	 */
+	private function numberBeforeCommonEra( int $year ): string {
+		return ltrim( (string)( $year - 1 ), '-' );
 	}
 
 	private function monthName( int $month ): string {
@@ -614,46 +606,46 @@ final class InternationalizedHumanizer implements Humanizer {
 		);
 	}
 
-	private function humanizeInterval( Interval $interval ): string {
+	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {
 		if ( $interval->isNormalInterval() ) {
 			return $this->message(
 				'edtf-interval-normal',
-				$this->humanizeWithinPhrase( $interval->getStartDate() ),
-				$this->humanizeWithinPhrase( $interval->getEndDate() )
+				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra ),
+				$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
 			);
 		}
 
 		if ( $interval->hasOpenEnd() ) {
 			return $this->message(
 				'edtf-interval-open-end',
-				$this->humanizeWithinPhrase( $interval->getStartDate() )
+				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra )
 			);
 		}
 
 		if ( $interval->hasOpenStart() ) {
 			return $this->message(
 				'edtf-interval-open-start',
-				$this->humanizeWithinPhrase( $interval->getEndDate() )
+				$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
 			);
 		}
 
 		if ( $interval->hasUnknownEnd() ) {
 			return $this->message(
 				'edtf-interval-unknown-end',
-				$this->humanizeWithinPhrase( $interval->getStartDate() )
+				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra )
 			);
 		}
 
 		return $this->message(
 			'edtf-interval-unknown-start',
-			$this->humanizeWithinPhrase( $interval->getEndDate() )
+			$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
 		);
 	}
 
-	private function humanizeDateTime( ExtDateTime $dateTime ): string {
+	private function humanizeDateTime( ExtDateTime $dateTime, bool $withCommonEra ): string {
 		return sprintf( "%02d:%02d:%02d", $dateTime->getHour(), $dateTime->getMinute(), $dateTime->getSecond() )
 			. ' ' . $this->humanizeTimeZoneOffset( $dateTime->getTimezoneOffset() )
-			. ' ' . $this->humanizeDate( $dateTime->getDate() );
+			. ' ' . $this->humanizeDate( $dateTime->getDate(), $withCommonEra );
 	}
 
 	private function humanizeTimeZoneOffset( ?int $offsetInMinutes ): string {

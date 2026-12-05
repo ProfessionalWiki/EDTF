@@ -9,18 +9,13 @@ use EDTF\EdtfValue;
 use EDTF\Humanizer;
 use EDTF\Model\ExtDate;
 use EDTF\Model\ExtDateTime;
-use EDTF\Model\Interval;
-use EDTF\Model\IntervalSide;
 use EDTF\Model\Qualification;
-use EDTF\Model\Season;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\Strategy\EnglishStrategy;
-use EDTF\Tests\TestDoubles\MessageBuilderSpy;
-use Generator;
-use Override;
+use EDTF\Tests\TestDoubles\MarkedMessageBuilder;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -28,107 +23,166 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass( InternationalizedHumanizer::class )]
 class InternationalizedHumanizerTest extends TestCase {
 
-	private MessageBuilderSpy $messageBuilderSpy;
+	#[DataProvider( 'yearProvider' )]
+	public function testYearIsWordedByTheMessageOfItsKind( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
 
-	private InternationalizedHumanizer $humanizer;
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function yearProvider(): iterable {
+		yield 'year from year 1 on' => [ '0042', '[date-year 42]' ];
+		yield 'year 0, which is 1 BCE' => [ '0000', '[bc-year 1]' ];
+		yield 'year before year 1' => [ '-0044', '[bc-year 45]' ];
+		yield 'earliest year, one more BCE than an int holds' => [ 'Y-9223372036854775807', '[bc-year 9223372036854775808]' ];
+		yield 'year with every digit unspecified' => [ 'XXXX', '[unknown-year]' ];
+		yield 'decade' => [ '197X', '[year-in-decade 1970]' ];
+		yield 'century' => [ '19XX', '[year-in-century 1900]' ];
+		yield 'millennium' => [ '1XXX', '[year-in-millennium 1000]' ];
+		yield 'decade of years 10 to 99, with its era' => [ '004X', '[year-in-decade-ce 40]' ];
+		yield 'qualified century, which keeps its qualifier' => [ '19XX~', '[circa [year-with-unspecified-last-digits 1900]]' ];
+		yield 'years reaching before year 1' => [ '-19XX', '[year-range [bc-year 2000] [bc-year 1901]]' ];
+		yield 'years of both eras, with the era of the later ones' => [ '00XX', '[year-range [bc-year 1] [year-ce 99]]' ];
+		yield 'significant digits' => [
+			'1950S2',
+			'[year-with-significant-digits [date-year 1900] [date-year 1999] [date-year 1950]]'
+		];
+		yield 'significant digits reaching before year 1' => [
+			'0050S2',
+			'[year-with-significant-digits [bc-year 1] [year-ce 99] [year-ce 50]]'
+		];
+	}
 
-	#[Override]
-	protected function setUp(): void {
-		parent::setUp();
-		$this->messageBuilderSpy = new MessageBuilderSpy();
-		$this->humanizer = new InternationalizedHumanizer(
-			$this->messageBuilderSpy,
-			new EnglishStrategy(),
-			new Capitalizer( 'en' )
+	public function testYearWithMoreUnspecifiedLastDigitsThanAMillenniumIsWordedWithoutAPeriod(): void {
+		$this->assertSame(
+			'[year-with-unspecified-last-digits 10000]',
+			$this->humanizeValue( new ExtDate( 10000, null, null, null, new UnspecifiedDigit( '1XXXX' ) ) )
 		);
 	}
 
+	#[DataProvider( 'yearInIntervalProvider' )]
+	public function testBothSidesOfAnIntervalTakeTheEraDecidedForTheWholeInterval(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function yearInIntervalProvider(): iterable {
+		yield 'years from year 1 on' => [ '0014/1985', '[interval-normal [date-year 14] [date-year 1985]]' ];
+		yield 'decade among years from year 1 on' => [
+			'197X/1985',
+			'[interval-normal [year-with-unspecified-last-digits 1970] [date-year 1985]]'
+		];
+		yield 'from a year before year 1' => [ '-0044/0014', '[interval-normal [bc-year 45] [year-ce 14]]' ];
+		yield 'from a decade of years 10 to 99' => [
+			'004X/0060',
+			'[interval-normal [year-with-unspecified-last-digits-ce 40] [year-ce 60]]'
+		];
+		yield 'to a date' => [
+			'-0044/0014-03-05',
+			'[interval-normal [bc-year 45] [full-date [year-ce-in-date 14] [march] 5th]]'
+		];
+	}
+
+	#[DataProvider( 'yearInDateProvider' )]
+	public function testYearInADateTakesItsInDateForm( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function yearInDateProvider(): iterable {
+		yield 'year from year 1 on' => [ '0014-03-05', '[full-date [date-year-in-date 14] [march] 5th]' ];
+		yield 'year before year 1' => [ '-0044-03-05', '[full-date [bc-year-in-date 45] [march] 5th]' ];
+		yield 'year from 1 to 31 of a month, with its era' => [ '0014-03', '[march] [year-ce-in-date 14]' ];
+		yield 'years with unspecified last digits' => [
+			'198X-05',
+			'[may] [year-with-unspecified-last-digits-in-date 1980]'
+		];
+		yield 'decade of years 10 to 99' => [
+			'004X-21',
+			'[season-and-year [spring] [year-with-unspecified-last-digits-ce-in-date 40]]'
+		];
+		yield 'years reaching before year 1' => [
+			'-09XX-21',
+			'[season-and-year [spring] [year-range [bc-year-in-date 1000] [bc-year-in-date 901]]]'
+		];
+	}
+
+	#[DataProvider( 'yearInDateWithoutInDateFormProvider' )]
+	public function testYearInADateOfALanguageThatLacksTheInDateFormTakesTheMessageWithoutIt(
+		string $edtf,
+		string $missingKey,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf, $missingKey ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string, string}>
+	 */
+	public static function yearInDateWithoutInDateFormProvider(): iterable {
+		yield 'year from year 1 on' => [ '0014-03-05', 'edtf-date-year-in-date', '[full-date [date-year 14] [march] 5th]' ];
+		yield 'year before year 1' => [ '-0044-03-05', 'edtf-bc-year-in-date', '[full-date [bc-year 45] [march] 5th]' ];
+	}
+
 	#[DataProvider( 'seasonProvider' )]
-	public function testSeasons( string $expected, Season $season ): void {
-		$this->assertHumanizes( $expected, $season );
+	public function testSeasonIsWordedByItsName( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<array{string, string}>
+	 */
+	public static function seasonProvider(): iterable {
+		yield [ '2001-21', '[season-and-year [spring] [date-year-in-date 2001]]' ];
+		yield [ '2001-24', '[season-and-year [winter] [date-year-in-date 2001]]' ];
+		yield [ '2001-33', '[season-and-year [quarter-1] [date-year-in-date 2001]]' ];
+		yield [ '2001-38', '[season-and-year [quadrimester-2] [date-year-in-date 2001]]' ];
+		yield [ '2001-41', '[season-and-year [semester-2] [date-year-in-date 2001]]' ];
+		yield [ '2001-31', '[season-and-year [autumn-south] [date-year-in-date 2001]]' ];
+		yield [ 'XXXX-21', '[season-of-unknown-year [spring]]' ];
 	}
 
 	public function testDayRangeOfKnownMonthGetsTheFirstAndLastDayAsSeparateArguments(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-04-0X' )->getEdtfValue() );
-
-		$this->assertContains(
-			[ 'edtf-full-date-with-day-range', '1985', 'edtf-april', '1st', '9th' ],
-			$this->messageBuilderSpy->getBuildMessageCalls()
+		$this->assertSame(
+			'[full-date-with-day-range [date-year-in-date 1985] [april] 1st 9th]',
+			$this->humanize( '1985-04-0X' )
 		);
 	}
 
 	public function testDayRangeOfUnknownMonthGetsTheFirstAndLastDayAsSeparateArguments(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-XX-1X' )->getEdtfValue() );
-
-		$this->assertContains(
-			[ 'edtf-day-range-and-year', '10th', '19th', '1985' ],
-			$this->messageBuilderSpy->getBuildMessageCalls()
-		);
+		$this->assertSame( '[day-range-and-year 10th 19th [date-year-in-date 1985]]', $this->humanize( '1985-XX-1X' ) );
 	}
 
 	public function testDaysWithUnspecifiedFirstDigitOfUnknownMonthAreWordedByTheirOwnMessage(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-XX-X1' )->getEdtfValue() );
-
-		$this->assertContains(
-			'edtf-one-of-days-and-year',
-			array_column( $this->messageBuilderSpy->getBuildMessageCalls(), 0 )
+		$this->assertSame(
+			'[one-of-days-and-year [one-of-days 1st, 11th, 21st 31st] [date-year-in-date 1985]]',
+			$this->humanize( '1985-XX-X1' )
 		);
 	}
 
 	public function testDaysOfTwoGroupsOfMonthsGetEachGroupAsSeparateArguments(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1985-X1-3X' )->getEdtfValue() );
-
-		$this->assertContains(
-			[ 'edtf-day-of-two-month-groups-and-year', 'edtf-day-range', 'edtf-january', '30th', 'edtf-november', '1985' ],
-			$this->messageBuilderSpy->getBuildMessageCalls()
+		$this->assertSame(
+			'[day-of-two-month-groups-and-year [day-range 30th 31st] [january] 30th [november] [date-year-in-date 1985]]',
+			$this->humanize( '1985-X1-3X' )
 		);
-	}
-
-	public function testYearWithUnspecifiedCenturyIsWordedByItsOwnMessage(): void {
-		$this->humanizer->humanize( new ExtDate( 1900, null, null, null, new UnspecifiedDigit( '19XX' ) ) );
-
-		$this->assertBuilderCalledOnceWith( 'edtf-year-in-century', [ '1900' ] );
-	}
-
-	public function testYearWithMoreUnspecifiedLastDigitsThanAMillenniumIsWordedWithoutAPeriod(): void {
-		$this->humanizer->humanize( new ExtDate( 10000, null, null, null, new UnspecifiedDigit( '1XXXX' ) ) );
-
-		$this->assertBuilderCalledOnceWith( 'edtf-year-with-unspecified-last-digits', [ '10000' ] );
-	}
-
-	public function testYearWithUnspecifiedLastDigitsInsideADateIsWordedByItsOwnMessage(): void {
-		$this->humanizer->humanize( new ExtDate( 1980, 5, null, null, new UnspecifiedDigit( '198X', '05' ) ) );
-
-		$this->assertContains(
-			[ 'edtf-year-with-unspecified-last-digits', '1980' ],
-			$this->messageBuilderSpy->getBuildMessageCalls()
-		);
-	}
-
-	public function testWordForAYearBefore1000WrapsItsUnspecifiedLastDigits(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '098X-05' )->getEdtfValue() );
-
-		$this->assertContains(
-			[ 'edtf-year-short', 'edtf-year-with-unspecified-last-digits' ],
-			$this->messageBuilderSpy->getBuildMessageCalls()
-		);
-	}
-
-	public function testYearWithSignificantDigitsIsWordedByItsOwnMessage(): void {
-		$this->humanizer->humanize( EdtfFactory::newParser()->parse( '1950S2' )->getEdtfValue() );
-
-		$this->assertBuilderCalledOnceWith( 'edtf-year-with-significant-digits', [ '1900', '1999', '1950' ] );
 	}
 
 	public function testSetIsNotHumanized(): void {
-		$set = EdtfFactory::newParser()->parse( '{1985,1990}' )->getEdtfValue();
-
-		$this->assertSame( '', $this->humanizer->humanize( $set ) );
+		$this->assertSame( '', $this->humanize( '{1985,1990}' ) );
 	}
 
 	public function testIntervalKeepsTheCaseOfEachLetterAfterTheFirst(): void {
 		$humanizer = $this->newHumanizerWithMessages( [
 			'edtf-interval-normal' => 'von $1 bis $2',
+			'edtf-date-year' => '$1',
 			'edtf-april' => 'April',
 			'edtf-may' => 'Mai',
 			'edtf-maybe' => 'vielleicht $1',
@@ -147,178 +201,82 @@ class InternationalizedHumanizerTest extends TestCase {
 		return ( new HumanizerFactory( [ 'de' => $messages ] ) )->newHumanizer();
 	}
 
-	private function assertHumanizes( string $expected, EdtfValue $input ): void {
-		$this->assertSame(
-			$expected,
-			EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize( $input )->getSimpleHumanization()
-		);
-	}
-
-	public static function seasonProvider(): Generator {
-		yield [ 'Spring 2001', new Season( 2001, 21 ) ];
-		yield [ 'Summer 1234', new Season( 1234, 22 ) ];
-		yield [ 'Autumn 10000', new Season( 10000, 23 ) ];
-		yield [ 'Winter 42', new Season( 42, 24 ) ];
-		yield [ 'Winter 1 BCE', new Season( 0, 24 ) ];
-		yield [ 'First quarter 2001', new Season( 2001, 33 ) ];
-		yield [ 'Second quadrimester 2001', new Season( 2001, 38 ) ];
-		yield [ 'Second semester 2001', new Season( 2001, 41 ) ];
-		yield [ 'Autumn (Southern Hemisphere) 2001', new Season( 2001, 31 ) ];
-	}
-
 	#[DataProvider( 'simpleDateProvider' )]
-	public function testSimpleDates( string $expected, ExtDate $date ): void {
-		$this->assertHumanizes( $expected, $date );
-	}
-
-	public static function simpleDateProvider(): Generator {
-		yield [ 'January 1st, 2021', new ExtDate( 2021, 1, 1 ) ];
-		yield [ 'February 9th, 2021', new ExtDate( 2021, 2, 9 ) ];
-		yield [ 'March 13th, 2021', new ExtDate( 2021, 3, 13 ) ];
-		yield [ 'April 14th, 2021', new ExtDate( 2021, 4, 14 ) ];
-		yield [ 'May 15th, 2021', new ExtDate( 2021, 5, 15 ) ];
-		yield [ 'June 16th, 2021', new ExtDate( 2021, 6, 16 ) ];
-		yield [ 'July 17th, 2021', new ExtDate( 2021, 7, 17 ) ];
-		yield [ 'August 18th, 2021', new ExtDate( 2021, 8, 18 ) ];
-		yield [ 'September 19th, 2021', new ExtDate( 2021, 9, 19 ) ];
-		yield [ 'October 20th, 2021', new ExtDate( 2021, 10, 20 ) ];
-		yield [ 'November 21st, 2021', new ExtDate( 2021, 11, 21 ) ];
-		yield [ 'December 30th, 2021', new ExtDate( 2021, 12, 30 ) ];
-
-		yield [ 'January 2021', new ExtDate( 2021, 1 ) ];
-		yield [ 'February 2021', new ExtDate( 2021, 2 ) ];
-
-		yield [ '2021', new ExtDate( 2021 ) ];
-
-		yield [ 'August', new ExtDate( null, 8 ) ];
-		yield [ 'January', new ExtDate( null, 1 ) ];
-
-		yield [ 'August 22nd', new ExtDate( null, 8, 22 ) ];
-		yield [ 'January 3rd', new ExtDate( null, 1, 3 ) ];
-
-		yield [ '3rd of unknown month, 2021', new ExtDate( 2021, null, 3 ) ];
-		yield [ '22nd of unknown month, 2021', new ExtDate( 2021, null, 22 ) ];
-	}
-
-	public function testSimpleDate(): void {
-		$date = new ExtDate( 2021, 4, 3 );
-		$this->humanizer->humanize( $date );
-		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
-		$this->assertBuilderWasCalledWith( 'edtf-april' );
-	}
-
-	public function testNormalInterval(): void {
-		$interval = new Interval(
-			IntervalSide::newFromDate( new ExtDate( 1987 ) ),
-			IntervalSide::newFromDate( new ExtDate( 2020 ) )
-		);
-
-		$this->humanizer->humanize( $interval );
-		$this->assertBuilderCalledOnceWith( 'edtf-interval-normal', [ '1987', '2020' ] );
-	}
-
-	public function testIntervalOpenEnd(): void {
-		$interval = new Interval(
-			IntervalSide::newFromDate( new ExtDate( 1987 ) ),
-			IntervalSide::newOpenInterval()
-		);
-
-		$this->humanizer->humanize( $interval );
-		$this->assertBuilderCalledOnceWith( 'edtf-interval-open-end', [ '1987' ] );
-	}
-
-	public function testIntervalOpenStart(): void {
-		$interval = new Interval(
-			IntervalSide::newOpenInterval(),
-			IntervalSide::newFromDate( new ExtDate( 2020 ) )
-		);
-
-		$this->humanizer->humanize( $interval );
-		$this->assertBuilderCalledOnceWith( 'edtf-interval-open-start', [ '2020' ] );
-	}
-
-	public function testIntervalUnknownEnd(): void {
-		$interval = new Interval(
-			IntervalSide::newFromDate( new ExtDate( 1987 ) ),
-			IntervalSide::newUnknownInterval()
-		);
-
-		$this->humanizer->humanize( $interval );
-		$this->assertBuilderCalledOnceWith( 'edtf-interval-unknown-end', [ '1987' ] );
-	}
-
-	public function testIntervalUnknownStart(): void {
-		$interval = new Interval(
-			IntervalSide::newUnknownInterval(),
-			IntervalSide::newFromDate( new ExtDate( 2001 ) )
-		);
-
-		$this->humanizer->humanize( $interval );
-		$this->assertBuilderCalledOnceWith( 'edtf-interval-unknown-start', [ '2001' ] );
-	}
-
-	public function testTimezoneLocalTime(): void {
-		$dateTime = new ExtDateTime( new ExtDate( 1987, 8, 12 ), 12, 24, 45 );
-
-		$this->humanizer->humanize( $dateTime );
-		$this->assertBuilderWasCalledWith( 'edtf-local-time' );
-		$this->assertBuilderWasCalledWith( 'edtf-august' );
-	}
-
-	public function testYearCirca(): void {
-		$yearCirca = new ExtDate( 1987, null, null, new Qualification( Qualification::APPROXIMATE, Qualification::UNDEFINED, Qualification::UNDEFINED ) );
-		$this->humanizer->humanize( $yearCirca );
-		$this->assertBuilderWasCalledWith( 'edtf-circa' );
-	}
-
-	public function testFullDateCirca(): void {
-		$dateCirca = new ExtDate( 1654, 12, 12, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::APPROXIMATE ) );
-		$this->humanizer->humanize( $dateCirca );
-		$this->assertBuilderWasCalledWith( 'edtf-december' );
-		$this->assertBuilderWasCalledWith( 'edtf-day' );
-		$this->assertBuilderWasCalledWith( 'edtf-parts-approximate' );
-		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
-	}
-
-	public function testUncertain(): void {
-		$uncertainDate = new ExtDate( 1800, 5, 29, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::UNCERTAIN ) );
-		$this->humanizer->humanize( $uncertainDate );
-		$this->assertBuilderWasCalledWith( 'edtf-parts-uncertain' );
-		$this->assertBuilderWasCalledWith( 'edtf-day' );
-		$this->assertBuilderWasCalledWith( 'edtf-may' );
-		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
-	}
-
-	public function testUncertainAndApproximate(): void {
-		$uncertainDate = new ExtDate(
-			1700, 4, 29, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::UNCERTAIN_AND_APPROXIMATE )
-		);
-		$this->humanizer->humanize( $uncertainDate );
-		$this->assertBuilderWasCalledWith( 'edtf-day' );
-		$this->assertBuilderWasCalledWith( 'edtf-parts-uncertain-and-approximate' );
-		$this->assertBuilderWasCalledWith( 'edtf-april' );
-		$this->assertBuilderWasCalledWith( 'edtf-full-date' );
+	public function testSimpleDates( string $humanization, ExtDate $date ): void {
+		$this->assertSame( $humanization, $this->humanizeValue( $date ) );
 	}
 
 	/**
-	 * @param string[]|null $expectedArguments
+	 * @return iterable<array{string, ExtDate}>
 	 */
-	private function assertBuilderCalledOnceWith( string $messageKey, ?array $expectedArguments = null ): void {
-		$this->assertCount( 1, $this->messageBuilderSpy->getBuildMessageCalls() );
-		$this->assertEquals(
-			array_merge( [ $messageKey ], $expectedArguments ?? [] ),
-			$this->messageBuilderSpy->getBuildMessageCalls()[0]
+	public static function simpleDateProvider(): iterable {
+		yield [ '[full-date [date-year-in-date 2021] [january] 1st]', new ExtDate( 2021, 1, 1 ) ];
+		yield [ '[full-date [date-year-in-date 2021] [december] 30th]', new ExtDate( 2021, 12, 30 ) ];
+		yield [ '[january] [date-year-in-date 2021]', new ExtDate( 2021, 1 ) ];
+		yield [ '[august]', new ExtDate( null, 8 ) ];
+		yield [ '[august] 22nd', new ExtDate( null, 8, 22 ) ];
+		yield [ '[day-and-year 3rd [date-year-in-date 2021]]', new ExtDate( 2021, null, 3 ) ];
+	}
+
+	public function testDateWithATimeInTheLocalTimeZoneSaysSo(): void {
+		$this->assertSame(
+			'12:24:45 ([local-time]) [full-date [date-year-in-date 1987] [august] 12th]',
+			$this->humanizeValue( new ExtDateTime( new ExtDate( 1987, 8, 12 ), 12, 24, 45 ) )
 		);
 	}
 
-	private function assertBuilderWasCalledWith( string $messageKey ): void {
-		$allMessageKeys = array_merge( ...$this->messageBuilderSpy->getBuildMessageCalls() );
+	#[DataProvider( 'qualifiedDateProvider' )]
+	public function testQualifiedDates( string $humanization, ExtDate $date ): void {
+		$this->assertSame( $humanization, $this->humanizeValue( $date ) );
+	}
 
-		$this->assertContainsEquals(
-			$messageKey,
-			$allMessageKeys,
-			"Message builder was called with " . implode( ', ', $allMessageKeys )
-		);
+	/**
+	 * @return iterable<array{string, ExtDate}>
+	 */
+	public static function qualifiedDateProvider(): iterable {
+		yield [
+			'[circa [date-year 1987]]',
+			new ExtDate( 1987, null, null, new Qualification( Qualification::APPROXIMATE, Qualification::UNDEFINED, Qualification::UNDEFINED ) )
+		];
+		yield [
+			'[qualified-date [full-date [date-year-in-date 1654] [december] 12th] [parts-approximate [day]]]',
+			new ExtDate( 1654, 12, 12, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::APPROXIMATE ) )
+		];
+		yield [
+			'[qualified-date [full-date [date-year-in-date 1800] [may] 29th] [parts-uncertain [day]]]',
+			new ExtDate( 1800, 5, 29, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::UNCERTAIN ) )
+		];
+		yield [
+			'[qualified-date [full-date [date-year-in-date 1700] [april] 29th] [parts-uncertain-and-approximate [day]]]',
+			new ExtDate( 1700, 4, 29, new Qualification( Qualification::UNDEFINED, Qualification::UNDEFINED, Qualification::UNCERTAIN_AND_APPROXIMATE ) )
+		];
+	}
+
+	#[DataProvider( 'intervalProvider' )]
+	public function testIntervals( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<array{string, string}>
+	 */
+	public static function intervalProvider(): iterable {
+		yield [ '1987/..', '[interval-open-end [date-year 1987]]' ];
+		yield [ '../2020', '[interval-open-start [date-year 2020]]' ];
+		yield [ '1987/', '[interval-unknown-end [date-year 1987]]' ];
+		yield [ '/2001', '[interval-unknown-start [date-year 2001]]' ];
+	}
+
+	private function humanize( string $edtf, string ...$missingKeys ): string {
+		return $this->humanizeValue( EdtfFactory::newParser()->parse( $edtf )->getEdtfValue(), ...$missingKeys );
+	}
+
+	private function humanizeValue( EdtfValue $value, string ...$missingKeys ): string {
+		return ( new InternationalizedHumanizer(
+			new MarkedMessageBuilder( array_values( $missingKeys ) ),
+			new EnglishStrategy(),
+			new Capitalizer( 'en' )
+		) )->humanize( $value );
 	}
 
 }

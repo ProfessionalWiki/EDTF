@@ -41,15 +41,19 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 	}
 
 	private function humanizeSet( Set $set ): HumanizationResult {
+		$withCommonEra = CommonEraLabel::isNeededFor( $set );
+
 		if ( count( $set->getElements() ) === 1 ) {
 			$element = $set->getElements()[0];
 
 			if ( $element instanceof OpenSetElement || $this->isRangeOfSeveralDates( $element ) ) {
-				return $this->newCapitalizedHumanization( $this->humanizeSetElement( $element, $set->isAllMembers() ) );
+				return $this->newCapitalizedHumanization(
+					$this->humanizeSetElement( $element, $set->isAllMembers(), $withCommonEra )
+				);
 			}
 		}
 
-		$humanizedDates = $this->getHumanizedDatesFromSet( $set );
+		$humanizedDates = $this->getHumanizedDatesFromSet( $set, $withCommonEra );
 
 		if ( $humanizedDates->shouldUseList() ) {
 			return HumanizationResult::newStructuredHumanization(
@@ -83,48 +87,56 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 		return $this->messageBuilder->buildMessage( $key, ...$parameters );
 	}
 
-	private function getHumanizedDatesFromSet( Set $set ): HumanizedSetDates {
+	private function getHumanizedDatesFromSet( Set $set, bool $withCommonEra ): HumanizedSetDates {
 		$humanizedDates = [];
 
 		foreach ( $set->getElements() as $setElement ) {
-			$humanizedDates[] = $this->humanizeSetElement( $setElement, $set->isAllMembers() );
+			$humanizedDates[] = $this->humanizeSetElement( $setElement, $set->isAllMembers(), $withCommonEra );
 		}
 
 		return new HumanizedSetDates( $humanizedDates );
 	}
 
-	private function humanizeSetElement( SetElement $setElement, bool $isAllMembers ): string {
+	private function humanizeSetElement( SetElement $setElement, bool $isAllMembers, bool $withCommonEra ): string {
 		if ( $setElement instanceof SingleDateSetElement ) {
-			return $this->humanizer->humanizeWithinPhrase( $setElement->getDate() );
+			return $this->humanizer->humanizeWithinPhrase( $setElement->getDate(), $withCommonEra );
 		}
 
 		if ( $setElement instanceof RangeSetElement ) {
-			return $this->humanizeRangeSetElement( $setElement, $isAllMembers );
+			return $this->humanizeRangeSetElement( $setElement, $isAllMembers, $withCommonEra );
 		}
 
 		if ( $setElement instanceof OpenSetElement ) {
-			return $this->humanizeOpenSetElement( $setElement, $isAllMembers );
+			return $this->humanizeOpenSetElement( $setElement, $isAllMembers, $withCommonEra );
 		}
 
 		return '';
 	}
 
-	private function humanizeRangeSetElement( RangeSetElement $rangeSetElement, bool $isAllMembers ): string {
+	private function humanizeRangeSetElement(
+		RangeSetElement $rangeSetElement,
+		bool $isAllMembers,
+		bool $withCommonEra
+	): string {
 		if ( $this->isRangeOfOneDate( $rangeSetElement ) ) {
-			return $this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart() );
+			return $this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart(), $withCommonEra );
 		}
 
 		$precisionSuffix = $rangeSetElement->getStart()->precisionAsString();
 
 		return $this->message(
 			'edtf-set-range-' . ( $isAllMembers ? 'all' : 'one' ) . '-' . $precisionSuffix,
-			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart() ),
-			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getEnd() )
+			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getStart(), $withCommonEra ),
+			$this->humanizer->humanizeWithinPhrase( $rangeSetElement->getEnd(), $withCommonEra )
 		);
 	}
 
-	private function humanizeOpenSetElement( OpenSetElement $openSetElement, bool $isAllMembers ): string {
-		$humanizedDate = $this->humanizer->humanizeWithinPhrase( $openSetElement->getDate() );
+	private function humanizeOpenSetElement(
+		OpenSetElement $openSetElement,
+		bool $isAllMembers,
+		bool $withCommonEra
+	): string {
+		$humanizedDate = $this->humanizer->humanizeWithinPhrase( $openSetElement->getDate(), $withCommonEra );
 		$precisionSuffix = $openSetElement->getDate()->precisionAsString();
 
 		if ( $openSetElement->isOpenEnd() ) {

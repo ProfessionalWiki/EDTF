@@ -14,6 +14,7 @@ use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
 use EDTF\Tests\TestDoubles\NullEdtfValue;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( PrivateStructuredHumanizer::class )]
@@ -33,6 +34,11 @@ class PrivateStructuredHumanizerTest extends TestCase {
 		'edtf-both-dates' => '$1 and $2',
 		'edtf-one-of-two-dates' => '$1 or $2',
 		'edtf-season-or-later' => '$1 or a later season',
+		'edtf-date-year' => '$1',
+		'edtf-year-ce' => '$1 CE',
+		'edtf-bc-year' => '$1 BCE',
+		'edtf-set-range-all-year' => 'all years from $1 to $2',
+		'edtf-year-or-later' => '$1 or a later year',
 	];
 
 	private function humanize( EdtfValue $edtf ): HumanizationResult {
@@ -186,6 +192,24 @@ class PrivateStructuredHumanizerTest extends TestCase {
 			],
 			$result->getStructuredHumanization()
 		);
+	}
+
+	#[DataProvider( 'setThatCrossesErasProvider' )]
+	public function testYearsFromYear1OnOfASetThatCrossesErasReadWithTheirEra( string $edtf, string $humanization ): void {
+		$this->assertHumanizedToSingleMessage(
+			$humanization,
+			$this->humanize( EdtfFactory::newParser()->parse( $edtf )->getEdtfValue() )
+		);
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function setThatCrossesErasProvider(): iterable {
+		yield 'dates' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
+		yield 'range' => [ '{-0001..0001}', 'All years from 2 BCE to 1 CE' ];
+		yield 'open end' => [ '[-0044,0014..]', '45 BCE or 14 CE or a later year' ];
+		yield 'range of one date' => [ '[-0044,0014..0014]', '45 BCE or 14 CE' ];
 	}
 
 	public function testSetOfOneOpenEndStartsWithACapital(): void {

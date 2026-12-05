@@ -30,14 +30,17 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year and month' => [ '1975-07', 'July 1975' ];
 		yield 'Year only' => [ '1975', '1975' ];
 
-		yield 'Leading zeroes' => [ '0042', 'Year 42' ];
-		yield 'Year 999 with a word for year' => [ '0999', 'Year 999' ];
-		yield 'Year 1000 without a word for year' => [ '1000', '1000' ];
-		yield 'Year 0 as 1 BCE' => [ '0000', 'Year 1 BCE' ];
+		yield 'Leading zeroes' => [ '0042', '42' ];
+		yield 'Year 0 as 1 BCE' => [ '0000', '1 BCE' ];
 		yield 'Negative year counted from year 0 as 1 BCE' => [ '-1985', '1986 BCE' ];
-		yield 'Year 1000 BCE without a word for year' => [ '-0999', '1000 BCE' ];
-		yield 'Year 999 BCE with a word for year' => [ '-0998', 'Year 999 BCE' ];
+		yield 'Year before year 1 with leading zeroes' => [ '-0044', '45 BCE' ];
 		yield 'Earliest year, one more BCE than an int holds' => [ 'Y-9223372036854775807', '9223372036854775808 BCE' ];
+		yield 'Year from year 1 on in a date' => [ '0014-03-05', 'March 5th, 14' ];
+		yield 'Year before year 1 in a date' => [ '-0044-03-05', 'March 5th, 45 BCE' ];
+		yield 'Month of year 1, with its era so that it does not read as a day' => [ '0001-01', 'January 1 CE' ];
+		yield 'Month of year 14' => [ '0014-04', 'April 14 CE' ];
+		yield 'Month of year 32' => [ '0032-04', 'April 32' ];
+		yield 'Interval from a month of year 14' => [ '0014-04/0020', 'April 14 CE to 20 CE' ];
 
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
 		yield 'Seasons: 32' => [ '1975-32', 'Winter (Southern Hemisphere) 1975' ];
@@ -46,7 +49,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of unknown year' ];
 		yield 'Season of unspecified decade' => [ '197X-22', 'Summer 1970s' ];
 		yield 'Season of unspecified century' => [ '19XX-22', 'Summer 1900s' ];
-		yield 'Season of a year BCE without a word for year' => [ '-0800-21', 'Spring 801 BCE' ];
+		yield 'Season of a year BCE' => [ '-0800-21', 'Spring 801 BCE' ];
 		yield 'Season of unspecified century before Christ' => [ '-09XX-21', 'Spring 1000 BCE – 901 BCE' ];
 
 		yield 'Month only' => [ 'XXXX-12-XX', 'December' ];
@@ -93,21 +96,25 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
-		yield 'Unspecified millennium of year 0' => [ '0XXX', 'Year 1 BCE – year 999' ];
+		yield 'Unspecified millennium of year 0' => [ '0XXX', '1 BCE – 999 CE' ];
+		yield 'Unspecified decade of years 10 to 99' => [ '004X', 'Some year in the 40s CE (decade)' ];
 		yield 'Interval from an unspecified century' => [ '19XX/2000', '1900s to 2000' ];
-		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – year 901 BCE' ];
-		yield 'Fully unspecified year' => [ 'XXXX', 'Unknown year' ];
+		yield 'Unspecified century of a year before 1000 before Christ' => [ '-09XX', '1000 BCE – 901 BCE' ];
+		yield 'Fully unspecified year' => [ 'XXXX', 'An unknown year' ];
 
 		yield 'Year with significant digits' => [ '1950S2', 'Some year between 1900 and 1999, estimated to be 1950' ];
 		yield 'Year before the Common Era with significant digits' => [ '-1950S2', 'Some year between 2000 BCE and 1901 BCE, estimated to be 1951 BCE' ];
-		yield 'Year below 1000 with significant digits, without a word for year' => [ '0950S2', 'Some year between 900 and 999, estimated to be 950' ];
-		yield 'Year 0 with significant digits, estimated to be 1 BCE' => [ '0000S1', 'Some year between 1 BCE and 999, estimated to be 1 BCE' ];
+		yield 'Year below 1000 with significant digits' => [ '0950S2', 'Some year between 900 and 999, estimated to be 950' ];
+		yield 'Year 0 with significant digits, estimated to be 1 BCE' => [ '0000S1', 'Some year between 1 BCE and 999 CE, estimated to be 1 BCE' ];
 
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
 		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9th, 2021' ];
 		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer (Northern Hemisphere) 2012' ];
 		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 (date is approximate) to maybe 1990 (date is uncertain)' ];
+		yield 'Interval from a year before year 1' => [ '-0044/0014', '45 BCE to 14 CE' ];
+		yield 'Interval from a decade of years 10 to 99' => [ '004X/0060', '40s CE to 60 CE' ];
+		yield 'Interval from a year read as year 0' => [ 'X000/2000', '1 BCE to 2000 CE' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
 		yield 'Interval with open start' => [ '../2021', '2021 or earlier' ];
@@ -174,6 +181,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'One date' => [ '[1985]', 'One of these: 1985' ];
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
+		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
 		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];

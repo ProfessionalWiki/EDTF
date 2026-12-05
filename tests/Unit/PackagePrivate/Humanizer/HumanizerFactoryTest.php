@@ -29,8 +29,8 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-june' => 'июнь',
 		'edtf-parts-uncertain' => '$1 неизвестен',
 		'edtf-year' => 'год',
-		'edtf-bc-year-short' => '$1 до н. э.',
-		'edtf-year-short' => '$1 год',
+		'edtf-bc-year' => '$1 до н. э.',
+		'edtf-year-ce' => '$1 н. э.',
 	];
 
 	private const ENGLISH_MESSAGES = [
@@ -39,32 +39,34 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-qualified-date' => '$1 [$2]',
 		'edtf-parts-uncertain' => '$1 is uncertain',
 		'edtf-year' => 'year',
-		'edtf-bc-year-short' => 'Year $1 BCE',
-		'edtf-year-short' => 'Year $1',
+		'edtf-date-year' => '<$1>',
+		'edtf-bc-year' => '$1 BCE',
+		'edtf-year-ce' => '$1 CE',
 		'edtf-year-range' => '$1 ~ $2',
 	];
 
 	private const MESSAGES_STARTING_WITH_I = [
 		'edtf-season-and-year' => '$1 $2',
+		'edtf-date-year' => '$1',
 		'edtf-spring' => 'ilkbahar',
 		'edtf-one-of-two-dates' => '$1 veya $2',
 	];
 
 	private const TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I = [
 		'tr' => [ 'edtf-spring' => 'ilkbahar' ],
-		'en' => [ 'edtf-season-and-year' => 'in $1 $2', 'edtf-spring' => 'spring' ],
+		'en' => [ 'edtf-season-and-year' => 'in $1 $2', 'edtf-spring' => 'spring', 'edtf-date-year' => '$1' ],
 	];
 
 	private const LANGUAGES_THAT_EACH_LACK_A_MESSAGE = [
 		'de' => [ 'edtf-april' => 'April' ],
-		'en' => [ 'edtf-full-date' => '$2 $3, $1' ],
+		'en' => [ 'edtf-full-date' => '$2 $3, $1', 'edtf-date-year' => '$1' ],
 	];
 
 	public function testHumanizationComesWhollyFromTheFirstLanguageThatHasEveryMessageItUses(): void {
 		$humanizer = $this->newHumanizer( [
 			'de' => [ 'edtf-april' => 'April' ],
 			'ru' => [ 'edtf-full-date' => '$3 $2 $1', 'edtf-april' => 'апрель' ],
-			'en' => [ 'edtf-full-date' => '$2 $3, $1', 'edtf-april' => 'April' ],
+			'en' => [ 'edtf-full-date' => '$2 $3, $1', 'edtf-april' => 'April', 'edtf-date-year' => '$1' ],
 		] );
 
 		$this->assertSame( '21 апрель 1985', $humanizer->humanize( new ExtDate( 1985, 4, 21 ) ) );
@@ -78,6 +80,7 @@ class HumanizerFactoryTest extends TestCase {
 				'edtf-full-date' => '$2 $3, $1',
 				'edtf-april' => 'April',
 				'edtf-may' => 'May',
+				'edtf-date-year' => '$1',
 			],
 		] );
 
@@ -140,7 +143,12 @@ class HumanizerFactoryTest extends TestCase {
 		$humanizer = $this->newStructuredHumanizer( [
 			'de' => [ 'edtf-all-of-these' => 'Alle:', 'edtf-april' => 'April' ],
 			'ru' => [ 'edtf-all-of-these' => 'Все:', 'edtf-full-date' => '$3 $2, $1', 'edtf-april' => 'апрель' ],
-			'en' => [ 'edtf-all-of-these' => 'All:', 'edtf-full-date' => '$2 $3, $1', 'edtf-april' => 'April' ],
+			'en' => [
+				'edtf-all-of-these' => 'All:',
+				'edtf-full-date' => '$2 $3, $1',
+				'edtf-april' => 'April',
+				'edtf-date-year' => '$1',
+			],
 		] );
 
 		$result = $humanizer->humanize( new Set( [ new ExtDate( 1985, 4, 21 ), new ExtDate( 1985, 4, 22 ) ], true ) );
@@ -168,8 +176,8 @@ class HumanizerFactoryTest extends TestCase {
 	 * @return iterable<string, array{string, string}>
 	 */
 	public static function messageWithoutWordsProvider(): iterable {
-		yield 'date with a qualified part' => [ '2004?-06-11', '11 июнь 2004 [год неизвестен]' ];
-		yield 'years reaching before year 1' => [ '00XX', '1 до н. э. ~ 99 год' ];
+		yield 'date with a qualified part' => [ '2004?-06-11', '11 июнь <2004> [год неизвестен]' ];
+		yield 'years reaching before year 1' => [ '00XX', '1 до н. э. ~ 99 н. э.' ];
 	}
 
 	public function testLanguageThatHasAMessageWithoutWordsHumanizesWithItsOwnMessage(): void {
@@ -178,7 +186,7 @@ class HumanizerFactoryTest extends TestCase {
 			'en' => self::ENGLISH_MESSAGES,
 		] );
 
-		$this->assertSame( '11 июнь 2004 <год неизвестен>', $humanizer->humanize( $this->parse( '2004?-06-11' ) ) );
+		$this->assertSame( '11 июнь <2004> <год неизвестен>', $humanizer->humanize( $this->parse( '2004?-06-11' ) ) );
 	}
 
 	/**
