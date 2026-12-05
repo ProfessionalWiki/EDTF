@@ -119,11 +119,19 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval from a year before year 1' => [ '-0044/0014', '45 BCE to 14 CE' ];
 		yield 'Interval from a decade of years 10 to 99' => [ '004X/0060', '40s CE to 60 CE' ];
 		yield 'Interval from a year read as year 0' => [ 'X000/2000', '1 BCE to 2000 CE' ];
+		yield 'Interval between years before year 1' => [ '-0100/-0044', '101 BCE to 45 BCE' ];
+		yield 'Interval to years with unspecified last digits' => [ '1985/19XX', '1985 to 1900s' ];
+		yield 'Interval to a decade of years 10 to 99' => [ '0010/004X', '10 CE to 40s CE' ];
+		yield 'Interval to an unknown year' => [ '1985/XXXX', '1985 to an unknown year' ];
+		yield 'Interval to an uncertain and approximate year' => [ '1985/1990%', '1985 to maybe circa 1990 (date is uncertain and approximate)' ];
+		yield 'Interval to a date with a qualified part' => [ '1985/2004?-06-11', '1985 to June 11, 2004 (year is uncertain)' ];
+		yield 'Interval to a day of an unknown month' => [ '1985/2004-XX-25', '1985 to day 25 of an unknown month in 2004' ];
+		yield 'Interval to a season of an unknown year' => [ '1985/XXXX-21', '1985 to spring of an unknown year' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
 		yield 'Interval with open start' => [ '../2021', '2021 or earlier' ];
-		yield 'Interval with unknown end' => [ '2019/', 'From 2019 to unknown' ];
-		yield 'Interval with unknown start' => [ '/2021', 'From unknown to 2021' ];
+		yield 'Interval with unknown end' => [ '2019/', '2019 to an unknown date' ];
+		yield 'Interval with unknown start' => [ '/2021', 'From an unknown date to 2021' ];
 
 		yield 'Entire full date approximate' => [ '2019-04-01~', 'Circa April 1, 2019 (date is approximate)' ];
 		yield 'Entire full date uncertain' => [ '2019-04-01?', 'Maybe April 1, 2019 (date is uncertain)' ];

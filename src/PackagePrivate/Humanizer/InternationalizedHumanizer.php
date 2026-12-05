@@ -129,22 +129,18 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * Humanizes a value as part of a longer text, such as an interval or a set, where a year with unspecified last
-	 * digits keeps its short form
+	 * Humanizes a value as part of a longer text, such as a set, where a year with unspecified last digits keeps its
+	 * short form
 	 *
 	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
 	 */
 	public function humanizeWithinPhrase( EdtfValue $edtf, bool $withCommonEra ): string {
-		if ( $edtf instanceof ExtDate ) {
-			return $this->humanizeDate( $edtf, $withCommonEra );
+		if ( $edtf instanceof ExtDate || $edtf instanceof Season ) {
+			return $this->humanizeInPosition( $edtf, Position::Standalone, $withCommonEra );
 		}
 
 		if ( $edtf instanceof ExtDateTime ) {
 			return $this->humanizeDateTime( $edtf, $withCommonEra );
-		}
-
-		if ( $edtf instanceof Season ) {
-			return $this->humanizeSeason( $edtf, $withCommonEra );
 		}
 
 		if ( $edtf instanceof Interval ) {
@@ -154,8 +150,61 @@ final class InternationalizedHumanizer implements Humanizer {
 		return '';
 	}
 
-	private function humanizeSeason( Season $season, bool $withCommonEra ): string {
-		$humanizedSeason = $this->humanizeSeasonOfYear( $season, $withCommonEra );
+	/**
+	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
+	 */
+	public function humanizeRange(
+		string $messageKey,
+		ExtDate|Season $start,
+		ExtDate|Season $end,
+		bool $withCommonEra
+	): string {
+		return $this->message(
+			$messageKey,
+			$this->humanizeInPosition( $start, Position::Start, $withCommonEra ),
+			$this->humanizeInPosition( $end, Position::End, $withCommonEra )
+		);
+	}
+
+	private function humanizeInPosition( ExtDate|Season $date, Position $position, bool $withCommonEra ): string {
+		if ( $date instanceof Season ) {
+			return $this->humanizeSeason( $date, $position, $withCommonEra );
+		}
+
+		return $this->humanizeDate( $date, $position, $withCommonEra );
+	}
+
+	/**
+	 * A language that lacks the variant of a message for a position, such as edtf-date-day-end, wraps the standalone
+	 * date in edtf-start or edtf-end, so that a missing variant never makes the humanization fall back to another
+	 * language
+	 *
+	 * @param callable(Position): list<string> $parameters The parameters of the message, worded for the given position
+	 */
+	private function messageInPosition( string $messageKey, Position $position, callable $parameters ): string {
+		$variantKey = $messageKey . $position->value;
+
+		if ( $this->messageBuilder->has( $variantKey ) ) {
+			return $this->message( $variantKey, ...$parameters( $position ) );
+		}
+
+		return $this->wrapForPosition( $position, $this->message( $messageKey, ...$parameters( Position::Standalone ) ) );
+	}
+
+	private function wrapForPosition( Position $position, string $humanizedDate ): string {
+		return match ( $position ) {
+			Position::Standalone => $humanizedDate,
+			Position::Start => $this->message( 'edtf-start', $humanizedDate ),
+			Position::End => $this->message( 'edtf-end', $humanizedDate ),
+		};
+	}
+
+	/**
+	 * The message of a hemisphere wraps the season in its position, so that a language's word for the position stays
+	 * next to the season
+	 */
+	private function humanizeSeason( Season $season, Position $position, bool $withCommonEra ): string {
+		$humanizedSeason = $this->humanizeSeasonOfYear( $season, $position, $withCommonEra );
 		$hemisphereMessageKey = self::HEMISPHERE_MESSAGES[$season->getSeason()] ?? null;
 
 		if ( $hemisphereMessageKey === null ) {
@@ -165,43 +214,47 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->message( $hemisphereMessageKey, $humanizedSeason );
 	}
 
-	private function humanizeSeasonOfYear( Season $season, bool $withCommonEra ): string {
-		$seasonName = $this->message( self::SEASON_MAP[$season->getSeason()] );
+	private function humanizeSeasonOfYear( Season $season, Position $position, bool $withCommonEra ): string {
+		$seasonKey = self::SEASON_MAP[$season->getSeason()];
 		$unspecifiedDigit = $season->getUnspecifiedDigit();
 
 		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
-			return $this->message( 'edtf-of-unknown-year', $seasonName );
+			return $this->wrapForPosition( $position, $this->message( 'edtf-of-unknown-year', $this->message( $seasonKey ) ) );
 		}
 
-		return $this->message(
+		$year = $this->humanizeYearInDate( $season->getYear(), $unspecifiedDigit, $withCommonEra );
+
+		return $this->messageInPosition(
 			'edtf-date-season',
-			$seasonName,
-			$this->humanizeYear( $season->getYear(), $unspecifiedDigit, MessageForm::InDate, $withCommonEra )
+			$position,
+			fn ( Position $at ): array => [ $this->messageInForm( $seasonKey, $at->nameForm() ), $year ]
 		);
 	}
 
-	private function humanizeDate( ExtDate $date, bool $withCommonEra ): string {
-		$humanizedDate = $this->humanizeDateWithoutQualification( $date, $withCommonEra );
-
-		if ( !$date->getQualification()->isFullyKnown() ) {
-			return $this->humanizeQualifiedDate( $date, $humanizedDate );
+	private function humanizeDate( ExtDate $date, Position $position, bool $withCommonEra ): string {
+		if ( $date->getQualification()->isFullyKnown() ) {
+			return $this->humanizeDateWithoutQualification( $date, $position, $withCommonEra );
 		}
 
-		return $humanizedDate;
+		return $this->humanizeQualifiedDate( $date, $position, $withCommonEra );
 	}
 
-	private function humanizeQualifiedDate( ExtDate $date, string $humanizedDate ): string {
-		if ( $date->isUniformlyQualified() ) {
-			return $this->message(
-				$this->getUniformQualificationMessageKey( $date->getQualification() ),
-				$humanizedDate
-			);
-		}
+	/**
+	 * The variant of a qualifier for a position, such as edtf-circa-end, receives both the positioned and the
+	 * standalone date, so that a language can put its word for the position before or after the qualifier
+	 */
+	private function humanizeQualifiedDate( ExtDate $date, Position $position, bool $withCommonEra ): string {
+		$standaloneDate = $this->humanizeDateWithoutQualification( $date, Position::Standalone, $withCommonEra );
+		[ $messageKey, $notes ] = $date->isUniformlyQualified()
+			? [ $this->getUniformQualificationMessageKey( $date->getQualification() ), [] ]
+			: [ 'edtf-qualified-date', [ $this->buildQualificationMessage( $date->getQualification() ) ] ];
 
-		return $this->message(
-			'edtf-qualified-date',
-			$humanizedDate,
-			$this->buildQualificationMessage( $date->getQualification() )
+		return $this->messageInPosition(
+			$messageKey,
+			$position,
+			fn ( Position $at ): array => $at === Position::Standalone
+				? [ $standaloneDate, ...$notes ]
+				: [ $this->humanizeDateWithoutQualification( $date, $at, $withCommonEra ), ...$notes, $standaloneDate ]
 		);
 	}
 
@@ -306,23 +359,32 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->message( $this->messageBuilder->has( $keyInForm ) ? $keyInForm : $key, ...$parameters );
 	}
 
-	private function humanizeDateWithoutQualification( ExtDate $date, bool $withCommonEra ): string {
+	private function humanizeDateWithoutQualification( ExtDate $date, Position $position, bool $withCommonEra ): string {
 		if ( $date->precision() === ExtDate::PRECISION_YEAR ) {
-			return $this->humanizeYear(
-				$date->getYear() ?? 0,
-				$date->getUnspecifiedDigit(),
-				MessageForm::Base,
-				$withCommonEra
-			);
+			return $this->humanizeYearAsDate( $date, $position, $withCommonEra );
 		}
 
 		$year = $this->humanizeYearOfDate( $date, $withCommonEra );
 
 		if ( $date->precision() === ExtDate::PRECISION_MONTH ) {
-			return $this->humanizeMonthDate( $date, $year );
+			return $this->humanizeMonthDate( $date, $year, $position );
 		}
 
-		return $this->humanizeDayDate( $date, $year );
+		return $this->humanizeDayDate( $date, $year, $position );
+	}
+
+	private function humanizeYearAsDate( ExtDate $date, Position $position, bool $withCommonEra ): string {
+		$year = $date->getYear() ?? 0;
+		$unspecifiedDigit = $date->getUnspecifiedDigit();
+		$span = $this->yearSpanReachingBeforeCommonEra( $year, $unspecifiedDigit );
+
+		if ( $span !== null ) {
+			return $this->wrapForPosition( $position, $this->humanizeYearSpan( $span, MessageForm::Base, $withCommonEra ) );
+		}
+
+		[ $messageKey, $parameters ] = $this->yearMessage( $year, $unspecifiedDigit, $withCommonEra );
+
+		return $this->messageInPosition( $messageKey, $position, fn (): array => $parameters );
 	}
 
 	/**
@@ -336,46 +398,68 @@ final class InternationalizedHumanizer implements Humanizer {
 			return null;
 		}
 
-		return $this->humanizeYear( $year, $unspecifiedDigit, MessageForm::InDate, $withCommonEra );
+		return $this->humanizeYearInDate( $year, $unspecifiedDigit, $withCommonEra );
 	}
 
-	private function humanizeYear(
-		int $year,
-		UnspecifiedDigit $unspecifiedDigit,
-		MessageForm $form,
-		bool $withCommonEra
-	): string {
-		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
-			return $this->message( 'edtf-unknown-year' );
-		}
-
+	/**
+	 * The year of a date with a month, day or season
+	 */
+	private function humanizeYearInDate( int $year, UnspecifiedDigit $unspecifiedDigit, bool $withCommonEra ): string {
 		$span = $this->yearSpanReachingBeforeCommonEra( $year, $unspecifiedDigit );
 
 		if ( $span !== null ) {
-			return $this->message(
-				'edtf-year-range',
-				$this->humanizeSingleYear( $span[0], $form, $withCommonEra ),
-				$this->humanizeSingleYear( $span[1], $form, $withCommonEra )
-			);
+			return $this->humanizeYearSpan( $span, MessageForm::InDate, $withCommonEra );
+		}
+
+		[ $messageKey, $parameters ] = $this->yearMessage( $year, $unspecifiedDigit, $withCommonEra );
+
+		return $this->messageInForm( $messageKey, MessageForm::InDate, ...$parameters );
+	}
+
+	/**
+	 * @param int[] $span The earliest and the latest year
+	 */
+	private function humanizeYearSpan( array $span, MessageForm $form, bool $withCommonEra ): string {
+		return $this->message(
+			'edtf-year-range',
+			$this->humanizeSingleYear( $span[0], $form, $withCommonEra ),
+			$this->humanizeSingleYear( $span[1], $form, $withCommonEra )
+		);
+	}
+
+	/**
+	 * @return array{string, list<string>} The message of the year's kind, such as edtf-bc-year, and its parameters
+	 */
+	private function yearMessage( int $year, UnspecifiedDigit $unspecifiedDigit, bool $withCommonEra ): array {
+		if ( $unspecifiedDigit->fullyUnspecifiedYear() ) {
+			return [ 'edtf-unknown-year', [] ];
 		}
 
 		if ( $unspecifiedDigit->yearHasOnlyLastDigitsUnspecified() ) {
-			return $this->messageInForm(
+			return [
 				$withCommonEra ? 'edtf-year-with-unspecified-last-digits-ce' : 'edtf-year-with-unspecified-last-digits',
-				$form,
-				(string)$year
-			);
+				[ (string)$year ]
+			];
 		}
 
-		return $this->humanizeSingleYear( $year, $form, $withCommonEra );
+		return $this->singleYearMessage( $year, $withCommonEra );
 	}
 
 	private function humanizeSingleYear( int $year, MessageForm $form, bool $withCommonEra ): string {
+		[ $messageKey, $parameters ] = $this->singleYearMessage( $year, $withCommonEra );
+
+		return $this->messageInForm( $messageKey, $form, ...$parameters );
+	}
+
+	/**
+	 * @return array{string, list<string>}
+	 */
+	private function singleYearMessage( int $year, bool $withCommonEra ): array {
 		if ( $year <= 0 ) {
-			return $this->messageInForm( 'edtf-bc-year', $form, $this->numberBeforeCommonEra( $year ) );
+			return [ 'edtf-bc-year', [ $this->numberBeforeCommonEra( $year ) ] ];
 		}
 
-		return $this->messageInForm( $withCommonEra ? 'edtf-year-ce' : 'edtf-date-year', $form, (string)$year );
+		return [ $withCommonEra ? 'edtf-year-ce' : 'edtf-date-year', [ (string)$year ] ];
 	}
 
 	/**
@@ -398,14 +482,21 @@ final class InternationalizedHumanizer implements Humanizer {
 		return ltrim( (string)( $year - 1 ), '-' );
 	}
 
-	private function humanizeMonthDate( ExtDate $date, ?string $year ): string {
-		$months = $this->humanizeMonths( $this->namedMonths( $date ), MessageForm::Base );
+	private function humanizeMonthDate( ExtDate $date, ?string $year, Position $position ): string {
+		$months = $this->namedMonths( $date );
 
 		if ( $year === null ) {
-			return $this->message( 'edtf-of-unknown-year', $months );
+			return $this->wrapForPosition(
+				$position,
+				$this->message( 'edtf-of-unknown-year', $this->humanizeMonths( $months, MessageForm::Base ) )
+			);
 		}
 
-		return $this->message( 'edtf-date-month', $year, $months );
+		return $this->messageInPosition(
+			'edtf-date-month',
+			$position,
+			fn ( Position $at ): array => [ $year, $this->humanizeMonths( $months, $at->nameForm() ) ]
+		);
 	}
 
 	/**
@@ -475,17 +566,20 @@ final class InternationalizedHumanizer implements Humanizer {
 		);
 	}
 
-	private function humanizeDayDate( ExtDate $date, ?string $year ): string {
+	private function humanizeDayDate( ExtDate $date, ?string $year, Position $position ): string {
 		$months = $this->namedMonths( $date );
 
 		if ( $months === [] ) {
-			return $this->humanizeDayOfUnknownMonth( $date, $year );
+			return $this->wrapForPosition( $position, $this->humanizeDayOfUnknownMonth( $date, $year ) );
 		}
 
 		$monthGroups = $this->monthsGroupedByDays( $date, $months );
 
 		if ( count( $monthGroups ) > 1 ) {
-			return $this->humanizeDayInTwoMonthGroups( $year, $monthGroups[0], $monthGroups[1] );
+			return $this->wrapForPosition(
+				$position,
+				$this->humanizeDayInTwoMonthGroups( $year, $monthGroups[0], $monthGroups[1] )
+			);
 		}
 
 		$monthsAndDays = [
@@ -494,15 +588,25 @@ final class InternationalizedHumanizer implements Humanizer {
 		];
 
 		if ( count( $months ) > 1 ) {
-			return $this->humanizeDateWithDay(
-				'edtf-date-day-in-several-months',
-				'edtf-date-day-in-several-months-no-year',
-				$year,
-				...$monthsAndDays
+			return $this->wrapForPosition(
+				$position,
+				$this->humanizeDateWithDay(
+					'edtf-date-day-in-several-months',
+					'edtf-date-day-in-several-months-no-year',
+					$year,
+					...$monthsAndDays
+				)
 			);
 		}
 
-		return $this->humanizeDateWithDay( 'edtf-date-day', 'edtf-date-day-no-year', $year, ...$monthsAndDays );
+		if ( $year === null ) {
+			return $this->wrapForPosition(
+				$position,
+				$this->humanizeDateWithDay( 'edtf-date-day', 'edtf-date-day-no-year', $year, ...$monthsAndDays )
+			);
+		}
+
+		return $this->messageInPosition( 'edtf-date-day', $position, fn (): array => [ $year, ...$monthsAndDays ] );
 	}
 
 	private function humanizeDateWithDay(
@@ -597,46 +701,51 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->message( 'edtf-day-number', (string)$day );
 	}
 
+	/**
+	 * The known side of an interval with an unknown side is in its position, so that a language can word an unknown
+	 * start or end as it words a known one
+	 */
 	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {
 		if ( $interval->isNormalInterval() ) {
-			return $this->message(
-				'edtf-interval-normal',
-				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra ),
-				$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
+			return $this->humanizeRange(
+				'edtf-interval',
+				$interval->getStartDate(),
+				$interval->getEndDate(),
+				$withCommonEra
 			);
 		}
 
 		if ( $interval->hasOpenEnd() ) {
 			return $this->message(
 				'edtf-interval-open-end',
-				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra )
+				$this->humanizeInPosition( $interval->getStartDate(), Position::Standalone, $withCommonEra )
 			);
 		}
 
 		if ( $interval->hasOpenStart() ) {
 			return $this->message(
 				'edtf-interval-open-start',
-				$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
+				$this->humanizeInPosition( $interval->getEndDate(), Position::Standalone, $withCommonEra )
 			);
 		}
 
 		if ( $interval->hasUnknownEnd() ) {
 			return $this->message(
-				'edtf-interval-unknown-end',
-				$this->humanizeWithinPhrase( $interval->getStartDate(), $withCommonEra )
+				'edtf-interval-to-unknown',
+				$this->humanizeInPosition( $interval->getStartDate(), Position::Start, $withCommonEra )
 			);
 		}
 
 		return $this->message(
-			'edtf-interval-unknown-start',
-			$this->humanizeWithinPhrase( $interval->getEndDate(), $withCommonEra )
+			'edtf-interval-from-unknown',
+			$this->humanizeInPosition( $interval->getEndDate(), Position::End, $withCommonEra )
 		);
 	}
 
 	private function humanizeDateTime( ExtDateTime $dateTime, bool $withCommonEra ): string {
 		return sprintf( "%02d:%02d:%02d", $dateTime->getHour(), $dateTime->getMinute(), $dateTime->getSecond() )
 			. ' ' . $this->humanizeTimeZoneOffset( $dateTime->getTimezoneOffset() )
-			. ' ' . $this->humanizeDate( $dateTime->getDate(), $withCommonEra );
+			. ' ' . $this->humanizeDate( $dateTime->getDate(), Position::Standalone, $withCommonEra );
 	}
 
 	private function humanizeTimeZoneOffset( ?int $offsetInMinutes ): string {

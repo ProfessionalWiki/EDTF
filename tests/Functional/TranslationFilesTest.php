@@ -19,9 +19,35 @@ class TranslationFilesTest extends TestCase {
 
 	private const I18N_PATH = __DIR__ . '/../../i18n';
 
+	/**
+	 * The parameters of the messages whose English text uses only some of them: a qualifier at the start or end of a
+	 * range receives the date both in that position and on its own, and a translation may use either
+	 */
+	private const PARAMETERS_ENGLISH_LEAVES_UNUSED = [
+		'edtf-circa-start' => [ '$1', '$2' ],
+		'edtf-circa-end' => [ '$1', '$2' ],
+		'edtf-maybe-start' => [ '$1', '$2' ],
+		'edtf-maybe-end' => [ '$1', '$2' ],
+		'edtf-maybe-circa-start' => [ '$1', '$2' ],
+		'edtf-maybe-circa-end' => [ '$1', '$2' ],
+		'edtf-qualified-date-start' => [ '$1', '$2', '$3' ],
+		'edtf-qualified-date-end' => [ '$1', '$2', '$3' ],
+	];
+
 	#[DataProvider( 'languageCodeProvider' )]
 	public function testTranslationUsesOnlyTheParametersOfItsEnglishMessage( string $languageCode ): void {
-		$this->assertSame( [], $this->parametersEnglishLacks( $languageCode ) );
+		$this->assertSame( [], $this->parametersNotReceived( self::messagesEnglishHas( $languageCode ) ) );
+	}
+
+	public function testTranslationOfAQualifierVariantMayUseTheDateInItsPositionAndTheDateOnItsOwn(): void {
+		$this->assertSame(
+			[ 'edtf-circa: $2' ],
+			$this->parametersNotReceived( [
+				'edtf-circa' => '$1 $2',
+				'edtf-circa-end' => '$1 $2',
+				'edtf-qualified-date-start' => '$1 $2 $3',
+			] )
+		);
 	}
 
 	#[DataProvider( 'languageCodeProvider' )]
@@ -45,14 +71,18 @@ class TranslationFilesTest extends TestCase {
 	}
 
 	/**
+	 * @param array<string, string> $translations
+	 *
 	 * @return list<string>
 	 */
-	private function parametersEnglishLacks( string $languageCode ): array {
+	private function parametersNotReceived( array $translations ): array {
 		$englishMessages = self::messages( 'en' );
 		$parameters = [];
 
-		foreach ( self::messagesEnglishHas( $languageCode ) as $key => $translation ) {
-			foreach ( array_diff( self::parameters( $translation ), self::parameters( $englishMessages[$key] ) ) as $parameter ) {
+		foreach ( $translations as $key => $translation ) {
+			$received = self::PARAMETERS_ENGLISH_LEAVES_UNUSED[$key] ?? self::parameters( $englishMessages[$key] );
+
+			foreach ( array_diff( self::parameters( $translation ), $received ) as $parameter ) {
 				$parameters[] = "$key: $parameter";
 			}
 		}
