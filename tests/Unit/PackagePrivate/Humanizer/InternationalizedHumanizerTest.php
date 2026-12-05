@@ -70,20 +70,159 @@ class InternationalizedHumanizerTest extends TestCase {
 	 * @return iterable<string, array{string, string}>
 	 */
 	public static function yearInIntervalProvider(): iterable {
-		yield 'years from year 1 on' => [ '0014/1985', '[interval-normal [date-year 14] [date-year 1985]]' ];
+		yield 'years from year 1 on' => [ '0014/1985', '[interval [date-year-start 14] [date-year-end 1985]]' ];
 		yield 'decade among years from year 1 on' => [
 			'197X/1985',
-			'[interval-normal [year-with-unspecified-last-digits 1970] [date-year 1985]]'
+			'[interval [year-with-unspecified-last-digits-start 1970] [date-year-end 1985]]'
 		];
-		yield 'from a year before year 1' => [ '-0044/0014', '[interval-normal [bc-year 45] [year-ce 14]]' ];
+		yield 'from a year before year 1' => [ '-0044/0014', '[interval [bc-year-start 45] [year-ce-end 14]]' ];
 		yield 'from a decade of years 10 to 99' => [
 			'004X/0060',
-			'[interval-normal [year-with-unspecified-last-digits-ce 40] [year-ce 60]]'
+			'[interval [year-with-unspecified-last-digits-ce-start 40] [year-ce-end 60]]'
 		];
 		yield 'to a date' => [
 			'-0044/0014-03',
-			'[interval-normal [bc-year 45] [date-month [year-ce-in-date 14] [march]]]'
+			'[interval [bc-year-start 45] [date-month-end [year-ce-in-date 14] [march-end]]]'
 		];
+	}
+
+	#[DataProvider( 'dateInRangeProvider' )]
+	public function testDateAtTheStartOrEndOfARangeTakesTheVariantOfItsMessageForThatPosition(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function dateInRangeProvider(): iterable {
+		yield 'years' => [ '1985/1990', '[interval [date-year-start 1985] [date-year-end 1990]]' ];
+		yield 'years before year 1' => [ '-0100/-0044', '[interval [bc-year-start 101] [bc-year-end 45]]' ];
+		yield 'years with unspecified last digits' => [
+			'1985/19XX',
+			'[interval [date-year-start 1985] [year-with-unspecified-last-digits-end 1900]]'
+		];
+		yield 'unknown year' => [ 'XXXX/1985', '[interval [unknown-year-start] [date-year-end 1985]]' ];
+		yield 'months, with their names in the form for the position' => [
+			'1985-04/1986-05',
+			'[interval [date-month-start [date-year-in-date 1985] [april-start]] [date-month-end [date-year-in-date 1986] [may-end]]]'
+		];
+		yield 'months a date can be in' => [
+			'1985/1986-1X',
+			'[interval [date-year-start 1985] [date-month-end [date-year-in-date 1986] [month-range [october-end] [december-end]]]]'
+		];
+		yield 'days, with their months in the in-date form' => [
+			'1985-04-12/1986-05-13',
+			'[interval [date-day-start [date-year-in-date 1985] [april-in-date] [day-number 12]] [date-day-end [date-year-in-date 1986] [may-in-date] [day-number 13]]]'
+		];
+		yield 'seasons, with their names in the form for the position' => [
+			'2021-21/2022-22',
+			'[interval [date-season-start [spring-start] [date-year-in-date 2021]] [date-season-end [summer-end] [date-year-in-date 2022]]]'
+		];
+		yield 'seasons of a hemisphere, which keep the season in its position' => [
+			'2021-25/2022-30',
+			'[interval [northern-hemisphere [date-season-start [spring-start] [date-year-in-date 2021]]] [southern-hemisphere [date-season-end [summer-end] [date-year-in-date 2022]]]]'
+		];
+	}
+
+	#[DataProvider( 'dateWithoutVariantsInRangeProvider' )]
+	public function testDateAtTheStartOrEndOfARangeWhoseMessageHasNoVariantsIsWrappedInTheMessageOfThePosition(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function dateWithoutVariantsInRangeProvider(): iterable {
+		yield 'years reaching before year 1' => [
+			'-19XX/1985',
+			'[interval [start [year-range [bc-year 2000] [bc-year 1901]]] [year-ce-end 1985]]'
+		];
+		yield 'month of an unknown year' => [
+			'1985/XXXX-12',
+			'[interval [date-year-start 1985] [end [of-unknown-year [december]]]]'
+		];
+		yield 'season of an unknown year' => [
+			'XXXX-21/1985',
+			'[interval [start [of-unknown-year [spring]]] [date-year-end 1985]]'
+		];
+		yield 'season of a hemisphere of an unknown year' => [
+			'XXXX-25/1985',
+			'[interval [northern-hemisphere [start [of-unknown-year [spring]]]] [date-year-end 1985]]'
+		];
+		yield 'day of a month of an unknown year' => [
+			'1985/XXXX-12-25',
+			'[interval [date-year-start 1985] [end [of-unknown-year [date-day-no-year [december-in-date] [day-number 25]]]]]'
+		];
+		yield 'day of an unknown month' => [
+			'1985/2004-XX-25',
+			'[interval [date-year-start 1985] [end [date-day-of-unknown-month [date-year-in-date 2004] [day-number 25]]]]'
+		];
+		yield 'day of several months' => [
+			'1985-1X-15/1986',
+			'[interval [start [date-day-in-several-months [date-year-in-date 1985] [month-range [october-in-date] [december-in-date]] [day-number 15]]] [date-year-end 1986]]'
+		];
+		yield 'day whose possible days differ between its possible months' => [
+			'1985-X1-3X/1986',
+			'[interval [start [date-day-in-two-month-groups [date-year-in-date 1985] [january-in-date] [day-range [day-number 30] [day-number 31]] [november-in-date] [day-number 30]]] [date-year-end 1986]]'
+		];
+	}
+
+	#[DataProvider( 'variantMissingInLanguageProvider' )]
+	public function testLanguageThatLacksTheVariantOfADateForItsPositionWrapsTheDateInTheMessageOfThePosition(
+		string $edtf,
+		string $missingKey,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf, $missingKey ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string, string}>
+	 */
+	public static function variantMissingInLanguageProvider(): iterable {
+		yield 'year at the start' => [
+			'1985/1990',
+			'edtf-date-year-start',
+			'[interval [start [date-year 1985]] [date-year-end 1990]]'
+		];
+		yield 'year at the end' => [
+			'1985/1990',
+			'edtf-date-year-end',
+			'[interval [date-year-start 1985] [end [date-year 1990]]]'
+		];
+		yield 'month, with its name in the base form' => [
+			'1985/1986-05',
+			'edtf-date-month-end',
+			'[interval [date-year-start 1985] [end [date-month [date-year-in-date 1986] [may]]]]'
+		];
+		yield 'season, with its name in the base form' => [
+			'2021-21/2022',
+			'edtf-date-season-start',
+			'[interval [start [date-season [spring] [date-year-in-date 2021]]] [date-year-end 2022]]'
+		];
+		yield 'approximate date' => [
+			'1985~/1990',
+			'edtf-circa-start',
+			'[interval [start [circa [date-year 1985]]] [date-year-end 1990]]'
+		];
+		yield 'date with a qualified part' => [
+			'2004?-06-11/2005',
+			'edtf-qualified-date-start',
+			'[interval [start [qualified-date [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]] [parts-uncertain [year]]]] [date-year-end 2005]]'
+		];
+	}
+
+	public function testLanguageThatLacksTheFormOfANameForAPositionTakesTheNameWithoutIt(): void {
+		$this->assertSame(
+			'[interval [date-season-start [spring] [date-year-in-date 2021]] [date-year-end 2022]]',
+			$this->humanize( '2021-21/2022', 'edtf-spring-start' )
+		);
 	}
 
 	#[DataProvider( 'yearInDateProvider' )]
@@ -283,22 +422,69 @@ class InternationalizedHumanizerTest extends TestCase {
 	}
 
 	public function testOnlyTheFirstLetterOfTheWholeHumanizationIsCapitalized(): void {
-		$humanizer = new InternationalizedHumanizer(
-			new ArrayMessageBuilder( [
-				'edtf-interval-normal' => 'von $1 bis $2',
+		$messages = [
+			'edtf-interval' => '$1 $2',
+			'edtf-start' => 'von $1',
+			'edtf-end' => 'bis $1',
+			'edtf-date-month' => '$2 $1',
+			'edtf-date-year' => '$1',
+			'edtf-april' => 'April',
+			'edtf-may' => 'Mai',
+			'edtf-maybe' => 'vielleicht $1',
+		];
+
+		$this->assertSame( 'Von April 1985 bis vielleicht Mai 1986', $this->humanizeWithMessages( $messages, '1985-04/1986-05?' ) );
+	}
+
+	/**
+	 * @param array<string, string> $messages
+	 */
+	#[DataProvider( 'languageThatWordsRangesInItsOwnWayProvider' )]
+	public function testLanguageWordsTheStartAndEndOfARangeInItsOwnWayWithOnlyItsMessages(
+		array $messages,
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanizeWithMessages( $messages, $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{array<string, string>, string, string}>
+	 */
+	public static function languageThatWordsRangesInItsOwnWayProvider(): iterable {
+		yield 'German-like: a preposition merged with its article in a variant' => [
+			[
+				'edtf-interval' => '$1 $2',
+				'edtf-start' => 'von $1',
+				'edtf-end' => 'bis $1',
+				'edtf-date-day' => '$3 $2 $1',
+				'edtf-date-day-start' => 'vom $3 $2 $1',
 				'edtf-date-month' => '$2 $1',
 				'edtf-date-year' => '$1',
+				'edtf-day-number' => '$1.',
 				'edtf-april' => 'April',
 				'edtf-may' => 'Mai',
-				'edtf-maybe' => 'vielleicht $1',
-			] ),
-			new Capitalizer( 'de' )
-		);
-
-		$this->assertSame(
-			'Von April 1985 bis vielleicht Mai 1986',
-			$humanizer->humanize( EdtfFactory::newParser()->parse( '1985-04/1986-05?' )->getEdtfValue() )
-		);
+			],
+			'1985-04-12/1986-05',
+			'Vom 12. April 1985 bis Mai 1986',
+		];
+		yield 'French-like: season names that carry their preposition and article' => [
+			[
+				'edtf-interval' => '$1 $2',
+				'edtf-start' => 'de $1',
+				'edtf-end' => 'à $1',
+				'edtf-date-season' => '$1 $2',
+				'edtf-date-season-start' => '$1 $2',
+				'edtf-date-season-end' => '$1 $2',
+				'edtf-date-year' => '$1',
+				'edtf-spring' => 'printemps',
+				'edtf-spring-start' => 'du printemps',
+				'edtf-summer' => 'été',
+				'edtf-summer-end' => 'à l’été',
+			],
+			'2021-21/2022-22',
+			'Du printemps 2021 à l’été 2022',
+		];
 	}
 
 	public function testDateWithATimeInTheLocalTimeZoneSaysSo(): void {
@@ -332,6 +518,93 @@ class InternationalizedHumanizerTest extends TestCase {
 		];
 	}
 
+	#[DataProvider( 'qualifiedDateInRangeProvider' )]
+	public function testQualifiedDateAtTheStartOrEndOfARangeTakesTheVariantOfItsQualifierWithTheDateInThePositionAndOnItsOwn(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function qualifiedDateInRangeProvider(): iterable {
+		yield 'approximate and uncertain dates' => [
+			'1985~/1990?',
+			'[interval [circa-start [date-year-start 1985] [date-year 1985]] [maybe-end [date-year-end 1990] [date-year 1990]]]'
+		];
+		yield 'uncertain and approximate date' => [
+			'1985/1990%',
+			'[interval [date-year-start 1985] [maybe-circa-end [date-year-end 1990] [date-year 1990]]]'
+		];
+		yield 'date with a qualified part, with its notes between both dates' => [
+			'1985/2004?-06-11',
+			'[interval [date-year-start 1985] [qualified-date-end [date-day-end [date-year-in-date 2004] [june-in-date] [day-number 11]] [parts-uncertain [year]] [date-day [date-year-in-date 2004] [june-in-date] [day-number 11]]]]'
+		];
+	}
+
+	#[DataProvider( 'intervalOfOneDateProvider' )]
+	public function testIntervalWhoseSidesReadTheSameReadsAsThatDate( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalOfOneDateProvider(): iterable {
+		yield 'year' => [ '1985/1985', '[date-year 1985]' ];
+		yield 'approximate year' => [ '1985~/1985~', '[circa [date-year 1985]]' ];
+	}
+
+	#[DataProvider( 'intervalWithinYearsProvider' )]
+	public function testIntervalFromYearsWithUnspecifiedLastDigitsToTheSameYearsReadsAsTheirSpan(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalWithinYearsProvider(): iterable {
+		yield 'decade' => [ '197X/197X', '[year-with-unspecified-last-digits 1970]' ];
+		yield 'century' => [ '19XX/19XX', '[year-with-unspecified-last-digits 1900]' ];
+		yield 'decade of years 10 to 99, with its era' => [ '004X/004X', '[year-with-unspecified-last-digits-ce 40]' ];
+		yield 'years reaching before year 1' => [ '-19XX/-19XX', '[year-range [bc-year 2000] [bc-year 1901]]' ];
+		yield 'approximate decade' => [ '197X~/197X~', '[circa [year-with-unspecified-last-digits 1970]]' ];
+	}
+
+	#[DataProvider( 'intervalOfDatesThatCanDifferProvider' )]
+	public function testIntervalWhoseSidesCanBeDifferentDatesReadsBothSides( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalOfDatesThatCanDifferProvider(): iterable {
+		yield 'year, of which only the start is approximate' => [
+			'1985~/1985',
+			'[interval [circa-start [date-year-start 1985] [date-year 1985]] [date-year-end 1985]]'
+		];
+		yield 'month to the year it is in' => [
+			'2004-06/2004',
+			'[interval [date-month-start [date-year-in-date 2004] [june-start]] [date-year-end 2004]]'
+		];
+		yield 'month of a decade, each side one of several months' => [
+			'197X-05/197X-05',
+			'[interval [date-month-start [year-with-unspecified-last-digits-in-date 1970] [may-start]] [date-month-end [year-with-unspecified-last-digits-in-date 1970] [may-end]]]'
+		];
+		yield 'unknown year, each side one of every year' => [ 'XXXX/XXXX', '[interval [unknown-year-start] [unknown-year-end]]' ];
+		yield 'different spans that read the same' => [
+			'1XXX/10XX',
+			'[interval [year-with-unspecified-last-digits-start 1000] [year-with-unspecified-last-digits-end 1000]]'
+		];
+		yield 'different years that read the same' => [ '1905/19X5', '[interval [date-year-start 1905] [date-year-end 1905]]' ];
+	}
+
 	#[DataProvider( 'intervalWithoutASideProvider' )]
 	public function testIntervalWithAnOpenOrUnknownSideIsNamedByItsKnownSide( string $edtf, string $humanization ): void {
 		$this->assertSame( $humanization, $this->humanize( $edtf ) );
@@ -343,8 +616,8 @@ class InternationalizedHumanizerTest extends TestCase {
 	public static function intervalWithoutASideProvider(): iterable {
 		yield 'open end' => [ '1987/..', '[interval-open-end [date-year 1987]]' ];
 		yield 'open start' => [ '../2020', '[interval-open-start [date-year 2020]]' ];
-		yield 'unknown end' => [ '1987/', '[interval-unknown-end [date-year 1987]]' ];
-		yield 'unknown start' => [ '/2001', '[interval-unknown-start [date-year 2001]]' ];
+		yield 'unknown end, with the start in its position' => [ '1987/', '[interval-to-unknown [date-year-start 1987]]' ];
+		yield 'unknown start, with the end in its position' => [ '/2001', '[interval-from-unknown [date-year-end 2001]]' ];
 	}
 
 	private function humanize( string $edtf, string ...$missingKeys ): string {
@@ -356,6 +629,14 @@ class InternationalizedHumanizerTest extends TestCase {
 			new MarkedMessageBuilder( array_values( $missingKeys ) ),
 			new Capitalizer( 'en' )
 		) )->humanize( $value );
+	}
+
+	/**
+	 * @param array<string, string> $messages
+	 */
+	private function humanizeWithMessages( array $messages, string $edtf ): string {
+		return ( new InternationalizedHumanizer( new ArrayMessageBuilder( $messages ), new Capitalizer( 'xx' ) ) )
+			->humanize( EdtfFactory::newParser()->parse( $edtf )->getEdtfValue() );
 	}
 
 }

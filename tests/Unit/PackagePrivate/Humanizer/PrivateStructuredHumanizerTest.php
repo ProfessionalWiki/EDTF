@@ -11,7 +11,10 @@ use EDTF\Model\ExtDate;
 use EDTF\Model\Season;
 use EDTF\Model\Set;
 use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
+use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
+use EDTF\PackagePrivate\Humanizer\InternationalizedHumanizer;
 use EDTF\PackagePrivate\Humanizer\PrivateStructuredHumanizer;
+use EDTF\Tests\TestDoubles\MarkedMessageBuilder;
 use EDTF\Tests\TestDoubles\NullEdtfValue;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -38,7 +41,9 @@ class PrivateStructuredHumanizerTest extends TestCase {
 		'edtf-day-number' => '$1',
 		'edtf-year-ce' => '$1 CE',
 		'edtf-bc-year' => '$1 BCE',
-		'edtf-set-range-all-year' => 'all years from $1 to $2',
+		'edtf-set-all-years' => 'all years from $1 $2',
+		'edtf-start' => '$1',
+		'edtf-end' => 'to $1',
 		'edtf-year-or-later' => '$1 or a later year',
 	];
 
@@ -211,6 +216,37 @@ class PrivateStructuredHumanizerTest extends TestCase {
 		yield 'range' => [ '{-0001..0001}', 'All years from 2 BCE to 1 CE' ];
 		yield 'open end' => [ '[-0044,0014..]', '45 BCE or 14 CE or a later year' ];
 		yield 'range of one date' => [ '[-0044,0014..0014]', '45 BCE or 14 CE' ];
+	}
+
+	#[DataProvider( 'rangeInSetProvider' )]
+	public function testRangeInASetHasItsStartAndEndInTheirPositions( string $edtf, string $humanization ): void {
+		$this->assertHumanizedToSingleMessage( $humanization, $this->humanizeWithMarkedMessages( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function rangeInSetProvider(): iterable {
+		yield 'all years' => [ '{1985..1990}', '[set-all-years [date-year-start 1985] [date-year-end 1990]]' ];
+		yield 'one month' => [
+			'[1985-04..1985-06]',
+			'[set-one-month [date-month-start [date-year-in-date 1985] [april-start]] [date-month-end [date-year-in-date 1985] [june-end]]]'
+		];
+		yield 'all days' => [
+			'{1985-04-12..1985-04-14}',
+			'[set-all-days [date-day-start [date-year-in-date 1985] [april-in-date] [day-number 12]] [date-day-end [date-year-in-date 1985] [april-in-date] [day-number 14]]]'
+		];
+	}
+
+	private function humanizeWithMarkedMessages( string $edtf ): HumanizationResult {
+		$messageBuilder = new MarkedMessageBuilder();
+		$capitalizer = new Capitalizer( 'en' );
+
+		return ( new PrivateStructuredHumanizer(
+			new InternationalizedHumanizer( $messageBuilder, $capitalizer ),
+			$messageBuilder,
+			$capitalizer
+		) )->humanize( EdtfFactory::newParser()->parse( $edtf )->getEdtfValue() );
 	}
 
 	public function testSetOfOneOpenEndStartsWithACapital(): void {

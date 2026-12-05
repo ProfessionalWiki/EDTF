@@ -46,6 +46,22 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-year-range' => '$1 ~ $2',
 	];
 
+	private const RUSSIAN_RANGE_MESSAGES = [
+		'edtf-interval' => '$1 $2',
+		'edtf-start' => 'с $1',
+		'edtf-end' => 'по $1',
+		'edtf-date-year' => '$1',
+	];
+
+	private const ENGLISH_RANGE_MESSAGES = [
+		'edtf-interval' => '$1 $2',
+		'edtf-start' => '$1',
+		'edtf-end' => 'to $1',
+		'edtf-date-year' => '$1',
+		'edtf-date-year-start' => '$1',
+		'edtf-date-year-end' => 'to $1',
+	];
+
 	private const MESSAGES_STARTING_WITH_I = [
 		'edtf-date-season' => '$1 $2',
 		'edtf-date-year' => '$1',
@@ -179,6 +195,36 @@ class HumanizerFactoryTest extends TestCase {
 		] );
 
 		$this->assertSame( '11. июнь <1985>', $humanizer->humanize( $this->parse( '1985-06-11' ) ) );
+	}
+
+	public function testLanguageThatLacksTheVariantsOfItsDatesHumanizesARangeInItselfWithItsMessagesOfThePositions(): void {
+		$humanizer = $this->newHumanizer( [
+			'ru' => self::RUSSIAN_RANGE_MESSAGES,
+			'en' => self::ENGLISH_RANGE_MESSAGES,
+		] );
+
+		$this->assertSame( 'С 1985 по 1990', $humanizer->humanize( $this->parse( '1985/1990' ) ) );
+	}
+
+	#[DataProvider( 'messageOfAPositionProvider' )]
+	public function testLanguageThatLacksTheMessageOfAPositionHumanizesARangeInTheNextLanguage( string $missingKey ): void {
+		$russianMessages = self::RUSSIAN_RANGE_MESSAGES;
+		unset( $russianMessages[$missingKey] );
+
+		$humanizer = $this->newHumanizer( [
+			'ru' => $russianMessages,
+			'en' => self::ENGLISH_RANGE_MESSAGES,
+		] );
+
+		$this->assertSame( '1985 to 1990', $humanizer->humanize( $this->parse( '1985/1990' ) ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string}>
+	 */
+	public static function messageOfAPositionProvider(): iterable {
+		yield 'start' => [ 'edtf-start' ];
+		yield 'end' => [ 'edtf-end' ];
 	}
 
 	public function testLanguageThatHasAMessageWithoutWordsHumanizesWithItsOwnMessage(): void {
