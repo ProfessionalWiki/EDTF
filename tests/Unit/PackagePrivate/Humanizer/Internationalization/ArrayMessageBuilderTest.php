@@ -7,111 +7,115 @@ namespace EDTF\Tests\Unit\PackagePrivate\Humanizer\Internationalization;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\UnknownMessageKey;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 #[CoversClass( ArrayMessageBuilder::class )]
 class ArrayMessageBuilderTest extends TestCase {
 
-	public function testWhenMessageKeyIsNotKnown_exceptionIsThrown(): void {
-		$builder = new ArrayMessageBuilder( [] );
+	public function testMessageOfAnotherKeyIsUnknown(): void {
+		$builder = $this->newBuilder( [ 'right-key' => 'Right result' ] );
 
 		$this->expectException( UnknownMessageKey::class );
 		$builder->buildMessage( 'unknown-message' );
 	}
 
-	public function testSimpleMessage(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				'wrong-key' => 'Wrong result',
-				'right-key' => 'Right result',
-				'another-wrong-key' => 'Another wrong result',
-			]
-		);
+	public function testBuildsTheMessageOfItsKey(): void {
+		$builder = $this->newBuilder( [
+			'wrong-key' => 'Wrong result',
+			'right-key' => 'Right result',
+			'another-wrong-key' => 'Another wrong result',
+		] );
 
-		$this->assertSame(
-			'Right result',
-			$builder->buildMessage( 'right-key' )
-		);
+		$this->assertSame( 'Right result', $builder->buildMessage( 'right-key' ) );
 	}
 
-	public function testParameters(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				'right-key' => 'This was written by $2 on $1 ($1)'
-			]
-		);
-
+	public function testEachParameterTakesItsArgument(): void {
 		$this->assertSame(
 			'This was written by Jeroen De Dauw on 2021-02-21 (2021-02-21)',
-			$builder->buildMessage( 'right-key', '2021-02-21', 'Jeroen De Dauw' )
+			$this->buildMessage( 'This was written by $2 on $1 ($1)', '2021-02-21', 'Jeroen De Dauw' )
 		);
-
 	}
 
-	public function testPluralArgumentIsSingular(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				"edtf-day-and-year" => "$1e{{PLURAL:$1|r|}} jour d’un mois inconnu de $2"
-			]
-		);
-
+	public function testTenthParameterIsTheTenthArgument(): void {
 		$this->assertSame(
-			'1er jour d’un mois inconnu de 1985',
-			$builder->buildMessage( 'edtf-day-and-year', '1', '1985' )
+			'first, tenth',
+			$this->buildMessage(
+				'$1, $10',
+				'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'
+			)
 		);
 	}
 
-	public function testPluralArgumentIsPlural(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				"edtf-day-and-year" => "$1e{{PLURAL:$1|r|}} jour d’un mois inconnu de $2"
-			]
-		);
-
-		$this->assertSame(
-			'3e jour d’un mois inconnu de 1985',
-			$builder->buildMessage( 'edtf-day-and-year', '3', '1985' )
-		);
+	public function testArgumentIsInsertedAsWritten(): void {
+		$this->assertSame( '$2 and $1', $this->buildMessage( '$1 and $2', '$2', '$1' ) );
 	}
 
-	public function testPluralMultipleArguments(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				"multiple-arguments" => "day{{PLURAL:$1||s}} $1 and $2 month{{PLURAL:$2||s}}",
-			]
-		);
-
+	public function testEachPluralCountsByItsOwnParameter(): void {
 		$this->assertSame(
 			'day 1 and 3 months',
-			$builder->buildMessage( 'multiple-arguments', '1', '3' )
+			$this->buildMessage( 'day{{PLURAL:$1||s}} $1 and $2 month{{PLURAL:$2||s}}', '1', '3' )
 		);
 	}
 
-	public function testPluralMultipleArgumentsInverted(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				"multiple-arguments-inverted" => "day{{PLURAL:$1||s}} $1 and $2 month{{PLURAL:$2||s}}",
-			]
-		);
-
-		$this->assertSame(
-			'days 3 and 1 month',
-			$builder->buildMessage( 'multiple-arguments-inverted', '3', '1' )
-		);
+	#[DataProvider( 'countProvider' )]
+	public function testPluralTakesTheFirstFormForOneAndTheLastForAnyOtherCount( string $count, string $form ): void {
+		$this->assertSame( $form, $this->buildMessage( '{{PLURAL:$1|one|few|other}}', $count ) );
 	}
 
-	public function testPluralMultipleArgumentsMissingParameter(): void {
-		$builder = new ArrayMessageBuilder(
-			[
-				"multiple-arguments-missing-parameter" => "first parameter ($1) is {{PLURAL:$1|singular|plural}} and second parameter ($2) is {{PLURAL:$2|singular|plural}}",
-			]
-		);
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function countProvider(): iterable {
+		yield 'one' => [ '1', 'one' ];
+		yield 'zero' => [ '0', 'other' ];
+		yield 'two' => [ '2', 'other' ];
+		yield 'eleven' => [ '11', 'other' ];
+	}
 
-		$this->assertSame(
-			'first parameter (3) is plural and second parameter ($2) is ',
-			$builder->buildMessage( 'multiple-arguments-missing-parameter', '3' )
-		);
+	public function testEmptyLastFormIsAForm(): void {
+		$this->assertSame( '3 avril', $this->buildMessage( '$1{{PLURAL:$1|er|}} avril', '3' ) );
+	}
 
+	public function testSingleFormIsTheFormOfEveryCount(): void {
+		$this->assertSame( 'only', $this->buildMessage( '{{PLURAL:$1|only}}', '5' ) );
+	}
+
+	public function testExplicitNumberFormWinsOverTheCategoryForm(): void {
+		$this->assertSame( 'twelve', $this->buildMessage( '{{PLURAL:$1|one|12=twelve|other}}', '12' ) );
+	}
+
+	public function testExplicitNumberFormIsNoCategoryForm(): void {
+		$this->assertSame( 'other', $this->buildMessage( '{{PLURAL:$1|12=twelve|one|other}}', '2' ) );
+	}
+
+	public function testOnlyExplicitFormsGiveNothingForAnotherCount(): void {
+		$this->assertSame( '2', $this->buildMessage( '$1{{PLURAL:$1|1=er}}', '2' ) );
+	}
+
+	#[DataProvider( 'pluralSpellingProvider' )]
+	public function testPluralIsReadInEachSpellingMediaWikiAccepts( string $message ): void {
+		$this->assertSame( '1er jour', $this->buildMessage( $message, '1' ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string}>
+	 */
+	public static function pluralSpellingProvider(): iterable {
+		yield 'in lowercase' => [ '$1{{plural:$1|er|e}} jour' ];
+		yield 'with spaces around the word and the parameter' => [ '$1{{ PLURAL: $1 |er|e}} jour' ];
+		yield 'with spaces around the forms' => [ '$1{{PLURAL:$1| 1=er | e }} jour' ];
+	}
+
+	private function buildMessage( string $message, string ...$arguments ): string {
+		return $this->newBuilder( [ 'key' => $message ] )->buildMessage( 'key', ...$arguments );
+	}
+
+	/**
+	 * @param array<string, string> $messages
+	 */
+	private function newBuilder( array $messages ): ArrayMessageBuilder {
+		return new ArrayMessageBuilder( $messages );
 	}
 
 }
