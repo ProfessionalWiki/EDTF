@@ -15,10 +15,6 @@ final class ArrayMessageBuilder implements MessageBuilder {
 	public function __construct( private readonly array $messages ) {
 	}
 
-	public function has( string $messageKey ): bool {
-		return array_key_exists( $messageKey, $this->messages );
-	}
-
 	/**
 	 * @throws UnknownMessageKey
 	 */
