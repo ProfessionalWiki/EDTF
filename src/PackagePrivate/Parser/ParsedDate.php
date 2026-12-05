@@ -4,19 +4,59 @@ declare( strict_types = 1 );
 
 namespace EDTF\PackagePrivate\Parser;
 
-use RuntimeException;
-
 /**
- * A date that matches config/regex.txt, with the named groups of the match: null for a group the date does not have,
+ * A date that matches PATTERN, with the named groups of the match: null for a group the date does not have,
  * and an empty string for a qualifier it does not have
  *
  * @internal
  */
 final class ParsedDate {
 
-	private const REGEX_FILE = __DIR__ . '/../../../config/regex.txt';
-
-	private static string $pattern = '';
+	private const PATTERN = <<<'REGEX'
+		/^(?<year>
+			(?<yearOpenFlag>[~?%]{0,1})
+			Y?
+			(?<yearNum>
+				[+-]?
+				(?:
+					\d+E\d+         # exponential form
+					|[0-9X]*        # decimal form
+				)
+			)
+			(?:S
+				(?<yearSignificantDigit>\d+)
+			)?
+			(?<yearCloseFlag>[~%?]{0,1})
+		)
+		(?:-
+			(?<month>
+				(?<monthOpenFlag>[~?%]{0,1})
+				(?<monthNum>1[0-9X]|0[1-9X]|X[0-9X]|[2-9][0-9])
+				(?<monthCloseFlag>[~?%]{0,1})
+			)
+			(?:-
+				(?<day>
+					(?<dayOpenFlag>[~?%]{0,1})
+					(?<dayNum>0[1-9X]|[12X][0-9X]|3[01X])
+				)
+				(?<dayCloseFlag>[~?%]{0,1})
+				(?:T
+					(?<hour>2[0-3]|[01][0-9]):
+					(?<minute>[0-5][0-9]):
+					(?<second>[0-5][0-9])
+					(?:
+						(?<tzUtc>Z)|
+						(?<tzSign>[+-])
+						(?<tzHour>[01][0-9])
+						(?::
+							(?<tzMinute>[0-5][0-9])
+						)?
+					)?
+				)?
+			)?
+		)?$
+		/x
+		REGEX;
 
 	private function __construct(
 		public readonly string $input,
@@ -44,20 +84,20 @@ final class ParsedDate {
 	}
 
 	/**
-	 * @return ?self Null if the input does not match config/regex.txt
+	 * @return ?self Null if the input does not match PATTERN
 	 */
 	public static function fromString( string $input ): ?self {
-		if ( preg_match( self::pattern(), $input, $groups, PREG_UNMATCHED_AS_NULL ) !== 1 ) {
+		if ( preg_match( self::PATTERN, $input, $groups, PREG_UNMATCHED_AS_NULL ) !== 1 ) {
 			return null;
 		}
 
 		return new self(
 			input: $input,
-			year: (string)$groups['year'],
-			yearOpenFlag: (string)$groups['yearOpenFlag'],
-			yearNum: (string)$groups['yearNum'],
+			year: $groups['year'],
+			yearOpenFlag: $groups['yearOpenFlag'],
+			yearNum: $groups['yearNum'],
 			yearSignificantDigit: $groups['yearSignificantDigit'],
-			yearCloseFlag: (string)$groups['yearCloseFlag'],
+			yearCloseFlag: $groups['yearCloseFlag'],
 			month: $groups['month'],
 			monthOpenFlag: (string)$groups['monthOpenFlag'],
 			monthNum: $groups['monthNum'],
@@ -74,20 +114,6 @@ final class ParsedDate {
 			tzHour: $groups['tzHour'],
 			tzMinute: $groups['tzMinute']
 		);
-	}
-
-	private static function pattern(): string {
-		if ( self::$pattern === '' ) {
-			$regex = file_get_contents( self::REGEX_FILE );
-
-			if ( $regex === false ) {
-				throw new RuntimeException( 'Cannot read ' . self::REGEX_FILE );
-			}
-
-			self::$pattern = '/' . $regex . '/';
-		}
-
-		return self::$pattern;
 	}
 
 	public function hasTime(): bool {

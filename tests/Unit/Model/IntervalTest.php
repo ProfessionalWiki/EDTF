@@ -49,10 +49,7 @@ class IntervalTest extends TestCase {
 	}
 
 	public function testUnknownIntervalIsOnlyUnknown(): void {
-		$interval = new Interval(
-			IntervalSide::newUnknownInterval(),
-			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) )
-		);
+		$interval = $this->intervalWithUnknownStart();
 
 		$this->assertFalse( $interval->isNormalInterval() );
 		$this->assertFalse( $interval->isOpenInterval() );
@@ -70,10 +67,7 @@ class IntervalTest extends TestCase {
 	}
 
 	public function testHasStartAndEndDateForIntervalWithUnknownStart(): void {
-		$interval = new Interval(
-			IntervalSide::newUnknownInterval(),
-			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) )
-		);
+		$interval = $this->intervalWithUnknownStart();
 
 		$this->assertFalse( $interval->hasStartDate() );
 		$this->assertTrue( $interval->hasEndDate() );
@@ -90,13 +84,38 @@ class IntervalTest extends TestCase {
 	}
 
 	public function testHasStartAndEndDateForIntervalWithUnknownEnd(): void {
-		$interval = new Interval(
-			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) ),
-			IntervalSide::newUnknownInterval()
-		);
+		$interval = $this->intervalWithUnknownEnd();
 
 		$this->assertFalse( $interval->hasEndDate() );
 		$this->assertTrue( $interval->hasStartDate() );
+	}
+
+	public function testHasUnknownStartOrEndForIntervalWithUnknownStart(): void {
+		$interval = $this->intervalWithUnknownStart();
+
+		$this->assertTrue( $interval->hasUnknownStart() );
+		$this->assertFalse( $interval->hasUnknownEnd() );
+	}
+
+	public function testHasUnknownStartOrEndForIntervalWithUnknownEnd(): void {
+		$interval = $this->intervalWithUnknownEnd();
+
+		$this->assertFalse( $interval->hasUnknownStart() );
+		$this->assertTrue( $interval->hasUnknownEnd() );
+	}
+
+	private function intervalWithUnknownStart(): Interval {
+		return new Interval(
+			IntervalSide::newUnknownInterval(),
+			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) )
+		);
+	}
+
+	private function intervalWithUnknownEnd(): Interval {
+		return new Interval(
+			IntervalSide::newFromDate( new ExtDate( 2020, 2, 8 ) ),
+			IntervalSide::newUnknownInterval()
+		);
 	}
 
 	public function testMinIsStartOfStartDate(): void {
