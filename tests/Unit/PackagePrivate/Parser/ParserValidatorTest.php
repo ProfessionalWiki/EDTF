@@ -62,9 +62,17 @@ class ParserValidatorTest extends TestCase {
 			'985',
 			'In 985, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999'
 		];
+		yield 'more than four digits without Y' => [
+			'99999999999',
+			'In 99999999999, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999'
+		];
 		yield 'Y on a year with four digits' => [
 			'Y9999',
 			'In Y9999, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999'
+		];
+		yield 'Y on a year with four digits, one of them X' => [
+			'Y19XX',
+			'In Y19XX, a year needs four digits and no Y, such as 0985, or a Y if it is after 9999 or before -9999'
 		];
 		yield 'Y with X' => [ 'YX0000', 'In YX0000, a year with Y cannot have X digits' ];
 		yield 'Y with a leading zero' => [ 'Y010000', 'In Y010000, a year with Y cannot have a leading zero' ];
@@ -78,6 +86,10 @@ class ParserValidatorTest extends TestCase {
 		yield 'number between the months and the seasons' => [
 			'2001-13',
 			'In 2001-13, 13 is neither a month from 01 to 12 nor a season from 21 to 41'
+		];
+		yield 'qualified number between the months and the seasons' => [
+			'2001-13?',
+			'In 2001-13?, 13 is neither a month from 01 to 12 nor a season from 21 to 41'
 		];
 		yield 'number after the seasons' => [
 			'2001-42',
@@ -138,6 +150,10 @@ class ParserValidatorTest extends TestCase {
 		yield 'year qualified by itself and by the month' => [
 			'~2004?-06?',
 			'In ~2004?-06?, more than one qualifier applies to the year'
+		];
+		yield 'year qualified by the month and by the day' => [
+			'2004-06?-11~',
+			'In 2004-06?-11~, more than one qualifier applies to the year'
 		];
 		yield 'uncertain and approximate month' => [
 			'2004-?06~',
