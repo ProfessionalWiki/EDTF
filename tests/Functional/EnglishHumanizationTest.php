@@ -166,16 +166,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11, 2004 (year is uncertain and day is approximate)' ];
 		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate and day is uncertain)' ];
 
-		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', '23:20:30 UTC April 12, 1985' ];
-		yield 'Time with local time' => [ '1985-04-12T23:20:30', '23:20:30 (local time) April 12, 1985' ];
-		yield 'Time with positive UTC' => [ '1985-04-12T23:20:30+04', '23:20:30 UTC+4 April 12, 1985' ];
-		yield 'Time with negative UTC' => [ '1985-04-12T23:20:30-04', '23:20:30 UTC-4 April 12, 1985' ];
-		yield 'Time with UTC+4:30' => [ '1985-04-12T23:20:30+04:30', '23:20:30 UTC+4:30 April 12, 1985' ];
-		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', '23:20:30 UTC-11:45 April 12, 1985' ];
-		yield 'Time with UTC+00:05' => [ '1985-04-12T23:20:30+00:05', '23:20:30 UTC+0:05 April 12, 1985' ];
-
-		yield 'Time with leading zeroes' => [ '1985-04-12T01:02:03Z', '01:02:03 UTC April 12, 1985' ];
-		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC April 12, 1985' ];
+		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', 'April 12, 1985, 23:20:30 UTC' ];
+		yield 'Time with local time' => [ '1985-04-12T23:20:30', 'April 12, 1985, 23:20:30 (local time)' ];
+		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', 'April 12, 1985, 23:20:30 UTC-11:45' ];
 	}
 
 	#[DataProvider( 'humanizationProvider' )]

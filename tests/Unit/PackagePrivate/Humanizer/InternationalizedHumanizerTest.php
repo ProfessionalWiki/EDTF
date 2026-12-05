@@ -7,7 +7,6 @@ namespace EDTF\Tests\Unit\PackagePrivate\Humanizer;
 use EDTF\EdtfFactory;
 use EDTF\EdtfValue;
 use EDTF\Model\ExtDate;
-use EDTF\Model\ExtDateTime;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\ArrayMessageBuilder;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
@@ -487,11 +486,39 @@ class InternationalizedHumanizerTest extends TestCase {
 		];
 	}
 
-	public function testDateWithATimeInTheLocalTimeZoneSaysSo(): void {
-		$this->assertSame(
-			'12:24:45 ([local-time]) [date-day [date-year-in-date 1987] [august-in-date] [day-number 12]]',
-			$this->humanizeValue( new ExtDateTime( new ExtDate( 1987, 8, 12 ), 12, 24, 45 ) )
-		);
+	#[DataProvider( 'dateTimeProvider' )]
+	public function testDateWithATimeNamesTheDateAndThenTheTimeInItsTimeZone( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function dateTimeProvider(): iterable {
+		yield 'UTC' => [
+			'1985-04-12T10:00:00Z',
+			'[date-time [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]] [time-utc 10:00:00]]'
+		];
+		yield 'local time' => [
+			'1987-08-12T02:04:05',
+			'[date-time [date-day [date-year-in-date 1987] [august-in-date] [day-number 12]] [time-local 02:04:05]]'
+		];
+		yield 'whole hours ahead of UTC' => [
+			'1985-04-12T23:20:30+04',
+			'[date-time [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]] [time-offset 23:20:30 +4]]'
+		];
+		yield 'hours and minutes behind UTC' => [
+			'1985-04-12T23:20:30-11:45',
+			'[date-time [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]] [time-offset 23:20:30 -11:45]]'
+		];
+		yield 'minutes ahead of UTC' => [
+			'1985-04-12T23:20:30+00:05',
+			'[date-time [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]] [time-offset 23:20:30 +0:05]]'
+		];
+		yield 'minutes behind UTC' => [
+			'1985-04-12T23:20:30-00:30',
+			'[date-time [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]] [time-offset 23:20:30 -0:30]]'
+		];
 	}
 
 	#[DataProvider( 'qualifiedDateProvider' )]

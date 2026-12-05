@@ -189,7 +189,10 @@
 	"edtf-interval-to-unknown": "$1 to an unknown date",
 	"edtf-interval-from-unknown": "from an unknown date $1",
 
-	"edtf-local-time": "local time",
+	"edtf-date-time": "$1, $2",
+	"edtf-time-utc": "$1 UTC",
+	"edtf-time-offset": "$1 UTC$2",
+	"edtf-time-local": "$1 (local time)",
 
 	"edtf-all-of-these": "All of these:",
 	"edtf-one-of-these": "One of these:",

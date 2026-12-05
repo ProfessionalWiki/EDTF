@@ -740,24 +740,34 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeDateTime( ExtDateTime $dateTime, bool $withCommonEra ): string {
-		return sprintf( "%02d:%02d:%02d", $dateTime->getHour(), $dateTime->getMinute(), $dateTime->getSecond() )
-			. ' ' . $this->humanizeTimeZoneOffset( $dateTime->getTimezoneOffset() )
-			. ' ' . $this->humanizeDate( $dateTime->getDate(), Position::Standalone, $withCommonEra );
+		return $this->message(
+			'edtf-date-time',
+			$this->humanizeDate( $dateTime->getDate(), Position::Standalone, $withCommonEra ),
+			$this->humanizeTime( $dateTime )
+		);
 	}
 
-	private function humanizeTimeZoneOffset( ?int $offsetInMinutes ): string {
+	private function humanizeTime( ExtDateTime $dateTime ): string {
+		$time = sprintf( "%02d:%02d:%02d", $dateTime->getHour(), $dateTime->getMinute(), $dateTime->getSecond() );
+		$offsetInMinutes = $dateTime->getTimezoneOffset();
+
 		if ( $offsetInMinutes === null ) {
-			return '(' . $this->message( 'edtf-local-time' ) . ')';
+			return $this->message( 'edtf-time-local', $time );
 		}
 
 		if ( $offsetInMinutes === 0 ) {
-			return 'UTC';
+			return $this->message( 'edtf-time-utc', $time );
 		}
 
-		return 'UTC'
-			. ( $offsetInMinutes < 0 ? '-' : '+' )
-			. (string)floor( abs( $offsetInMinutes ) / 60 )
-			. ( $offsetInMinutes % 60 === 0 ? '' : sprintf( ":%02d", abs( $offsetInMinutes ) % 60 ) );
+		return $this->message( 'edtf-time-offset', $time, $this->humanizeTimeZoneOffset( $offsetInMinutes ) );
+	}
+
+	private function humanizeTimeZoneOffset( int $offsetInMinutes ): string {
+		$minutes = abs( $offsetInMinutes );
+
+		return ( $offsetInMinutes < 0 ? '-' : '+' )
+			. (string)intdiv( $minutes, 60 )
+			. ( $minutes % 60 === 0 ? '' : sprintf( ":%02d", $minutes % 60 ) );
 	}
 
 }
