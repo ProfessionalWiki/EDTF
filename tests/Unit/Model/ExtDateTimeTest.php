@@ -88,11 +88,64 @@ class ExtDateTimeTest extends TestCase {
 		$this->assertSame( 300, $date->getTimezoneOffset() );
 	}
 
-	public function testBoundsAreThoseOfItsDayWhateverTheTimeAndOffset(): void {
-		$dateTime = $this->createExtDateTime( '1985-04-12T23:20:30-05:00' );
+	#[DataProvider( 'boundsProvider' )]
+	public function testBoundsAreThoseOfItsDayInItsTimeZone( string $edtf, string $firstSecond, string $lastSecond ): void {
+		$this->assertHasBounds( $firstSecond, $lastSecond, $this->createExtDateTime( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<array{string, string, string}>
+	 */
+	public static function boundsProvider(): iterable {
+		yield 'behind UTC' => [ '2004-01-01T23:20:30-05:00', '2004-01-01T05:00:00', '2004-01-02T04:59:59' ];
+		yield 'ahead of UTC by hours and minutes' => [
+			'2004-01-01T23:20:30+05:30',
+			'2003-12-31T18:30:00',
+			'2004-01-01T18:29:59'
+		];
+		yield 'UTC' => [ '2004-01-01T23:20:30Z', '2004-01-01T00:00:00', '2004-01-01T23:59:59' ];
+	}
+
+	public function testLocalTimeHasTheBoundsOfItsDayInUtc(): void {
+		$this->assertHasBounds(
+			'2004-01-01T00:00:00',
+			'2004-01-01T23:59:59',
+			$this->createExtDateTime( '2004-01-01T23:20:30' )
+		);
+	}
+
+	#[DataProvider( 'dayBeyondTheIntRangeProvider' )]
+	public function testDayBeyondTheIntRangeHasTheLimitOfTheRangeAsBothBoundsWhateverTheOffset(
+		int $year,
+		string $offsetSign,
+		int $limit
+	): void {
+		$dateTime = new ExtDateTime( new ExtDate( $year, 6, 15 ), 12, 0, 0, $offsetSign, 5 );
+
+		$this->assertSame( [ $limit, $limit ], [ $dateTime->getMin(), $dateTime->getMax() ] );
+	}
+
+	/**
+	 * @return iterable<array{int, string, int}>
+	 */
+	public static function dayBeyondTheIntRangeProvider(): iterable {
+		yield 'before the range, behind UTC' => [ -PHP_INT_MAX, '-', PHP_INT_MIN ];
+		yield 'after the range, ahead of UTC' => [ PHP_INT_MAX, '+', PHP_INT_MAX ];
+	}
+
+	public function testBoundThatTheOffsetMovesPastTheIntRangeIsTheLimitOfTheRange(): void {
+		$lastDayInTheRange = new ExtDateTime( new ExtDate( 292277026596, 12, 3 ), 12, 0, 0, '-', 16 );
+		$firstDayInTheRange = new ExtDateTime( new ExtDate( -292277022657, 1, 28 ), 12, 0, 0, '+', 16 );
 
 		$this->assertSame(
-			[ UtcTimestamp::of( '1985-04-12' ), UtcTimestamp::of( '1985-04-12T23:59:59' ) ],
+			[ PHP_INT_MAX, PHP_INT_MIN ],
+			[ $lastDayInTheRange->getMax(), $firstDayInTheRange->getMin() ]
+		);
+	}
+
+	private function assertHasBounds( string $firstSecond, string $lastSecond, ExtDateTime $dateTime ): void {
+		$this->assertSame(
+			[ UtcTimestamp::of( $firstSecond ), UtcTimestamp::of( $lastSecond ) ],
 			[ $dateTime->getMin(), $dateTime->getMax() ]
 		);
 	}

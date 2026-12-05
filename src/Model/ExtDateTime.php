@@ -95,14 +95,30 @@ class ExtDateTime implements EdtfValue {
 
 	#[Override]
 	public function getMax(): int {
-		// The bounds are those of the date's day in UTC, whatever the time and offset
-		return $this->date->getMax();
+		return $this->inOwnTimeZone( $this->date->getMax() );
 	}
 
 	#[Override]
 	public function getMin(): int {
-		// The bounds are those of the date's day in UTC, whatever the time and offset
-		return $this->date->getMin();
+		return $this->inOwnTimeZone( $this->date->getMin() );
+	}
+
+	/**
+	 * A date-time without an offset is in local time, whose offset is unknown, so it gets the bounds of its day in UTC.
+	 * A limit of the int range stands for a day beyond it, so the offset moves no bound past a limit or off one.
+	 */
+	private function inOwnTimeZone( int $utcBound ): int {
+		$offsetInSeconds = 60 * ( $this->timezoneOffset ?? 0 );
+
+		if ( $utcBound <= PHP_INT_MIN + max( $offsetInSeconds, 0 ) ) {
+			return PHP_INT_MIN;
+		}
+
+		if ( $utcBound >= PHP_INT_MAX + min( $offsetInSeconds, 0 ) ) {
+			return PHP_INT_MAX;
+		}
+
+		return $utcBound - $offsetInSeconds;
 	}
 
 	public function getYear(): int {
