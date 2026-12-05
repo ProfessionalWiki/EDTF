@@ -707,8 +707,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	 */
 	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {
 		if ( $interval->isNormalInterval() ) {
-			return $this->humanizeRange(
-				'edtf-interval',
+			return $this->humanizeIntervalBetweenDates(
 				$interval->getStartDate(),
 				$interval->getEndDate(),
 				$withCommonEra
@@ -740,6 +739,45 @@ final class InternationalizedHumanizer implements Humanizer {
 			'edtf-interval-from-unknown',
 			$this->humanizeInPosition( $interval->getEndDate(), Position::End, $withCommonEra )
 		);
+	}
+
+	/**
+	 * An interval from a date to the same date, such as 1985/1985, reads as that date, as it has nothing else to show
+	 */
+	private function humanizeIntervalBetweenDates(
+		ExtDate|Season $start,
+		ExtDate|Season $end,
+		bool $withCommonEra
+	): string {
+		if ( $this->canBeTheSameDate( $start, $end ) ) {
+			$standaloneStart = $this->humanizeInPosition( $start, Position::Standalone, $withCommonEra );
+
+			if ( $standaloneStart === $this->humanizeInPosition( $end, Position::Standalone, $withCommonEra ) ) {
+				return $standaloneStart;
+			}
+		}
+
+		return $this->humanizeRange( 'edtf-interval', $start, $end, $withCommonEra );
+	}
+
+	/**
+	 * A date with unspecified digits is one of several dates, so two of them can differ even when they read the same,
+	 * as 19XX/190X or 1985-XX-12/1985-XX-12 do. Dates of different years, months, days or seasons never read the
+	 * same, which spares humanizing them twice.
+	 */
+	private function canBeTheSameDate( ExtDate|Season $start, ExtDate|Season $end ): bool {
+		return $this->partsOf( $start ) === $this->partsOf( $end )
+			&& $start->getUnspecifiedDigit()->specified()
+			&& $end->getUnspecifiedDigit()->specified();
+	}
+
+	/**
+	 * @return list<?int>
+	 */
+	private function partsOf( ExtDate|Season $date ): array {
+		return $date instanceof Season
+			? [ $date->getYear(), $date->getSeason() ]
+			: [ $date->getYear(), $date->getMonth(), $date->getDay() ];
 	}
 
 	private function humanizeDateTime( ExtDateTime $dateTime, bool $withCommonEra ): string {

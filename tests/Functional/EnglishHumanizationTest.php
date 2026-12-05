@@ -127,6 +127,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval to a date with a qualified part' => [ '1985/2004?-06-11', '1985 to June 11, 2004 (year is uncertain)' ];
 		yield 'Interval to a day of an unknown month' => [ '1985/2004-XX-25', '1985 to day 25 of an unknown month in 2004' ];
 		yield 'Interval to a season of an unknown year' => [ '1985/XXXX-21', '1985 to spring of an unknown year' ];
+		yield 'Interval from a year to the same year' => [ '1985/1985', '1985' ];
+		yield 'Interval from a month to the year it is in' => [ '2004-06/2004', 'June 2004 to 2004' ];
 
 		yield 'Interval with open end' => [ '2019/..', '2019 or later' ];
 		yield 'Interval with open start' => [ '../2021', '2021 or earlier' ];

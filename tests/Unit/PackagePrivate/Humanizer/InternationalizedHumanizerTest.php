@@ -544,6 +544,43 @@ class InternationalizedHumanizerTest extends TestCase {
 		];
 	}
 
+	#[DataProvider( 'intervalOfOneDateProvider' )]
+	public function testIntervalWhoseSidesReadTheSameReadsAsThatDate( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalOfOneDateProvider(): iterable {
+		yield 'year' => [ '1985/1985', '[date-year 1985]' ];
+		yield 'approximate year' => [ '1985~/1985~', '[circa [date-year 1985]]' ];
+	}
+
+	#[DataProvider( 'intervalOfDatesThatCanDifferProvider' )]
+	public function testIntervalWhoseSidesCanBeDifferentDatesReadsBothSides( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function intervalOfDatesThatCanDifferProvider(): iterable {
+		yield 'year, of which only the start is approximate' => [
+			'1985~/1985',
+			'[interval [circa-start [date-year-start 1985] [date-year 1985]] [date-year-end 1985]]'
+		];
+		yield 'month to the year it is in' => [
+			'2004-06/2004',
+			'[interval [date-month-start [date-year-in-date 2004] [june-start]] [date-year-end 2004]]'
+		];
+		yield 'years with unspecified digits, each one of several' => [
+			'198X/198X',
+			'[interval [year-with-unspecified-last-digits-start 1980] [year-with-unspecified-last-digits-end 1980]]'
+		];
+		yield 'different years that read the same' => [ '1905/19X5', '[interval [date-year-start 1905] [date-year-end 1905]]' ];
+	}
+
 	#[DataProvider( 'intervalWithoutASideProvider' )]
 	public function testIntervalWithAnOpenOrUnknownSideIsNamedByItsKnownSide( string $edtf, string $humanization ): void {
 		$this->assertSame( $humanization, $this->humanize( $edtf ) );
