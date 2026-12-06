@@ -32,8 +32,8 @@
 	"edtf-autumn": "autumn",
 	"edtf-winter": "winter",
 
-	"edtf-northern-hemisphere": "$1 (Northern Hemisphere)",
-	"edtf-southern-hemisphere": "$1 (Southern Hemisphere)",
+	"edtf-northern-hemisphere": "$1 in the Northern Hemisphere",
+	"edtf-southern-hemisphere": "$1 in the Southern Hemisphere",
 
 	"edtf-quarter-1": "first quarter",
 	"edtf-quarter-2": "second quarter",
@@ -193,7 +193,7 @@
 	"edtf-date-time": "$1, $2",
 	"edtf-time-utc": "$1 UTC",
 	"edtf-time-offset": "$1 UTC$2",
-	"edtf-time-local": "$1 (local time)",
+	"edtf-time-local": "$1 local time",
 
 	"edtf-all-of-these": "All of these:",
 	"edtf-one-of-these": "One of these:",

@@ -34,7 +34,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year before year 1 with leading zeroes' => [ '-0044', '45 BCE' ];
 		yield 'Earliest year, one more BCE than an int holds' => [ 'Y-9223372036854775807', '9223372036854775808 BCE' ];
 		yield 'Year from year 1 on in a date' => [ '0014-03-05', 'March 5, 14' ];
-		yield 'Season of an unknown year in a hemisphere' => [ 'XXXX-25', 'Spring of an unknown year (Northern Hemisphere)' ];
+		yield 'Season of an unknown year in a hemisphere' => [ 'XXXX-25', 'Spring of an unknown year in the Northern Hemisphere' ];
 		yield 'Year before year 1 in a date' => [ '-0044-03-05', 'March 5, 45 BCE' ];
 		yield 'Month of year 1, with its era so that it does not read as a day' => [ '0001-01', 'January 1 CE' ];
 		yield 'Month of year 14' => [ '0014-04', 'April 14 CE' ];
@@ -42,8 +42,8 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval from a month of year 14' => [ '0014-04/0020', 'April 14 CE to 20 CE' ];
 
 		yield 'Seasons: 22' => [ '1975-22', 'Summer 1975' ];
-		yield 'Seasons: 25' => [ '1975-25', 'Spring 1975 (Northern Hemisphere)' ];
-		yield 'Seasons: 32' => [ '1975-32', 'Winter 1975 (Southern Hemisphere)' ];
+		yield 'Seasons: 25' => [ '1975-25', 'Spring 1975 in the Northern Hemisphere' ];
+		yield 'Seasons: 32' => [ '1975-32', 'Winter 1975 in the Southern Hemisphere' ];
 		yield 'Seasons: 41' => [ '1975-41', 'Second semester 1975' ];
 		yield 'Season of unspecified year millennium' => [ '1XXX-21', 'Spring 1000s' ];
 		yield 'Season of unknown year' => [ 'XXXX-21', 'Spring of an unknown year' ];
@@ -114,7 +114,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval with year to year' => [ '2019/2021', '2019 to 2021' ];
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
 		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9, 2021' ];
-		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer 2012 (Northern Hemisphere)' ];
+		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer 2012 in the Northern Hemisphere' ];
 		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 to maybe 1990' ];
 		yield 'Interval from an uncertain year to an approximate year' => [ '1985?/1990~', 'Maybe 1985 to circa 1990' ];
 		yield 'Interval from an uncertain and approximate year' => [ '1985%/1990', 'Maybe circa 1985 to 1990' ];
@@ -169,7 +169,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate and day is uncertain)' ];
 
 		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', 'April 12, 1985, 23:20:30 UTC' ];
-		yield 'Time with local time' => [ '1985-04-12T23:20:30', 'April 12, 1985, 23:20:30 (local time)' ];
+		yield 'Time with local time' => [ '1985-04-12T23:20:30', 'April 12, 1985, 23:20:30 local time' ];
 		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', 'April 12, 1985, 23:20:30 UTC-11:45' ];
 	}
 
