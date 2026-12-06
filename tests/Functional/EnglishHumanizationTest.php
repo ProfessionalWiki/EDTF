@@ -71,7 +71,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Day in the fourth ten of a month in the first ten' => [ '1985-0X-3X', 'January, March, May, July or August 30–31, or April, June or September 30, 1985' ];
 		yield 'Day in the third ten of February in a decade' => [ '197X-02-2X', 'February 20–29, 1970s' ];
 		yield 'Day in the third ten of February in a century year that is not a leap year' => [ '1900-02-2X', 'February 20–28, 1900' ];
-		yield 'Uncertain month in the second ten' => [ '1985-1X?', 'Maybe October–December 1985 (date is uncertain)' ];
+		yield 'Uncertain month in the second ten' => [ '1985-1X?', 'Maybe October–December 1985' ];
 		yield 'Approximate year of a month in the first ten' => [ '1985~-0X', 'January–September 1985 (year is approximate)' ];
 		yield 'Uncertain day in the first ten' => [ '1985-04-?0X', 'April 1–9, 1985 (day is uncertain)' ];
 		yield 'Day in the first ten of an unknown month and year' => [ 'XXXX-XX-0X', 'Day 1–9 of an unknown month and year' ];
@@ -97,7 +97,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Unspecified year century ' => [ '19XX', 'Some year in the 1900s (century)' ];
 		yield 'Unspecified year millennium' => [ '1XXX', 'Some year in the 1000s (millennium)' ];
 		yield 'Unspecified year century before Christ' => [ '-19XX', '2000 BCE – 1901 BCE' ];
-		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s (date is approximate)' ];
+		yield 'Approximate unspecified year century' => [ '19XX~', 'Circa 1900s' ];
 		yield 'Unspecified century of a year before 1000' => [ '09XX', 'Some year in the 900s (century)' ];
 		yield 'Month of an unspecified year decade' => [ '198X-05', 'May 1980s' ];
 		yield 'Unspecified millennium of year 0' => [ '0XXX', '1 BCE – 999 CE' ];
@@ -115,7 +115,9 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval year and month' => [ '2019-01/2021-02', 'January 2019 to February 2021' ];
 		yield 'Interval different date formats' => [ '2019/2021-02-09', '2019 to February 9, 2021' ];
 		yield 'Interval with seasons' => [ '2010-21/2012-26', 'Spring 2010 to summer 2012 (Northern Hemisphere)' ];
-		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 (date is approximate) to maybe 1990 (date is uncertain)' ];
+		yield 'Interval between qualified years' => [ '1985~/1990?', 'Circa 1985 to maybe 1990' ];
+		yield 'Interval from an uncertain year to an approximate year' => [ '1985?/1990~', 'Maybe 1985 to circa 1990' ];
+		yield 'Interval from an uncertain and approximate year' => [ '1985%/1990', 'Maybe circa 1985 to 1990' ];
 		yield 'Interval from a year before year 1' => [ '-0044/0014', '45 BCE to 14 CE' ];
 		yield 'Interval from a decade of years 10 to 99' => [ '004X/0060', '40s CE to 60 CE' ];
 		yield 'Interval from a year read as year 0' => [ 'X000/2000', '1 BCE to 2000 CE' ];
@@ -123,14 +125,14 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval to years with unspecified last digits' => [ '1985/19XX', '1985 to 1900s' ];
 		yield 'Interval to a decade of years 10 to 99' => [ '0010/004X', '10 CE to 40s CE' ];
 		yield 'Interval to an unknown year' => [ '1985/XXXX', '1985 to an unknown year' ];
-		yield 'Interval to an uncertain and approximate year' => [ '1985/1990%', '1985 to maybe circa 1990 (date is uncertain and approximate)' ];
+		yield 'Interval to an uncertain and approximate year' => [ '1985/1990%', '1985 to maybe circa 1990' ];
 		yield 'Interval to a date with a qualified part' => [ '1985/2004?-06-11', '1985 to June 11, 2004 (year is uncertain)' ];
 		yield 'Interval to a day of an unknown month' => [ '1985/2004-XX-25', '1985 to day 25 of an unknown month in 2004' ];
 		yield 'Interval to a season of an unknown year' => [ '1985/XXXX-21', '1985 to spring of an unknown year' ];
 		yield 'Interval from a year to the same year' => [ '1985/1985', '1985' ];
 		yield 'Interval within a decade' => [ '197X/197X', '1970s' ];
 		yield 'Interval within a decade of years 10 to 99' => [ '004X/004X', '40s CE' ];
-		yield 'Interval within an approximate decade' => [ '197X~/197X~', 'Circa 1970s (date is approximate)' ];
+		yield 'Interval within an approximate decade' => [ '197X~/197X~', 'Circa 1970s' ];
 		yield 'Interval from a day of an unknown month to the same' => [
 			'1985-XX-12/1985-XX-12',
 			'Day 12 of an unknown month in 1985 to day 12 of an unknown month in 1985'
@@ -142,11 +144,11 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Interval with unknown end' => [ '2019/', '2019 to an unknown date' ];
 		yield 'Interval with unknown start' => [ '/2021', 'From an unknown date to 2021' ];
 
-		yield 'Entire full date approximate' => [ '2019-04-01~', 'Circa April 1, 2019 (date is approximate)' ];
-		yield 'Entire full date uncertain' => [ '2019-04-01?', 'Maybe April 1, 2019 (date is uncertain)' ];
-		yield 'Entire full date uncertain, verbose notation' => [ '?2019-?04-?01', 'Maybe April 1, 2019 (date is uncertain)' ];
-		yield 'Entire date uncertain, without day' => [ '2023-01?', 'Maybe January 2023 (date is uncertain)' ];
-		yield 'Entire date uncertain, only day and month' => [ '?2023-?01', 'Maybe January 2023 (date is uncertain)' ];
+		yield 'Entire full date approximate' => [ '2019-04-01~', 'Circa April 1, 2019' ];
+		yield 'Entire full date uncertain' => [ '2019-04-01?', 'Maybe April 1, 2019' ];
+		yield 'Entire full date uncertain, verbose notation' => [ '?2019-?04-?01', 'Maybe April 1, 2019' ];
+		yield 'Entire date uncertain, without day' => [ '2023-01?', 'Maybe January 2023' ];
+		yield 'Entire date uncertain, only day and month' => [ '?2023-?01', 'Maybe January 2023' ];
 
 		yield 'Only day uncertain' => [ '2023-01-?14', 'January 14, 2023 (day is uncertain)' ];
 		yield 'Only month uncertain' => [ '2023-?01-14', 'January 14, 2023 (month is uncertain)' ];
@@ -155,13 +157,13 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Only month approximate' => [ '2023-~01-14', 'January 14, 2023 (month is approximate)' ];
 		yield 'Only month uncertain and approximate' => [ '2023-%01-14', 'January 14, 2023 (month is uncertain and approximate)' ];
 
-		yield 'Year approximate' => [ '2019~', 'Circa 2019 (date is approximate)' ];
-		yield 'Year uncertain' => [ '2019?', 'Maybe 2019 (date is uncertain)' ];
-		yield 'Year uncertain approximation' => [ '2019%', 'Maybe circa 2019 (date is uncertain and approximate)' ];
+		yield 'Year approximate' => [ '2019~', 'Circa 2019' ];
+		yield 'Year uncertain' => [ '2019?', 'Maybe 2019' ];
+		yield 'Year uncertain approximation' => [ '2019%', 'Maybe circa 2019' ];
 
 		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1, 1985 (month is uncertain and approximate and day is uncertain)' ];
-		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
-		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
+		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1, 1985' ];
+		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1, 1985' ];
 		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11, 2004 (year is approximate and month is approximate)' ];
 		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11, 2004 (year is uncertain and day is approximate)' ];
 		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate and day is uncertain)' ];
@@ -222,7 +224,7 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Open start one year of a set' => [ '[..2020]', '2020 or an earlier year' ];
 		yield 'Open end one year of a set' => [ '[2020..]', '2020 or a later year' ];
 		yield 'Open start of an unknown year' => [ '[..XXXX]', 'An unknown year or an earlier year' ];
-		yield 'Open start of an approximate year' => [ '[..1985~]', 'Circa 1985 (date is approximate) or an earlier year' ];
+		yield 'Open start of an approximate year' => [ '[..1985~]', 'Circa 1985 or an earlier year' ];
 
 		yield 'Open start all months included' => [ '{..1975-07}', 'July 1975 and all earlier months' ];
 		yield 'Open end all months included' => [ '{1975-07..}', 'July 1975 and all later months' ];
