@@ -416,8 +416,104 @@ class InternationalizedHumanizerTest extends TestCase {
 		);
 	}
 
-	public function testSetIsNotHumanized(): void {
-		$this->assertSame( '', $this->humanize( '{1985,1990}' ) );
+	#[DataProvider( 'setProvider' )]
+	public function testSetReadsAsItsMembersJoinedAsAList( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function setProvider(): iterable {
+		yield 'more than three dates, one of which applies' => [
+			'[1985,1987,1989,1991]',
+			'[list-or [list [list [date-year 1985] [date-year 1987]] [date-year 1989]] [date-year 1991]]'
+		];
+		yield 'dates that all apply' => [ '{1985,1987}', '[list-and [date-year 1985] [date-year 1987]]' ];
+		yield 'members of different precision' => [
+			'[1985-04,1986]',
+			'[list-or [date-month [date-year-in-date 1985] [april]] [date-year 1986]]'
+		];
+		yield 'year with unspecified last digits, in its short form' => [
+			'[197X,1985]',
+			'[list-or [year-with-unspecified-last-digits 1970] [date-year 1985]]'
+		];
+		yield 'range of which one year applies' => [
+			'[1667,1670..1672]',
+			'[list-or [date-year 1667] [set-one-year [date-year-start 1670] [date-year-end 1672]]]'
+		];
+		yield 'range whose years all apply' => [
+			'{1985..1987,1990}',
+			'[list-and [set-all-years [date-year-start 1985] [date-year-end 1987]] [date-year 1990]]'
+		];
+	}
+
+	#[DataProvider( 'setThatCrossesErasProvider' )]
+	public function testMembersOfASetThatCrossesErasTakeTheEraDecidedForTheWholeSet(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function setThatCrossesErasProvider(): iterable {
+		yield 'dates' => [ '[-0044,0014]', '[list-or [bc-year 45] [year-ce 14]]' ];
+		yield 'range and open end' => [
+			'[-0044..0014,0020..]',
+			'[list-or-with-open-member [set-one-year [bc-year-start 45] [year-ce-end 14]] [year-or-later [year-ce 20]]]'
+		];
+	}
+
+	#[DataProvider( 'setWithAnOpenMemberProvider' )]
+	public function testSetWithAnOpenMemberAddsItsLastMemberWithTheVariantThatSetsItApart(
+		string $edtf,
+		string $humanization
+	): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function setWithAnOpenMemberProvider(): iterable {
+		yield 'open start, one of which applies' => [
+			'[..1985,1990]',
+			'[list-or-with-open-member [year-or-earlier [date-year 1985]] [date-year 1990]]'
+		];
+		yield 'open start, all of which apply' => [
+			'{..1985,1990,1995}',
+			'[list-and-with-open-member [list [year-and-all-earlier [date-year 1985]] [date-year 1990]] [date-year 1995]]'
+		];
+		yield 'open end, one of which applies' => [
+			'[1970,1985-04..]',
+			'[list-or-with-open-member [date-year 1970] [month-or-later [date-month [date-year-in-date 1985] [april]]]]'
+		];
+	}
+
+	public function testLanguageThatLacksTheVariantForASetWithAnOpenMemberTakesTheMessageWithoutIt(): void {
+		$this->assertSame(
+			'[list-or [year-or-earlier [date-year 1985]] [date-year 1990]]',
+			$this->humanize( '[..1985,1990]', 'edtf-list-or-with-open-member' )
+		);
+	}
+
+	#[DataProvider( 'setOfOneMemberProvider' )]
+	public function testSetOfOneMemberReadsAsThatMember( string $edtf, string $humanization ): void {
+		$this->assertSame( $humanization, $this->humanize( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string}>
+	 */
+	public static function setOfOneMemberProvider(): iterable {
+		yield 'year in a decade, as on its own rather than as the decade' => [ '[198X]', '[year-in-decade 1980]' ];
+		yield 'open start' => [
+			'{..1985-04-12}',
+			'[day-and-all-earlier [date-day [date-year-in-date 1985] [april-in-date] [day-number 12]]]'
+		];
 	}
 
 	public function testOnlyTheFirstLetterOfTheWholeHumanizationIsCapitalized(): void {

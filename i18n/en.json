@@ -98,6 +98,8 @@
 	"edtf-list": "$1, $2",
 	"edtf-list-or": "$1 or $2",
 	"edtf-list-and": "$1 and $2",
+	"edtf-list-or-with-open-member": "$1, or $2",
+	"edtf-list-and-with-open-member": "$1, and $2",
 
 	"edtf-date-year": "$1",
 	"edtf-date-year-in-date": "$1",

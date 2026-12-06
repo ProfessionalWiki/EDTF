@@ -171,6 +171,20 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', 'April 12, 1985, 23:20:30 UTC' ];
 		yield 'Time with local time' => [ '1985-04-12T23:20:30', 'April 12, 1985, 23:20:30 local time' ];
 		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', 'April 12, 1985, 23:20:30 UTC-11:45' ];
+
+		yield 'Set of more than three members' => [
+			'[1667,1668,1670..1672,1680]',
+			'1667, 1668, a year from 1670 to 1672 or 1680'
+		];
+		yield 'Set of members of different precision' => [
+			'[1985-04,1986,1987-05-12]',
+			'April 1985, 1986 or May 12, 1987'
+		];
+		yield 'Set with an open start among its members' => [ '[..1985,1990]', '1985 or an earlier year, or 1990' ];
+		yield 'Set with an open end among members that all apply' => [
+			'{1970,1985..}',
+			'1970, and 1985 and all later years'
+		];
 	}
 
 	#[DataProvider( 'humanizationProvider' )]

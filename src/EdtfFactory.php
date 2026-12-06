@@ -20,10 +20,6 @@ class EdtfFactory {
 		return Validator::newInstance();
 	}
 
-	/**
-	 * Humanizer that returns a single string. Does not support sets.
-	 * If you want set support, use the more complex StructuredHumanizer returned by @see newStructuredHumanizerForLanguage.
-	 */
 	public static function newHumanizerForLanguage(
 		string $languageCode,
 		string $fallbackLanguageCode = 'en'
