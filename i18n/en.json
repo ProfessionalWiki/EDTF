@@ -197,11 +197,11 @@
 	"edtf-all-of-these": "All of these:",
 	"edtf-one-of-these": "One of these:",
 
-	"edtf-year-and-all-earlier": "the year $1 and all earlier years",
-	"edtf-year-or-earlier": "the year $1 or an earlier year",
+	"edtf-year-and-all-earlier": "$1 and all earlier years",
+	"edtf-year-or-earlier": "$1 or an earlier year",
 
-	"edtf-year-and-all-later": "the year $1 and all later years",
-	"edtf-year-or-later": "the year $1 or a later year",
+	"edtf-year-and-all-later": "$1 and all later years",
+	"edtf-year-or-later": "$1 or a later year",
 
 	"edtf-month-and-all-earlier": "$1 and all earlier months",
 	"edtf-month-and-all-later": "$1 and all later months",
@@ -209,11 +209,11 @@
 	"edtf-month-or-earlier": "$1 or an earlier month",
 	"edtf-month-or-later": "$1 or a later month",
 
-	"edtf-day-and-all-earlier": "$1; and all earlier dates",
-	"edtf-day-and-all-later": "$1; and all later dates",
+	"edtf-day-and-all-earlier": "$1, and all earlier days",
+	"edtf-day-and-all-later": "$1, and all later days",
 
-	"edtf-day-or-earlier": "$1; or an earlier date",
-	"edtf-day-or-later": "$1; or a later date",
+	"edtf-day-or-earlier": "$1, or an earlier day",
+	"edtf-day-or-later": "$1, or a later day",
 
 	"edtf-season-or-earlier": "$1 or an earlier season",
 	"edtf-season-or-later": "$1 or a later season",

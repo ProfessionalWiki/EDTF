@@ -196,26 +196,28 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
-		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
+		yield 'Open start of an unspecified century' => [ '[..19XX]', '1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
 		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];
 
-		yield 'Open start all years included' => [ '{..2020}', 'The year 2020 and all earlier years' ];
-		yield 'Open end all years included' => [ '{2020..}', 'The year 2020 and all later years' ];
-		yield 'Open start one year of a set' => [ '[..2020]', 'The year 2020 or an earlier year' ];
-		yield 'Open end one year of a set' => [ '[2020..]', 'The year 2020 or a later year' ];
+		yield 'Open start all years included' => [ '{..2020}', '2020 and all earlier years' ];
+		yield 'Open end all years included' => [ '{2020..}', '2020 and all later years' ];
+		yield 'Open start one year of a set' => [ '[..2020]', '2020 or an earlier year' ];
+		yield 'Open end one year of a set' => [ '[2020..]', '2020 or a later year' ];
+		yield 'Open start of an unknown year' => [ '[..XXXX]', 'An unknown year or an earlier year' ];
+		yield 'Open start of an approximate year' => [ '[..1985~]', 'Circa 1985 (date is approximate) or an earlier year' ];
 
 		yield 'Open start all months included' => [ '{..1975-07}', 'July 1975 and all earlier months' ];
 		yield 'Open end all months included' => [ '{1975-07..}', 'July 1975 and all later months' ];
 		yield 'Open start one month of a set' => [ '[..1975-03]', 'March 1975 or an earlier month' ];
 		yield 'Open end one month of a set' => [ '[1967-11..]', 'November 1967 or a later month' ];
 
-		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11, 1975; and all earlier dates' ];
-		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11, 1975; and all later dates' ];
-		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26, 1975; or an earlier date' ];
+		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11, 1975, and all earlier days' ];
+		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11, 1975, and all later days' ];
+		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26, 1975, or an earlier day' ];
 		yield 'Open start month in the first ten of a set' => [ '[..1985-0X]', 'January–September 1985 or an earlier month' ];
-		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1–9, 1985; or an earlier date' ];
-		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26, 1967; or a later date' ];
+		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1–9, 1985, or an earlier day' ];
+		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26, 1967, or a later day' ];
 
 		yield 'Open start all seasons included' => [ '{..1987-21}', 'Spring 1987 and all earlier seasons' ];
 		yield 'Open end all seasons included' => [ '{2005-22..}', 'Summer 2005 and all later seasons' ];
@@ -245,9 +247,9 @@ class EnglishHumanizationTest extends TestCase {
 	public function testStructuredSetHumanization(): void {
 		$this->assertSame(
 			[
-				'December 31, 1983; and all earlier dates',
+				'December 31, 1983, and all earlier days',
 				'All days from October 10, 1984 to November 1, 1984',
-				'November 5, 1984; and all later dates'
+				'November 5, 1984, and all later days'
 			],
 			$this->getStructuredHumanization( '{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}' )
 		);
