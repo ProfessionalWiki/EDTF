@@ -27,8 +27,7 @@ class HumanizerFactoryTest extends TestCase {
 	private const RUSSIAN_MESSAGES = [
 		'edtf-date-day' => '$3 $2 $1',
 		'edtf-june' => 'июнь',
-		'edtf-parts-uncertain' => '$1 неизвестен',
-		'edtf-year' => 'год',
+		'edtf-year-uncertain' => 'год неизвестен',
 		'edtf-bc-year' => '$1 до н. э.',
 		'edtf-year-ce' => '$1 н. э.',
 	];
@@ -37,8 +36,7 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-date-day' => '$2 $3, $1',
 		'edtf-june' => 'June',
 		'edtf-qualified-date' => '$1 [$2]',
-		'edtf-parts-uncertain' => '$1 is uncertain',
-		'edtf-year' => 'year',
+		'edtf-year-uncertain' => 'year is uncertain',
 		'edtf-date-year' => '<$1>',
 		'edtf-day-number' => '$1.',
 		'edtf-bc-year' => '$1 BCE',
@@ -66,7 +64,7 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-date-season' => '$1 $2',
 		'edtf-date-year' => '$1',
 		'edtf-spring' => 'ilkbahar',
-		'edtf-one-of-two-dates' => '$1 veya $2',
+		'edtf-list-or' => '$1 veya $2',
 	];
 
 	private const TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I = [
@@ -159,10 +157,13 @@ class HumanizerFactoryTest extends TestCase {
 			],
 		] );
 
-		$result = $humanizer->humanize( new Set( [ new ExtDate( 1985, 4, 21 ), new ExtDate( 1985, 4, 22 ) ], true ) );
+		$result = $humanizer->humanize( new Set(
+			[ new ExtDate( 1985, 4, 21 ), new ExtDate( 1985, 4, 22 ), new ExtDate( 1985, 4, 23 ), new ExtDate( 1985, 4, 24 ) ],
+			true
+		) );
 
 		$this->assertSame(
-			[ 'Все:', [ '21 апрель, 1985', '22 апрель, 1985' ] ],
+			[ 'Все:', [ '21 апрель, 1985', '22 апрель, 1985', '23 апрель, 1985', '24 апрель, 1985' ] ],
 			[ $result->getContextMessage(), $result->getStructuredHumanization() ]
 		);
 	}

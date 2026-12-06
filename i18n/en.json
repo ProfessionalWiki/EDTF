@@ -16,15 +16,16 @@
 	"edtf-qualified-date-start": "$1 ($2)",
 	"edtf-qualified-date-end": "to $3 ($2)",
 
-	"edtf-parts-uncertain": "$1 is uncertain",
-	"edtf-parts-approximate": "$1 is approximate",
-	"edtf-parts-uncertain-and-approximate": "$1 is uncertain and approximate",
-
-	"edtf-and-prefix": "and $1",
-
-	"edtf-day": "day",
-	"edtf-month": "month",
-	"edtf-year": "year",
+	"edtf-year-uncertain": "year is uncertain",
+	"edtf-year-approximate": "year is approximate",
+	"edtf-year-uncertain-approximate": "year is uncertain and approximate",
+	"edtf-month-uncertain": "month is uncertain",
+	"edtf-month-approximate": "month is approximate",
+	"edtf-month-uncertain-approximate": "month is uncertain and approximate",
+	"edtf-day-uncertain": "day is uncertain",
+	"edtf-day-approximate": "day is approximate",
+	"edtf-day-uncertain-approximate": "day is uncertain and approximate",
+	"edtf-note-and": "$1 and $2",
 
 	"edtf-spring": "spring",
 	"edtf-summer": "summer",
@@ -96,6 +97,7 @@
 	"edtf-day-range": "$1–$2",
 	"edtf-list": "$1, $2",
 	"edtf-list-or": "$1 or $2",
+	"edtf-list-and": "$1 and $2",
 
 	"edtf-date-year": "$1",
 	"edtf-date-year-in-date": "$1",
@@ -188,16 +190,19 @@
 	"edtf-interval-to-unknown": "$1 to an unknown date",
 	"edtf-interval-from-unknown": "from an unknown date $1",
 
-	"edtf-local-time": "local time",
+	"edtf-date-time": "$1, $2",
+	"edtf-time-utc": "$1 UTC",
+	"edtf-time-offset": "$1 UTC$2",
+	"edtf-time-local": "$1 (local time)",
 
 	"edtf-all-of-these": "All of these:",
 	"edtf-one-of-these": "One of these:",
 
-	"edtf-year-and-all-earlier": "the year $1 and all earlier years",
-	"edtf-year-or-earlier": "the year $1 or an earlier year",
+	"edtf-year-and-all-earlier": "$1 and all earlier years",
+	"edtf-year-or-earlier": "$1 or an earlier year",
 
-	"edtf-year-and-all-later": "the year $1 and all later years",
-	"edtf-year-or-later": "the year $1 or a later year",
+	"edtf-year-and-all-later": "$1 and all later years",
+	"edtf-year-or-later": "$1 or a later year",
 
 	"edtf-month-and-all-earlier": "$1 and all earlier months",
 	"edtf-month-and-all-later": "$1 and all later months",
@@ -205,23 +210,17 @@
 	"edtf-month-or-earlier": "$1 or an earlier month",
 	"edtf-month-or-later": "$1 or a later month",
 
-	"edtf-day-and-all-earlier": "$1; and all earlier dates",
-	"edtf-day-and-all-later": "$1; and all later dates",
+	"edtf-day-and-all-earlier": "$1, and all earlier days",
+	"edtf-day-and-all-later": "$1, and all later days",
 
-	"edtf-day-or-earlier": "$1; or an earlier date",
-	"edtf-day-or-later": "$1; or a later date",
+	"edtf-day-or-earlier": "$1, or an earlier day",
+	"edtf-day-or-later": "$1, or a later day",
 
 	"edtf-season-or-earlier": "$1 or an earlier season",
 	"edtf-season-or-later": "$1 or a later season",
 
 	"edtf-season-and-all-earlier": "$1 and all earlier seasons",
 	"edtf-season-and-all-later": "$1 and all later seasons",
-
-	"edtf-both-dates": "$1 and $2",
-	"edtf-one-of-two-dates": "$1 or $2",
-
-	"edtf-inline-all-of-these": "All of these: $1",
-	"edtf-inline-one-of-these": "One of these: $1",
 
 	"edtf-set-all-years": "all years from $1 $2",
 	"edtf-set-all-months": "all months from $1 $2",

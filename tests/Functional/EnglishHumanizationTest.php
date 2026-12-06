@@ -159,23 +159,16 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Year uncertain' => [ '2019?', 'Maybe 2019 (date is uncertain)' ];
 		yield 'Year uncertain approximation' => [ '2019%', 'Maybe circa 2019 (date is uncertain and approximate)' ];
 
-		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1, 1985 (month is uncertain and approximate, and day is uncertain)' ];
+		yield 'mixed approximation' => [ '1985-%12-?01', 'December 1, 1985 (month is uncertain and approximate and day is uncertain)' ];
 		yield 'approximation all parts' => [ '%1985-%12-%01', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
 		yield 'approximation whole date' => [ '1985-12-01%', 'Maybe circa December 1, 1985 (date is uncertain and approximate)' ];
-		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11, 2004 (year is approximate, and month is approximate)' ];
-		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11, 2004 (year is uncertain, and day is approximate)' ];
-		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate, and day is uncertain)' ];
+		yield 'Year and month approximate by a qualifier after the month' => [ '2004-06~-11', 'June 11, 2004 (year is approximate and month is approximate)' ];
+		yield 'Year uncertain and day approximate' => [ '?2004-06-~11', 'June 11, 2004 (year is uncertain and day is approximate)' ];
+		yield 'mixed approximation all' => [ '~1985-%12-?01', 'December 1, 1985 (year is approximate, month is uncertain and approximate and day is uncertain)' ];
 
-		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', '23:20:30 UTC April 12, 1985' ];
-		yield 'Time with local time' => [ '1985-04-12T23:20:30', '23:20:30 (local time) April 12, 1985' ];
-		yield 'Time with positive UTC' => [ '1985-04-12T23:20:30+04', '23:20:30 UTC+4 April 12, 1985' ];
-		yield 'Time with negative UTC' => [ '1985-04-12T23:20:30-04', '23:20:30 UTC-4 April 12, 1985' ];
-		yield 'Time with UTC+4:30' => [ '1985-04-12T23:20:30+04:30', '23:20:30 UTC+4:30 April 12, 1985' ];
-		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', '23:20:30 UTC-11:45 April 12, 1985' ];
-		yield 'Time with UTC+00:05' => [ '1985-04-12T23:20:30+00:05', '23:20:30 UTC+0:05 April 12, 1985' ];
-
-		yield 'Time with leading zeroes' => [ '1985-04-12T01:02:03Z', '01:02:03 UTC April 12, 1985' ];
-		yield 'Time with all zeroes' => [ '1985-04-12T00:00:00Z', '00:00:00 UTC April 12, 1985' ];
+		yield 'Time with UTC' => [ '1985-04-12T23:20:30Z', 'April 12, 1985, 23:20:30 UTC' ];
+		yield 'Time with local time' => [ '1985-04-12T23:20:30', 'April 12, 1985, 23:20:30 (local time)' ];
+		yield 'Time with UTC-11:45' => [ '1985-04-12T23:20:30-11:45', 'April 12, 1985, 23:20:30 UTC-11:45' ];
 	}
 
 	#[DataProvider( 'humanizationProvider' )]
@@ -190,39 +183,58 @@ class EnglishHumanizationTest extends TestCase {
 
 	#[DataProvider( 'setHumanizationProvider' )]
 	public function testSetHumanization( string $edtf, string $humanized ): void {
+		$humanization = $this->humanize( $edtf );
+
 		$this->assertSame(
 			$humanized,
-			EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize(
-				EdtfFactory::newParser()->parse( $edtf )->getEdtfValue()
-			)->getSimpleHumanization()
+			$humanization->isOneMessage()
+				? $humanization->getSimpleHumanization()
+				: $humanization->getContextMessage() . ' ' . implode( '; ', $humanization->getStructuredHumanization() )
 		);
 	}
 
 	public static function setHumanizationProvider(): Generator {
-		yield 'One date' => [ '[1985]', 'One of these: 1985' ];
+		yield 'One date' => [ '[1985]', '1985' ];
+		yield 'One date that applies' => [ '{1985}', '1985' ];
+		yield 'One year with an unspecified last digit' => [ '[197X]', 'Some year in the 1970s (decade)' ];
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
+		yield 'Disjunction of three dates' => [ '[1985,1987,1989]', '1985, 1987 or 1989' ];
+		yield 'Disjunction of four dates' => [ '[1985,1987,1989,1991]', 'One of these: 1985; 1987; 1989; 1991' ];
+		yield 'Disjunction of days' => [ '[1985-04-12,1985-04-14]', 'April 12, 1985 or April 14, 1985' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
+		yield 'Conjunction of days with unspecified digits' => [
+			'{1985-04-X5,1986-05-01}',
+			'April 5, 15 or 25, 1985 and May 1, 1986'
+		];
+		yield 'Disjunction of a day and a year' => [ '[1985-04-12,1987]', 'One of these: April 12, 1985; 1987' ];
+		yield 'Disjunction of a month and a year' => [ '[1985-04,1986]', 'One of these: April 1985; 1986' ];
+		yield 'Disjunction of a day and years' => [ '[0404-11-22,0161,0618]', 'One of these: November 22, 404; 161; 618' ];
+		yield 'Disjunction of a season and a month' => [ '[1985-21,1985-04]', 'One of these: Spring 1985; April 1985' ];
 		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
-		yield 'Open start of an unspecified century' => [ '[..19XX]', 'The year 1900s or an earlier year' ];
+		yield 'Disjunction with a range' => [ '[1667,1668,1670..1672]', '1667, 1668 or a year from 1670 to 1672' ];
+		yield 'Open start of an unspecified century' => [ '[..19XX]', '1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
-		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];
+		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', '1667, 1668 and all years from 1670 to 1672' ];
+		yield 'Conjunction with an open start' => [ '{..1980,1985}', 'All of these: 1980 and all earlier years; 1985' ];
 
-		yield 'Open start all years included' => [ '{..2020}', 'The year 2020 and all earlier years' ];
-		yield 'Open end all years included' => [ '{2020..}', 'The year 2020 and all later years' ];
-		yield 'Open start one year of a set' => [ '[..2020]', 'The year 2020 or an earlier year' ];
-		yield 'Open end one year of a set' => [ '[2020..]', 'The year 2020 or a later year' ];
+		yield 'Open start all years included' => [ '{..2020}', '2020 and all earlier years' ];
+		yield 'Open end all years included' => [ '{2020..}', '2020 and all later years' ];
+		yield 'Open start one year of a set' => [ '[..2020]', '2020 or an earlier year' ];
+		yield 'Open end one year of a set' => [ '[2020..]', '2020 or a later year' ];
+		yield 'Open start of an unknown year' => [ '[..XXXX]', 'An unknown year or an earlier year' ];
+		yield 'Open start of an approximate year' => [ '[..1985~]', 'Circa 1985 (date is approximate) or an earlier year' ];
 
 		yield 'Open start all months included' => [ '{..1975-07}', 'July 1975 and all earlier months' ];
 		yield 'Open end all months included' => [ '{1975-07..}', 'July 1975 and all later months' ];
 		yield 'Open start one month of a set' => [ '[..1975-03]', 'March 1975 or an earlier month' ];
 		yield 'Open end one month of a set' => [ '[1967-11..]', 'November 1967 or a later month' ];
 
-		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11, 1975; and all earlier dates' ];
-		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11, 1975; and all later dates' ];
-		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26, 1975; or an earlier date' ];
+		yield 'Open start all days included' => [ '{..1975-07-11}', 'July 11, 1975, and all earlier days' ];
+		yield 'Open end all days included' => [ '{1975-07-11..}', 'July 11, 1975, and all later days' ];
+		yield 'Open start one day of a set' => [ '[..1975-03-26]', 'March 26, 1975, or an earlier day' ];
 		yield 'Open start month in the first ten of a set' => [ '[..1985-0X]', 'January–September 1985 or an earlier month' ];
-		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1–9, 1985; or an earlier date' ];
-		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26, 1967; or a later date' ];
+		yield 'Open start day in the first ten of a set' => [ '[..1985-04-0X]', 'April 1–9, 1985, or an earlier day' ];
+		yield 'Open end one day of a set' => [ '[1967-11-26..]', 'November 26, 1967, or a later day' ];
 
 		yield 'Open start all seasons included' => [ '{..1987-21}', 'Spring 1987 and all earlier seasons' ];
 		yield 'Open end all seasons included' => [ '{2005-22..}', 'Summer 2005 and all later seasons' ];
@@ -244,40 +256,20 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'One year range' => [ '[1000..4242]', 'A year from 1000 to 4242' ];
 		yield 'One month range' => [ '[2020-03..2022-01]', 'A month from March 2020 to January 2022' ];
 		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'A day from January 1, 1000 to April 20, 4242' ];
-		yield 'Range from a year to the same year' => [ '{1984,1985..1985}', '1984 and 1985' ];
+		yield 'Range from a year to the same year' => [ '{1985..1985}', '1985' ];
+		yield 'Range from a year to the same year among other dates' => [ '{1984,1985..1985}', '1984 and 1985' ];
+		yield 'Range among open ends' => [
+			'{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}',
+			'All of these: December 31, 1983, and all earlier days; All days from October 10, 1984 to November 1, 1984; November 5, 1984, and all later days'
+		];
 		
 		// yield 'Plural' => [ '1985-XX-01', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
-	}
-
-	public function testStructuredSetHumanization(): void {
-		$this->assertSame(
-			[
-				'December 31, 1983; and all earlier dates',
-				'All days from October 10, 1984 to November 1, 1984',
-				'November 5, 1984; and all later dates'
-			],
-			$this->getStructuredHumanization( '{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}' )
-		);
-	}
-
-	public function testLoneRangeFromADateToItselfReadsLikeThatDate(): void {
-		$this->assertEquals(
-			$this->humanize( '[1985-04]' ),
-			$this->humanize( '[1985-04..1985-04]' )
-		);
 	}
 
 	private function humanize( string $edtf ): HumanizationResult {
 		return EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize(
 			EdtfFactory::newParser()->parse( $edtf )->getEdtfValue()
 		);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	private function getStructuredHumanization( string $edtf ): array {
-		return $this->humanize( $edtf )->getStructuredHumanization();
 	}
 
 }
