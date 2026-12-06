@@ -11,6 +11,11 @@ use EDTF\Model\ExtDateTime;
 use EDTF\Model\Interval;
 use EDTF\Model\Qualification;
 use EDTF\Model\Season;
+use EDTF\Model\Set;
+use EDTF\Model\SetElement;
+use EDTF\Model\SetElement\OpenSetElement;
+use EDTF\Model\SetElement\RangeSetElement;
+use EDTF\Model\SetElement\SingleDateSetElement;
 use EDTF\Model\UnspecifiedDigit;
 use EDTF\PackagePrivate\Humanizer\Internationalization\Capitalizer;
 use EDTF\PackagePrivate\Humanizer\Internationalization\MessageBuilder;
@@ -74,6 +79,18 @@ final class InternationalizedHumanizer implements Humanizer {
 		3 => 'edtf-year-in-millennium',
 	];
 
+	private const ALL_OF_RANGE_MESSAGES = [
+		ExtDate::PRECISION_YEAR => 'edtf-set-all-years',
+		ExtDate::PRECISION_MONTH => 'edtf-set-all-months',
+		ExtDate::PRECISION_DAY => 'edtf-set-all-days',
+	];
+
+	private const ONE_OF_RANGE_MESSAGES = [
+		ExtDate::PRECISION_YEAR => 'edtf-set-one-year',
+		ExtDate::PRECISION_MONTH => 'edtf-set-one-month',
+		ExtDate::PRECISION_DAY => 'edtf-set-one-day',
+	];
+
 	public function __construct(
 		private readonly MessageBuilder $messageBuilder,
 		private readonly Capitalizer $capitalizer
@@ -88,6 +105,10 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	private function humanizeAsWhole( EdtfValue $edtf, bool $withCommonEra ): string {
+		if ( $edtf instanceof Set ) {
+			return $this->humanizeSet( $edtf, $withCommonEra );
+		}
+
 		if ( $edtf instanceof ExtDate && $this->isUnqualifiedYearInPeriod( $edtf ) ) {
 			return $this->humanizeYearInPeriod( $edtf, $withCommonEra );
 		}
@@ -97,6 +118,102 @@ final class InternationalizedHumanizer implements Humanizer {
 		}
 
 		return $this->humanizeWithinPhrase( $edtf, $withCommonEra );
+	}
+
+	private function humanizeSet( Set $set, bool $withCommonEra ): string {
+		$elements = array_values( $set->getElements() );
+
+		// Read as the date on its own, as 197X reads as some year in the 1970s, which the member of a longer set
+		// shortens to the 1970s
+		if ( count( $elements ) === 1 && $elements[0] instanceof SingleDateSetElement ) {
+			return $this->humanizeAsWhole( $elements[0]->getDate(), $withCommonEra );
+		}
+
+		return $this->humanizeList(
+			$this->humanizeSetMembers( $set, $withCommonEra ),
+			$this->lastMemberMessageKey( $set )
+		);
+	}
+
+	/**
+	 * A member with an open start or end reads with its own "or" or "and", so a set that has one adds its last member
+	 * with a variant that sets it apart, as in "1985 or an earlier year, or 1990"
+	 */
+	private function lastMemberMessageKey( Set $set ): string {
+		$messageKey = $set->isAllMembers() ? 'edtf-list-and' : 'edtf-list-or';
+
+		$hasOpenMember = array_filter(
+			$set->getElements(),
+			fn ( SetElement $element ): bool => $element instanceof OpenSetElement
+		) !== [];
+
+		return $hasOpenMember ? $this->keyOfVariantIfAny( $messageKey, '-with-open-member' ) : $messageKey;
+	}
+
+	/**
+	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole set
+	 *
+	 * @return list<string> Each member as part of a longer text, in the order of the set
+	 */
+	public function humanizeSetMembers( Set $set, bool $withCommonEra ): array {
+		$isAllMembers = $set->isAllMembers();
+
+		return array_map(
+			fn ( SetElement $element ): string => $this->humanizeSetElement( $element, $isAllMembers, $withCommonEra ),
+			array_values( $set->getElements() )
+		);
+	}
+
+	private function humanizeSetElement( SetElement $setElement, bool $isAllMembers, bool $withCommonEra ): string {
+		if ( $setElement instanceof SingleDateSetElement ) {
+			return $this->humanizeWithinPhrase( $setElement->getDate(), $withCommonEra );
+		}
+
+		if ( $setElement instanceof RangeSetElement ) {
+			return $this->humanizeRangeSetElement( $setElement, $isAllMembers, $withCommonEra );
+		}
+
+		if ( $setElement instanceof OpenSetElement ) {
+			return $this->humanizeOpenSetElement( $setElement, $isAllMembers, $withCommonEra );
+		}
+
+		return '';
+	}
+
+	private function humanizeRangeSetElement(
+		RangeSetElement $rangeSetElement,
+		bool $isAllMembers,
+		bool $withCommonEra
+	): string {
+		$precision = $rangeSetElement->getStart()->precision();
+
+		return $this->humanizeRange(
+			$isAllMembers ? self::ALL_OF_RANGE_MESSAGES[$precision] : self::ONE_OF_RANGE_MESSAGES[$precision],
+			$rangeSetElement->getStart(),
+			$rangeSetElement->getEnd(),
+			$withCommonEra
+		);
+	}
+
+	private function humanizeOpenSetElement(
+		OpenSetElement $openSetElement,
+		bool $isAllMembers,
+		bool $withCommonEra
+	): string {
+		$humanizedDate = $this->humanizeWithinPhrase( $openSetElement->getDate(), $withCommonEra );
+		$precisionSuffix = $openSetElement->getDate()->precisionAsString();
+
+		if ( $openSetElement->isOpenEnd() ) {
+			return $this->message(
+				$isAllMembers ? 'edtf-' . $precisionSuffix . '-and-all-later' : 'edtf-' . $precisionSuffix . '-or-later',
+				$humanizedDate
+			);
+		}
+
+		return $this->message(
+			$isAllMembers ? 'edtf-' . $precisionSuffix . '-and-all-earlier' : 'edtf-' . $precisionSuffix . '-or-earlier',
+			$humanizedDate
+		);
 	}
 
 	private function isUnqualifiedYearInPeriod( ExtDate $date ): bool {
@@ -134,7 +251,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	 *
 	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
 	 */
-	public function humanizeWithinPhrase( EdtfValue $edtf, bool $withCommonEra ): string {
+	private function humanizeWithinPhrase( EdtfValue $edtf, bool $withCommonEra ): string {
 		if ( $edtf instanceof ExtDate || $edtf instanceof Season ) {
 			return $this->humanizeInPosition( $edtf, Position::Standalone, $withCommonEra );
 		}
@@ -289,13 +406,18 @@ final class InternationalizedHumanizer implements Humanizer {
 		return $this->messageBuilder->buildMessage( $key, ...$parameters );
 	}
 
-	/**
-	 * A language that lacks the form of a message, such as edtf-april-in-date, takes the message without it
-	 */
 	private function messageInForm( string $key, MessageForm $form, string ...$parameters ): string {
-		$keyInForm = $key . $form->value;
+		return $this->message( $this->keyOfVariantIfAny( $key, $form->value ), ...$parameters );
+	}
 
-		return $this->message( $this->messageBuilder->has( $keyInForm ) ? $keyInForm : $key, ...$parameters );
+	/**
+	 * A language that lacks a variant of a message, such as the form edtf-april-in-date or
+	 * edtf-list-or-with-open-member, takes the message without it
+	 */
+	private function keyOfVariantIfAny( string $key, string $variantSuffix ): string {
+		$variantKey = $key . $variantSuffix;
+
+		return $this->messageBuilder->has( $variantKey ) ? $variantKey : $key;
 	}
 
 	private function humanizeDateWithoutQualification( ExtDate $date, Position $position, bool $withCommonEra ): string {
@@ -484,7 +606,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	/**
 	 * @param list<string> $items
 	 */
-	public function humanizeList( array $items, string $lastItemMessageKey ): string {
+	private function humanizeList( array $items, string $lastItemMessageKey ): string {
 		$list = array_shift( $items ) ?? '';
 		$lastIndex = array_key_last( $items );
 
@@ -677,7 +799,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	 *
 	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
 	 */
-	public function humanizeRange(
+	private function humanizeRange(
 		string $messageKey,
 		ExtDate|Season $start,
 		ExtDate|Season $end,
