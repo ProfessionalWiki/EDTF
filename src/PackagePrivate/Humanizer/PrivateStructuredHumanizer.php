@@ -84,8 +84,9 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 	}
 
 	/**
-	 * An open end reads as a clause of its own, so it does not join other members in one message. The rule is the
-	 * same in every language, so that the shape of a humanization does not depend on its language.
+	 * An open end reads as a clause of its own, and members of different precision run together, as a year after a
+	 * day reads as that day in another year ("April 12, 1985 or 1987"), so either makes a list. The rule is the same
+	 * in every language, so that the shape of a humanization does not depend on its language.
 	 *
 	 * @param list<SetElement> $elements
 	 */
@@ -95,7 +96,23 @@ final class PrivateStructuredHumanizer implements StructuredHumanizer {
 		}
 
 		return count( $elements ) <= self::MOST_MEMBERS_IN_ONE_MESSAGE
-			&& array_filter( $elements, fn ( SetElement $element ): bool => $element instanceof OpenSetElement ) === [];
+			&& array_filter( $elements, fn ( SetElement $element ): bool => $element instanceof OpenSetElement ) === []
+			&& count( array_unique( array_map( $this->precisionOf( ... ), $elements ) ) ) === 1;
+	}
+
+	/**
+	 * A range has the precision of its ends, which share one
+	 */
+	private function precisionOf( SetElement $element ): ?string {
+		if ( $element instanceof RangeSetElement ) {
+			return $element->getStart()->precisionAsString();
+		}
+
+		if ( $element instanceof SingleDateSetElement ) {
+			return $element->getDate()->precisionAsString();
+		}
+
+		return null;
 	}
 
 	private function message( string $key, string ...$parameters ): string {

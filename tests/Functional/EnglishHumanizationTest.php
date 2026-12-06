@@ -202,6 +202,14 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'Disjunction of four dates' => [ '[1985,1987,1989,1991]', 'One of these: 1985; 1987; 1989; 1991' ];
 		yield 'Disjunction of days' => [ '[1985-04-12,1985-04-14]', 'April 12, 1985 or April 14, 1985' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
+		yield 'Conjunction of days with unspecified digits' => [
+			'{1985-04-X5,1986-05-01}',
+			'April 5, 15 or 25, 1985 and May 1, 1986'
+		];
+		yield 'Disjunction of a day and a year' => [ '[1985-04-12,1987]', 'One of these: April 12, 1985; 1987' ];
+		yield 'Disjunction of a month and a year' => [ '[1985-04,1986]', 'One of these: April 1985; 1986' ];
+		yield 'Disjunction of a day and years' => [ '[0404-11-22,0161,0618]', 'One of these: November 22, 404; 161; 618' ];
+		yield 'Disjunction of a season and a month' => [ '[1985-21,1985-04]', 'One of these: Spring 1985; April 1985' ];
 		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
 		yield 'Disjunction with a range' => [ '[1667,1668,1670..1672]', '1667, 1668 or a year from 1670 to 1672' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', '1900s or an earlier year' ];

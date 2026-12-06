@@ -73,6 +73,52 @@ class PrivateStructuredHumanizerTest extends TestCase {
 			'[1667,1668,1670..1672]',
 			'[list-or [list [date-year 1667] [date-year 1668]] [set-one-year [date-year-start 1670] [date-year-end 1672]]]'
 		];
+		yield 'days, of which one has unspecified digits' => [
+			'{1985-04-X5,1986-05-01}',
+			'[list-and [date-day [date-year-in-date 1985] [april-in-date] [list-or [list [day-number 5] [day-number 15]] [day-number 25]]] [date-day [date-year-in-date 1986] [may-in-date] [day-number 1]]]'
+		];
+		yield 'years, of which one has unspecified last digits' => [
+			'[197X,1985]',
+			'[list-or [year-with-unspecified-last-digits 1970] [date-year 1985]]'
+		];
+	}
+
+	/**
+	 * @param list<string> $items
+	 */
+	#[DataProvider( 'setOfMembersOfDifferentPrecisionProvider' )]
+	public function testSetOfMembersOfDifferentPrecisionReadsAsItemsUnderAContextMessage(
+		string $edtf,
+		string $contextMessage,
+		array $items
+	): void {
+		$this->assertHumanizedToItems( $contextMessage, $items, $this->humanizeWithMarkedMessages( $edtf ) );
+	}
+
+	/**
+	 * @return iterable<string, array{string, string, list<string>}>
+	 */
+	public static function setOfMembersOfDifferentPrecisionProvider(): iterable {
+		yield 'day and year' => [
+			'[1985-04-12,1987]',
+			'[one-of-these]',
+			[ '[date-day [date-year-in-date 1985] [april-in-date] [day-number 12]]', '[date-year 1987]' ],
+		];
+		yield 'month and year, all of which apply' => [
+			'{1985-04,1986}',
+			'[all-of-these]',
+			[ '[date-month [date-year-in-date 1985] [april]]', '[date-year 1986]' ],
+		];
+		yield 'season and month' => [
+			'[1985-21,1985-04]',
+			'[one-of-these]',
+			[ '[date-season [spring] [date-year-in-date 1985]]', '[date-month [date-year-in-date 1985] [april]]' ],
+		];
+		yield 'range of years and a month' => [
+			'[1985..1987,1988-04]',
+			'[one-of-these]',
+			[ '[set-one-year [date-year-start 1985] [date-year-end 1987]]', '[date-month [date-year-in-date 1988] [april]]' ],
+		];
 	}
 
 	#[DataProvider( 'setOfMoreThanThreeMembersProvider' )]
