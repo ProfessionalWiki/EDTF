@@ -64,7 +64,7 @@ class HumanizerFactoryTest extends TestCase {
 		'edtf-date-season' => '$1 $2',
 		'edtf-date-year' => '$1',
 		'edtf-spring' => 'ilkbahar',
-		'edtf-one-of-two-dates' => '$1 veya $2',
+		'edtf-list-or' => '$1 veya $2',
 	];
 
 	private const TURKISH_AND_ENGLISH_MESSAGES_STARTING_WITH_I = [
@@ -157,10 +157,13 @@ class HumanizerFactoryTest extends TestCase {
 			],
 		] );
 
-		$result = $humanizer->humanize( new Set( [ new ExtDate( 1985, 4, 21 ), new ExtDate( 1985, 4, 22 ) ], true ) );
+		$result = $humanizer->humanize( new Set(
+			[ new ExtDate( 1985, 4, 21 ), new ExtDate( 1985, 4, 22 ), new ExtDate( 1985, 4, 23 ), new ExtDate( 1985, 4, 24 ) ],
+			true
+		) );
 
 		$this->assertSame(
-			[ 'Все:', [ '21 апрель, 1985', '22 апрель, 1985' ] ],
+			[ 'Все:', [ '21 апрель, 1985', '22 апрель, 1985', '23 апрель, 1985', '24 апрель, 1985' ] ],
 			[ $result->getContextMessage(), $result->getStructuredHumanization() ]
 		);
 	}

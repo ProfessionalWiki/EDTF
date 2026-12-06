@@ -183,22 +183,31 @@ class EnglishHumanizationTest extends TestCase {
 
 	#[DataProvider( 'setHumanizationProvider' )]
 	public function testSetHumanization( string $edtf, string $humanized ): void {
+		$humanization = $this->humanize( $edtf );
+
 		$this->assertSame(
 			$humanized,
-			EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize(
-				EdtfFactory::newParser()->parse( $edtf )->getEdtfValue()
-			)->getSimpleHumanization()
+			$humanization->isOneMessage()
+				? $humanization->getSimpleHumanization()
+				: $humanization->getContextMessage() . ' ' . implode( '; ', $humanization->getStructuredHumanization() )
 		);
 	}
 
 	public static function setHumanizationProvider(): Generator {
-		yield 'One date' => [ '[1985]', 'One of these: 1985' ];
+		yield 'One date' => [ '[1985]', '1985' ];
+		yield 'One date that applies' => [ '{1985}', '1985' ];
+		yield 'One year with an unspecified last digit' => [ '[197X]', 'Some year in the 1970s (decade)' ];
 		yield 'Disjunction' => [ '[2020,2021]', '2020 or 2021' ];
+		yield 'Disjunction of three dates' => [ '[1985,1987,1989]', '1985, 1987 or 1989' ];
+		yield 'Disjunction of four dates' => [ '[1985,1987,1989,1991]', 'One of these: 1985; 1987; 1989; 1991' ];
+		yield 'Disjunction of days' => [ '[1985-04-12,1985-04-14]', 'April 12, 1985 or April 14, 1985' ];
 		yield 'Disjunction with an unspecified decade' => [ '[197X,1985]', '1970s or 1985' ];
 		yield 'Disjunction of a year before year 1 and one from year 1 on' => [ '[-0044,0014]', '45 BCE or 14 CE' ];
+		yield 'Disjunction with a range' => [ '[1667,1668,1670..1672]', '1667, 1668 or a year from 1670 to 1672' ];
 		yield 'Open start of an unspecified century' => [ '[..19XX]', '1900s or an earlier year' ];
 		yield 'Conjunction' => [ '{2020,2021}', '2020 and 2021' ];
-		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', 'All of these: 1667, 1668, all years from 1670 to 1672' ];
+		yield 'Conjunction with a range' => [ '{1667,1668,1670..1672}', '1667, 1668 and all years from 1670 to 1672' ];
+		yield 'Conjunction with an open start' => [ '{..1980,1985}', 'All of these: 1980 and all earlier years; 1985' ];
 
 		yield 'Open start all years included' => [ '{..2020}', '2020 and all earlier years' ];
 		yield 'Open end all years included' => [ '{2020..}', '2020 and all later years' ];
@@ -239,40 +248,20 @@ class EnglishHumanizationTest extends TestCase {
 		yield 'One year range' => [ '[1000..4242]', 'A year from 1000 to 4242' ];
 		yield 'One month range' => [ '[2020-03..2022-01]', 'A month from March 2020 to January 2022' ];
 		yield 'One day range' => [ '[1000-01-01..4242-04-20]', 'A day from January 1, 1000 to April 20, 4242' ];
-		yield 'Range from a year to the same year' => [ '{1984,1985..1985}', '1984 and 1985' ];
+		yield 'Range from a year to the same year' => [ '{1985..1985}', '1985' ];
+		yield 'Range from a year to the same year among other dates' => [ '{1984,1985..1985}', '1984 and 1985' ];
+		yield 'Range among open ends' => [
+			'{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}',
+			'All of these: December 31, 1983, and all earlier days; All days from October 10, 1984 to November 1, 1984; November 5, 1984, and all later days'
+		];
 		
 		// yield 'Plural' => [ '1985-XX-01', 'January 1st, 1000, April 20th, 4242 or a day in between' ];
-	}
-
-	public function testStructuredSetHumanization(): void {
-		$this->assertSame(
-			[
-				'December 31, 1983, and all earlier days',
-				'All days from October 10, 1984 to November 1, 1984',
-				'November 5, 1984, and all later days'
-			],
-			$this->getStructuredHumanization( '{..1983-12-31,1984-10-10..1984-11-01,1984-11-05..}' )
-		);
-	}
-
-	public function testLoneRangeFromADateToItselfReadsLikeThatDate(): void {
-		$this->assertEquals(
-			$this->humanize( '[1985-04]' ),
-			$this->humanize( '[1985-04..1985-04]' )
-		);
 	}
 
 	private function humanize( string $edtf ): HumanizationResult {
 		return EdtfFactory::newStructuredHumanizerForLanguage( 'en' )->humanize(
 			EdtfFactory::newParser()->parse( $edtf )->getEdtfValue()
 		);
-	}
-
-	/**
-	 * @return string[]
-	 */
-	private function getStructuredHumanization( string $edtf ): array {
-		return $this->humanize( $edtf )->getStructuredHumanization();
 	}
 
 }

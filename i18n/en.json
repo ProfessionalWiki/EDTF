@@ -97,6 +97,7 @@
 	"edtf-day-range": "$1–$2",
 	"edtf-list": "$1, $2",
 	"edtf-list-or": "$1 or $2",
+	"edtf-list-and": "$1 and $2",
 
 	"edtf-date-year": "$1",
 	"edtf-date-year-in-date": "$1",
@@ -220,12 +221,6 @@
 
 	"edtf-season-and-all-earlier": "$1 and all earlier seasons",
 	"edtf-season-and-all-later": "$1 and all later seasons",
-
-	"edtf-both-dates": "$1 and $2",
-	"edtf-one-of-two-dates": "$1 or $2",
-
-	"edtf-inline-all-of-these": "All of these: $1",
-	"edtf-inline-one-of-these": "One of these: $1",
 
 	"edtf-set-all-years": "all years from $1 $2",
 	"edtf-set-all-months": "all months from $1 $2",

@@ -150,22 +150,6 @@ final class InternationalizedHumanizer implements Humanizer {
 		return '';
 	}
 
-	/**
-	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
-	 */
-	public function humanizeRange(
-		string $messageKey,
-		ExtDate|Season $start,
-		ExtDate|Season $end,
-		bool $withCommonEra
-	): string {
-		return $this->message(
-			$messageKey,
-			$this->humanizeInPosition( $start, Position::Start, $withCommonEra ),
-			$this->humanizeInPosition( $end, Position::End, $withCommonEra )
-		);
-	}
-
 	private function humanizeInPosition( ExtDate|Season $date, Position $position, bool $withCommonEra ): string {
 		if ( $date instanceof Season ) {
 			return $this->humanizeSeason( $date, $position, $withCommonEra );
@@ -500,7 +484,7 @@ final class InternationalizedHumanizer implements Humanizer {
 	/**
 	 * @param list<string> $items
 	 */
-	private function humanizeList( array $items, string $lastItemMessageKey ): string {
+	public function humanizeList( array $items, string $lastItemMessageKey ): string {
 		$list = array_shift( $items ) ?? '';
 		$lastIndex = array_key_last( $items );
 
@@ -652,7 +636,8 @@ final class InternationalizedHumanizer implements Humanizer {
 	 */
 	private function humanizeInterval( Interval $interval, bool $withCommonEra ): string {
 		if ( $interval->isNormalInterval() ) {
-			return $this->humanizeIntervalBetweenDates(
+			return $this->humanizeRange(
+				'edtf-interval',
 				$interval->getStartDate(),
 				$interval->getEndDate(),
 				$withCommonEra
@@ -687,9 +672,13 @@ final class InternationalizedHumanizer implements Humanizer {
 	}
 
 	/**
-	 * An interval from a date to the same date, such as 1985/1985, reads as that date, as it has nothing else to show
+	 * A range from a date to the same date, such as 1985/1985 or {1985..1985}, reads as that date, as it has nothing
+	 * else to show
+	 *
+	 * @param bool $withCommonEra Whether its years from year 1 on take their era, as decided for the whole humanization
 	 */
-	private function humanizeIntervalBetweenDates(
+	public function humanizeRange(
+		string $messageKey,
 		ExtDate|Season $start,
 		ExtDate|Season $end,
 		bool $withCommonEra
@@ -702,7 +691,11 @@ final class InternationalizedHumanizer implements Humanizer {
 			}
 		}
 
-		return $this->humanizeRange( 'edtf-interval', $start, $end, $withCommonEra );
+		return $this->message(
+			$messageKey,
+			$this->humanizeInPosition( $start, Position::Start, $withCommonEra ),
+			$this->humanizeInPosition( $end, Position::End, $withCommonEra )
+		);
 	}
 
 	/**

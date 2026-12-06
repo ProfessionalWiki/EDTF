@@ -61,12 +61,16 @@ class EdtfFactoryTest extends TestCase {
 			[
 				'February 14, 2021',
 				'February 15, 2021',
+				'February 16, 2021',
+				'February 17, 2021',
 			],
 			$humanizer->humanize(
 				new Set(
 					[
 						new ExtDate( 2021, 2, 14 ),
 						new ExtDate( 2021, 2, 15 ),
+						new ExtDate( 2021, 2, 16 ),
+						new ExtDate( 2021, 2, 17 ),
 					],
 					true
 				)
