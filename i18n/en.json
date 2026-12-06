@@ -1,16 +1,16 @@
 {
 	"edtf-description": "PHP library to parse, represent and work with dates that follow the Extended Date/Time Format specification.",
 
-	"edtf-maybe-circa": "maybe circa $1 (date is uncertain and approximate)",
-	"edtf-circa": "circa $1 (date is approximate)",
-	"edtf-maybe": "maybe $1 (date is uncertain)",
+	"edtf-maybe-circa": "maybe circa $1",
+	"edtf-circa": "circa $1",
+	"edtf-maybe": "maybe $1",
 
-	"edtf-maybe-circa-start": "maybe circa $1 (date is uncertain and approximate)",
-	"edtf-maybe-circa-end": "to maybe circa $2 (date is uncertain and approximate)",
-	"edtf-circa-start": "circa $1 (date is approximate)",
-	"edtf-circa-end": "to circa $2 (date is approximate)",
-	"edtf-maybe-start": "maybe $1 (date is uncertain)",
-	"edtf-maybe-end": "to maybe $2 (date is uncertain)",
+	"edtf-maybe-circa-start": "maybe circa $1",
+	"edtf-maybe-circa-end": "to maybe circa $2",
+	"edtf-circa-start": "circa $1",
+	"edtf-circa-end": "to circa $2",
+	"edtf-maybe-start": "maybe $1",
+	"edtf-maybe-end": "to maybe $2",
 
 	"edtf-qualified-date": "$1 ($2)",
 	"edtf-qualified-date-start": "$1 ($2)",
