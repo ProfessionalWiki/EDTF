@@ -8,12 +8,7 @@
 		]
 	},
 	"edtf-maybe": "Ehkä $1 (päiväys on epävarma)",
-	"edtf-parts-uncertain": "$1 on epävarma",
-	"edtf-parts-approximate": "$1 on likimääräinen",
-	"edtf-parts-uncertain-and-approximate": "$1 on epävarma ja likimääräinen",
-	"edtf-day": "päivä",
-	"edtf-month": "kuukausi",
-	"edtf-year": "vuosi",
+	"edtf-note-and": "$1 ja $2",
 	"edtf-spring": "Kevät",
 	"edtf-summer": "Kesä",
 	"edtf-autumn": "Syksy",
@@ -30,10 +25,5 @@
 	"edtf-october": "lokakuu",
 	"edtf-november": "marraskuu",
 	"edtf-december": "joulukuu",
-	"edtf-local-time": "paikallinen aika",
-	"edtf-one-of-these": "Yksi näistä:",
-	"edtf-both-dates": "$1 ja $2",
-	"edtf-one-of-two-dates": "$1 tai $2",
-	"edtf-inline-all-of-these": "Kaikki näistä: $1",
-	"edtf-inline-one-of-these": "Yksi näistä: $1"
+	"edtf-one-of-these": "Yksi näistä:"
 }

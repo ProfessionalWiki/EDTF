@@ -7,16 +7,13 @@
 			"আফতাবুজ্জামান"
 		]
 	},
-	"edtf-and-prefix": "ও $1",
-	"edtf-day": "দিন",
-	"edtf-month": "মাস",
-	"edtf-year": "বছর",
+	"edtf-note-and": "$1 ও $2",
 	"edtf-spring": "বসন্ত",
 	"edtf-summer": "গ্রীষ্ম",
 	"edtf-autumn": "শরত",
 	"edtf-winter": "শীত",
-	"edtf-full-date": "$3, $2, $1",
-	"edtf-season-and-year": "$1 $2",
+	"edtf-date-day": "$3, $2, $1",
+	"edtf-date-season": "$1 $2",
 	"edtf-bc-year": "খ্রিস্টপূর্ব $1",
 	"edtf-january": "জানুয়ারি",
 	"edtf-february": "ফেব্রুয়ারি",
@@ -30,13 +27,6 @@
 	"edtf-october": "অক্টোবর",
 	"edtf-november": "নভেম্বর",
 	"edtf-december": "ডিসেম্বর",
-	"edtf-interval-normal": "$1 থেকে $2",
-	"edtf-local-time": "স্থানীয় সময়",
-	"edtf-empty-set": "খালি সেট",
 	"edtf-all-of-these": "এগুলির সব:",
-	"edtf-one-of-these": "এগুলির একটি:",
-	"edtf-both-dates": "$1 ও $2",
-	"edtf-one-of-two-dates": "$1 বা $2",
-	"edtf-inline-all-of-these": "এগুলির সব: $1",
-	"edtf-inline-one-of-these": "এগুলির একটি: $1"
+	"edtf-one-of-these": "এগুলির একটি:"
 }

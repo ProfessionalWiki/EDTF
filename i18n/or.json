@@ -4,10 +4,6 @@
 			"Psubhashish"
 		]
 	},
-	"edtf-and-prefix": "ଆଉ $1",
-	"edtf-day": "ଦିନ",
-	"edtf-month": "ମାସ",
-	"edtf-year": "ବର୍ଷ",
 	"edtf-spring": "ବସନ୍ତ",
 	"edtf-summer": "ଗ୍ରୀଷ୍ମ",
 	"edtf-autumn": "ଶରତ",
@@ -24,6 +20,5 @@
 	"edtf-october": "ଅକ୍ଟୋବର",
 	"edtf-november": "ନଭେମ୍ବର",
 	"edtf-december": "ଡିସେମ୍ବର",
-	"edtf-interval-normal": "$1ରୁ $2",
 	"edtf-interval-open-end": "$1 ବା ପରେ"
 }
