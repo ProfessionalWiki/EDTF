@@ -74,12 +74,12 @@ Humanization has these limits:
 
 To use the EDTF library in your project, simply add a dependency on professional-wiki/edtf
 to your project's `composer.json` file. Here is a minimal example of a `composer.json`
-file that just defines a dependency on EDTF 3.x:
+file that just defines a dependency on EDTF 4.x:
 
 ```json
 {
     "require": {
-        "professional-wiki/edtf": "~3.0"
+        "professional-wiki/edtf": "~4.0"
     }
 }
 ```
@@ -107,6 +107,65 @@ You can also invoke PHPUnit directly to pass it arguments, as follows
     vendor/bin/phpunit --filter SomeClassNameOrFilter
 
 ## Release notes
+
+### Version 4.0.0 - 2026-12-17
+
+Requirements:
+
+* Changed the requirements to PHP 8.2 or later and the mbstring extension; `nesbot/carbon` is no longer installed with
+  EDTF, so require it yourself if your code uses it
+
+Validation:
+
+* Changed validation to reject what the EDTF specification does not define, which can make stored values invalid:
+  lowercase letters (`20xx`), spaces (`[2020, 2021]`), years of fewer than four digits (`-50/110`) and `Y` before four
+  digits or fewer (`Y1000`), unspecified digits in a date with a time (`19XX-05-11T10:00:00`), qualified seasons
+  (`2001-21~`), significant digits on anything but a year on its own (`1950S2/2000`), `U` in months and days
+  (`1985-UU`), and more than one qualifier on one part (`?2004?-06`)
+* Changed validation to accept intervals whose sides overlap, such as `1985/1985` and `19X5/1950`, rejecting only an
+  end entirely before the start, and to accept `19XX-02-29` and set ranges with equal ends such as `[1985..1985]`
+
+Bounds, which can change stored `getMin` and `getMax` values:
+
+* Fixed `getMin` and `getMax` shifting by PHP's default time zone: under `America/New_York`, `1985` started at 05:00
+  UTC, so bounds stored under a time zone other than UTC need recomputing
+* Fixed months and days of an unknown year: `XXXX-12` now spans 1 December of year 0 to 31 December 9999 instead of
+  1 January 1970
+* Fixed open ends: `[..1985]` now starts at `PHP_INT_MIN` instead of 1 January 1970, and `getMax` of `1985/..` returns
+  `PHP_INT_MAX` instead of throwing
+* Changed Southern Hemisphere seasons to their own months: `2001-29`, spring, is now September to November 2001
+  instead of March to May, so `2001-29/2001-31` is now invalid
+* Changed a date-time with a UTC offset to span its own day: `1985-04-12T23:20:30-05:00` now spans 05:00 UTC on
+  12 April to 04:59:59 UTC on 13 April instead of 12 April in UTC
+
+Humanization:
+
+* Changed English readings: `1985-04-12` is now "April 12, 1985" instead of "April 12th, 1985", and `1850~` "Circa
+  1850" instead of "Circa 1850 (date is approximate)"
+* Changed years before year 1 to count year 0 as 1 BCE, as EDTF does: `-0044` is now "45 BCE" instead of "Year 44
+  BC", so a value entered as `-0044` for 44 BC needs to be `-0043`
+* Changed `Humanizer::humanize` to return a reading for sets: `[1985,1990]` is now "1985 or 1990" instead of ""
+* Changed each value to be humanized wholly in one language: the requested one, its fallback, or English. Only German,
+  Polish, Saraiki, Slovenian and Somali have every message so far, so other languages read values in English that
+  3.3.0 translated, such as French `1985-04` "April 1985" instead of "avril 1985". Translations from translatewiki.net
+  come in later 4.x releases
+* Changed every humanization to start with a capital letter
+
+API:
+
+* Removed `ExtDate::uncertain` and `ExtDate::approximate` (use `isUncertain` and `isApproximate`),
+  `UnspecifiedDigit::century` and `UnspecifiedDigit::decade` (use `yearHasOnlyLastDigitsUnspecified()` and
+  `getYear() === 2` or `1`), and `ExtDate::setDatetimeFactory`, which configured Carbon
+* Changed `ExtDate::getYear` to return 0 instead of null for a parsed fully unspecified year such as `XXXX-12`; use
+  `getUnspecifiedDigit()->fullyUnspecifiedYear()` to tell it from year 0
+* Changed constructors to throw `InvalidArgumentException` for values the parser rejects, such as
+  `new ExtDate( 1985, 13 )`, `new Season( 2001, 42 )` and `new Set( [] )`
+* Changed `Set::getDates` to throw `OverflowException` for a range of more than `Set::MAX_DATES` (50,000) dates
+* Added native `ExtDate|Season` types to `Interval::getStartDate`, `Interval::getEndDate` and `getDate` of
+  `IntervalSide`, `SingleDateSetElement` and `OpenSetElement`; subclasses that override them must declare them too
+* Deprecated `Set::isEmpty`, which now always returns false
+* Added `ExtDate::getPossibleMonths`, `ExtDate::getPossibleDays` and `ExtDate::getPossibleDaysOfMonth`, the months and
+  days a date with unspecified digits can be in, and `UnspecifiedDigit::monthDigits` and `UnspecifiedDigit::dayDigits`
 
 ### Version 3.3.0 - 2026-12-03
 
