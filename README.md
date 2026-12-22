@@ -128,11 +128,13 @@ You can also invoke PHPUnit directly to pass it arguments, as follows
 
 ## Release notes
 
-### Version 4.1.0 - TBD
+### Version 4.1.0 - 2026-12-22
 
 * Added `EdtfFactory::newNormalizer`, for an `EdtfNormalizer` that corrects spaces next to separators, letter case and
   `?~` in input that is almost valid EDTF: `[2020, 2021]` becomes `[2020,2021]`. The parser and validator still reject
   the uncorrected form
+* Updated translations: Galician and Luxembourgish now cover nearly every message, so Galician `1985-04` is "Abril de
+  1985" instead of "April 1985". Some Simplified Chinese readings changed
 
 ### Version 4.0.0 - 2026-12-17
 
