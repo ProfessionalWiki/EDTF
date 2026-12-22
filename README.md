@@ -92,17 +92,13 @@ Humanization has these limits:
 
 ## Installation
 
-To use the EDTF library in your project, simply add a dependency on professional-wiki/edtf
-to your project's `composer.json` file. Here is a minimal example of a `composer.json`
-file that just defines a dependency on EDTF 4.x:
+Install the library with [Composer](https://getcomposer.org):
 
-```json
-{
-    "require": {
-        "professional-wiki/edtf": "~4.0"
-    }
-}
+```shell
+composer require professional-wiki/edtf
 ```
+
+EDTF requires PHP 8.2 or later and the mbstring extension.
 
 ## Development
 
