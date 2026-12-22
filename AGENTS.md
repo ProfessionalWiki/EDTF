@@ -14,7 +14,7 @@
 - `EdtfNormalizer` corrects slips in typing current EDTF. Add a correction only if the input has one plausible meaning,
   the result means the same, people are known to type that form, and the fix follows from the current EDTF
   specification, not from the 2012 draft, a language or a locale. Return all other input unchanged.
-- Don't add release notes to `README.md`; they are written when a version is released.
+- Don't add release notes to `CHANGELOG.md`; they are written when a version is released.
 
 ## Verify a change
 
