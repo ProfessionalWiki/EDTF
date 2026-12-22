@@ -7,6 +7,7 @@ namespace EDTF;
 use EDTF\PackagePrivate\Humanizer\HumanizerFactory;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\JsonFileLoader;
 use EDTF\PackagePrivate\Humanizer\Internationalization\TranslationsLoader\LoaderException;
+use EDTF\PackagePrivate\Normalizer;
 use EDTF\PackagePrivate\SaneParser;
 use EDTF\PackagePrivate\Validator;
 
@@ -18,6 +19,10 @@ class EdtfFactory {
 
 	public static function newValidator(): EdtfValidator {
 		return Validator::newInstance();
+	}
+
+	public static function newNormalizer(): EdtfNormalizer {
+		return new Normalizer( self::newValidator() );
 	}
 
 	public static function newHumanizerForLanguage(

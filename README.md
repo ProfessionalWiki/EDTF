@@ -15,6 +15,7 @@ This library is an open-source project, so contributions are welcome! You can al
 - [Usage](#usage)
   * [Parsing](#parsing)
   * [Validating](#validating)
+  * [Normalizing](#normalizing)
   * [Humanizing](#humanizing)
   * [Object model](#object-model)
 - [EDTF support and limits](#edtf-support-and-limits)
@@ -40,6 +41,25 @@ $parsingResult->getInput(); // '1985-04-12T23:20:30'
 $validator = \EDTF\EdtfFactory::newValidator();
 $validator->isValidEdtf('1985-04-12T23:20:30'); // true
 ````
+
+### Normalizing
+
+The parser and validator accept only what the EDTF specification defines. Normalize what people type, then validate and
+store the result:
+
+```php
+$normalizer = \EDTF\EdtfFactory::newNormalizer();
+$normalizer->normalize('[2020, 2021]'); // '[2020,2021]'
+```
+
+The normalizer only:
+
+* removes spaces around the value and next to brackets, `,`, `..` and `/`
+* writes letters in upper case: `20xx` becomes `20XX`
+* replaces `?~` after a part of a date by `%`: `1950?~` becomes `1950%`
+
+It returns input that this does not make valid unchanged, such as `May 2020`, `2001 - 10` (a month or a range) and `-2`
+(2 BCE or 3 BCE).
 
 ### Humanizing
 
@@ -107,6 +127,12 @@ You can also invoke PHPUnit directly to pass it arguments, as follows
     vendor/bin/phpunit --filter SomeClassNameOrFilter
 
 ## Release notes
+
+### Version 4.1.0 - TBD
+
+* Added `EdtfFactory::newNormalizer`, for an `EdtfNormalizer` that corrects spaces next to separators, letter case and
+  `?~` in input that is almost valid EDTF: `[2020, 2021]` becomes `[2020,2021]`. The parser and validator still reject
+  the uncorrected form
 
 ### Version 4.0.0 - 2026-12-17
 
